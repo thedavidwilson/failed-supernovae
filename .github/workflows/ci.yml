@@ -37,11 +37,13 @@ jobs:
         run: |
           uv run python - <<'PY'
           from pathlib import Path
+          import tomllib
           import yaml
 
+          pyproj = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
           cff = yaml.safe_load(Path("CITATION.cff").read_text(encoding="utf-8"))
           assert cff["cff-version"] == "1.2.0"
-          assert cff["version"] == "1.0.0"
+          assert cff["version"] == pyproj["project"]["version"]
           assert cff["license"] == "MIT"
 
           docs = [

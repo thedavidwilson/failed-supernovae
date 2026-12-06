@@ -20,7 +20,7 @@ def plot_sky_footprint_and_progenitors(
     out_path: Path,
 ) -> Path:
     """Plot Rubin Year-1 alert sky coverage, Gaia DR4 supergiant cohorts, and fader candidates."""
-    fig, ax = plt.subplots(figsize=(11.5, 5.6), dpi=150)
+    fig, ax = plt.subplots(figsize=(11.5, 5.6), dpi=300)
 
     if not hp_df.empty:
         sc = ax.scatter(
@@ -97,7 +97,7 @@ def plot_gaia_cmd_faders(
     out_path: Path,
 ) -> Path:
     """Plot extinction-corrected Gaia DR4 Color-Magnitude Diagram of progenitors and faders."""
-    fig, ax = plt.subplots(figsize=(8.0, 6.4), dpi=150)
+    fig, ax = plt.subplots(figsize=(8.0, 6.4), dpi=300)
 
     if not mc_df.empty and "bp_rp" in mc_df.columns and "absmag_g_gspphot" in mc_df.columns:
         ebp = (mc_df["ag_gspphot"].fillna(0.25) * 0.52).to_numpy()
@@ -159,7 +159,7 @@ def plot_gaia_cmd_faders(
 
 def plot_dust_vs_achromatic_plane(vetted_df: pd.DataFrame, out_path: Path) -> Path:
     """Plot Delta BIC (Achromatic vs CCM89 Dust) against Chromatic Color Excess & Fractional Drop."""
-    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.8), dpi=150)
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.8), dpi=300)
 
     if not vetted_df.empty:
         colors = {
@@ -218,7 +218,7 @@ def plot_dust_vs_achromatic_plane(vetted_df: pd.DataFrame, out_path: Path) -> Pa
 
 def plot_xp_molecular_diagnostics(vetted_df: pd.DataFrame, out_path: Path) -> Path:
     """Plot Gaia DR4 XP C2 Swan + CN carbon index vs. TiO oxygen-rich index."""
-    fig, ax = plt.subplots(figsize=(6.8, 5.2), dpi=150)
+    fig, ax = plt.subplots(figsize=(6.8, 5.2), dpi=300)
     sub = vetted_df[vetted_df["has_xp_spectrum"] == True] if (not vetted_df.empty and "has_xp_spectrum" in vetted_df.columns) else pd.DataFrame()  # noqa: E712
     if not sub.empty:
         carbon_sum = sub["c2_swan_index"] + sub["cn_red_index"]
@@ -260,7 +260,7 @@ def plot_archival_16yr_baselines(
 
     oids = [str(s["diaObjectId"]) for s in target_summaries]
     n_rows = max(len(oids), 1)
-    fig, axes = plt.subplots(n_rows, 3, figsize=(16.2, 2.95 * n_rows), dpi=150)
+    fig, axes = plt.subplots(n_rows, 3, figsize=(16.2, 2.95 * n_rows), dpi=300)
     if n_rows == 1:
         axes = np.asarray([axes])
 
@@ -433,7 +433,7 @@ def plot_injection_recovery_completeness(
     out_path: Path,
 ) -> Path:
     """Render a 3-panel Murakawa injection-recovery completeness & 10-yr Southern FccSN forecast figure."""
-    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=150)
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=300)
 
     df_gf = pd.DataFrame(sim_result["grid_g_vs_fdrop"])
     piv = df_gf.pivot(index="f_drop", columns="g_mag", values="eff_recovered").sort_index(ascending=True)
@@ -523,7 +523,7 @@ def plot_pre_template_blindspot_audit(
     out_path: Path,
 ) -> Path:
     """Render a 3-panel figure closing the 2017–2025 pre-template disappearance blind spot."""
-    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=150)
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=300)
 
     # Panel A: Channel A — 2025 Rubin templateFlux vs. Gaia DR4 Synthetic AB Deficit Scan
     ax0 = axes[0]

@@ -59,9 +59,9 @@ def measure_xp_molecular_indices(wl_nm: np.ndarray, flux_w_m2_nm: np.ndarray) ->
     if np.sum(valid) < 30:
         return {
             "has_xp_spectrum": False,
-            "c2_swan_index": 0.0,
-            "cn_red_index": 0.0,
-            "tio_705_index": 0.0,
+            "c2_swan_index": float("nan"),
+            "cn_red_index": float("nan"),
+            "tio_705_index": float("nan"),
             "xp_spectral_class": "unavailable",
         }
     wl, fl = wl[valid], fl[valid]
@@ -71,32 +71,33 @@ def measure_xp_molecular_indices(wl_nm: np.ndarray, flux_w_m2_nm: np.ndarray) ->
     f_c2_cont_r = _band_mean(wl, fl, 522.0, 540.0)
     f_c2_cont_b = _band_mean(wl, fl, 476.0, 488.0)
     f_c2_cont = 0.65 * f_c2_cont_r + 0.35 * f_c2_cont_b if np.isfinite(f_c2_cont_b) else f_c2_cont_r
-    c2_idx = float(1.0 - f_c2_band / f_c2_cont) if (np.isfinite(f_c2_band) and np.isfinite(f_c2_cont) and f_c2_cont > 0) else 0.0
+    c2_idx = float(1.0 - f_c2_band / f_c2_cont) if (np.isfinite(f_c2_band) and np.isfinite(f_c2_cont) and f_c2_cont > 0) else float("nan")
 
     # 2. CN Red System (2,0) band at 787-806 nm vs pseudo-continuum at 774-784 nm & 816-828 nm
     f_cn_band = _band_mean(wl, fl, 788.0, 806.0)
     f_cn_cont = 0.5 * (_band_mean(wl, fl, 772.0, 784.0) + _band_mean(wl, fl, 816.0, 830.0))
-    cn_idx = float(1.0 - f_cn_band / f_cn_cont) if (np.isfinite(f_cn_band) and np.isfinite(f_cn_cont) and f_cn_cont > 0) else 0.0
+    cn_idx = float(1.0 - f_cn_band / f_cn_cont) if (np.isfinite(f_cn_band) and np.isfinite(f_cn_cont) and f_cn_cont > 0) else float("nan")
 
     # 3. TiO gamma(0,0) bandhead at 705.4 nm (absorption 706-722 nm vs continuum 690-703 nm & 742-754 nm)
     f_tio_band = _band_mean(wl, fl, 706.0, 722.0)
     f_tio_cont = 0.55 * _band_mean(wl, fl, 690.0, 703.0) + 0.45 * _band_mean(wl, fl, 742.0, 754.0)
-    tio_idx = float(1.0 - f_tio_band / f_tio_cont) if (np.isfinite(f_tio_band) and np.isfinite(f_tio_cont) and f_tio_cont > 0) else 0.0
+    tio_idx = float(1.0 - f_tio_band / f_tio_cont) if (np.isfinite(f_tio_band) and np.isfinite(f_tio_cont) and f_tio_cont > 0) else float("nan")
 
     # Note: Normal K stars exhibit MgH + Mg I b absorption near 517 nm WITHOUT CN 788-806 nm absorption
     # (cn_idx <= 0), whereas genuine Carbon / cool R CrB stars (C/O > 1) exhibit BOTH C2 Swan AND CN bands!
-    if c2_idx >= 0.10 and cn_idx >= 0.06 and (c2_idx + cn_idx > 1.35 * max(tio_idx, 0.0)):
+    tio_for_cmp = tio_idx if np.isfinite(tio_idx) else 0.0
+    if np.isfinite(c2_idx) and np.isfinite(cn_idx) and c2_idx >= 0.10 and cn_idx >= 0.06 and (c2_idx + cn_idx > 1.35 * max(tio_for_cmp, 0.0)):
         sp_class = "carbon_rich_rcb_or_agb"
-    elif tio_idx >= 0.12:
+    elif np.isfinite(tio_idx) and tio_idx >= 0.12:
         sp_class = "oxygen_rich_cool_star"
     else:
         sp_class = "warm_or_featureless"
 
     return {
         "has_xp_spectrum": True,
-        "c2_swan_index": round(c2_idx, 4),
-        "cn_red_index": round(cn_idx, 4),
-        "tio_705_index": round(tio_idx, 4),
+        "c2_swan_index": round(c2_idx, 4) if np.isfinite(c2_idx) else float("nan"),
+        "cn_red_index": round(cn_idx, 4) if np.isfinite(cn_idx) else float("nan"),
+        "tio_705_index": round(tio_idx, 4) if np.isfinite(tio_idx) else float("nan"),
         "xp_spectral_class": sp_class,
     }
 
@@ -112,9 +113,9 @@ def evaluate_astrophysical_vetting(
     else:
         xp_info = {
             "has_xp_spectrum": False,
-            "c2_swan_index": 0.0,
-            "cn_red_index": 0.0,
-            "tio_705_index": 0.0,
+            "c2_swan_index": float("nan"),
+            "cn_red_index": float("nan"),
+            "tio_705_index": float("nan"),
             "xp_spectral_class": "unavailable",
         }
 

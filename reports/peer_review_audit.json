@@ -1,0 +1,73 @@
+{
+  "repo_path": "C:\\Users\\theda\\.gemini\\antigravity\\scratch\\failed-supernovae",
+  "catalog_checks": {},
+  "bibtex_checks": {
+    "n_bib_entries": 25,
+    "n_cited_keys": 25,
+    "uncited_bib_entries": [],
+    "missing_bib_entries": []
+  },
+  "static_code_flags": [],
+  "prose_results": [
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 0,
+      "sentence_count": 32,
+      "mean_sentence_words": 30.1,
+      "stdev_sentence_words": 20.8,
+      "duplicate_sentences": [],
+      "file_path": "README.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 5,
+      "sentence_count": 22,
+      "mean_sentence_words": 39.2,
+      "stdev_sentence_words": 35.3,
+      "duplicate_sentences": [],
+      "file_path": "docs\\process.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 34,
+      "sentence_count": 47,
+      "mean_sentence_words": 39.4,
+      "stdev_sentence_words": 46.2,
+      "duplicate_sentences": [],
+      "file_path": "docs\\results.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 0,
+      "sentence_count": 24,
+      "mean_sentence_words": 28.0,
+      "stdev_sentence_words": 18.2,
+      "duplicate_sentences": [],
+      "file_path": "docs\\science.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 0,
+      "sentence_count": 8,
+      "mean_sentence_words": 39.1,
+      "stdev_sentence_words": 43.0,
+      "duplicate_sentences": [],
+      "file_path": "paper\\SUBMISSION_CHECKLIST.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
+      "em_dashes": 0,
+      "sentence_count": 98,
+      "mean_sentence_words": 44.2,
+      "stdev_sentence_words": 39.8,
+      "duplicate_sentences": [],
+      "file_path": "paper\\main.tex"
+    }
+  ]
+}

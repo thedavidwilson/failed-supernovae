@@ -19,7 +19,8 @@ from pathlib import Path
 
 import astropy.units as u
 import pandas as pd
-from astropy.table import Table
+from astropy.table import MaskedColumn, Table
+from PIL import Image
 
 PAPER_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PAPER_DIR.parent
@@ -190,6 +191,16 @@ def build_main_bbl(bib_path: Path, out_bbl: Path) -> int:
     return len(formatted)
 
 
+def _masked_float_col(series: pd.Series, decimals: int, unit: u.Unit | None = None) -> MaskedColumn:
+    """Create a CDS-standard MaskedColumn where missing/NaN entries render as blanks."""
+    import numpy as np
+
+    vals = pd.to_numeric(series, errors="coerce").to_numpy(dtype=np.float64)
+    mask = ~np.isfinite(vals)
+    rounded = np.where(mask, 0.0, np.round(vals, decimals))
+    return MaskedColumn(rounded, mask=mask, unit=unit)
+
+
 def build_mrt_catalog(csv_path: Path, out_mrt: Path) -> int:
     """Generate AAS / CDS VizieR Machine-Readable Table (.mrt) for all 39 modeled Rubin targets."""
     import numpy as np
@@ -214,11 +225,11 @@ def build_mrt_catalog(csv_path: Path, out_mrt: Path) -> int:
     t["BP-RP"] = df["bp_rp"].fillna(df["gaia_bp_rp"]).round(3).to_numpy(dtype=np.float64) * u.mag
     t["BP-RP"].description = "Gaia DR4 GBP - GRP color index"
 
-    t["plxCorr"] = df["parallax_corr_mas"].fillna(0.0).round(4).to_numpy(dtype=np.float64) * u.mas
+    t["plxCorr"] = _masked_float_col(df["parallax_corr_mas"], 4, u.mas)
     t["plxCorr"].description = "Zero-point-corrected Gaia DR4 parallax"
 
-    t["Lflame"] = df["lum_flame"].fillna(-1.0).round(2).to_numpy(dtype=np.float64) * u.solLum
-    t["Lflame"].description = "Gaia FLAME luminosity (-1.00 if unavailable)"
+    t["Lflame"] = _masked_float_col(df["lum_flame"], 2, u.solLum)
+    t["Lflame"].description = "Gaia FLAME luminosity"
 
     t["Nneg"] = df["n_neg_epochs"].to_numpy(dtype=np.int32)
     t["Nneg"].description = "Number of negative PSF difference-flux alert visits"
@@ -232,17 +243,18 @@ def build_mrt_catalog(csv_path: Path, out_mrt: Path) -> int:
     t["dColor"] = df["chromatic_color_excess_mag"].round(4).to_numpy(dtype=np.float64) * u.mag
     t["dColor"].description = "Observed blue-minus-red optical color change during fade"
 
-    t["C2"] = df["c2_swan_index"].fillna(0.0).round(4).to_numpy(dtype=np.float64)
+    has_xp = df["has_xp_spectrum"].astype(bool)
+    t["C2"] = _masked_float_col(df["c2_swan_index"].where(has_xp), 4)
     t["C2"].description = "Gaia XP C2 Swan 516.5 nm continuum-normalized depth"
 
-    t["CN"] = df["cn_red_index"].fillna(0.0).round(4).to_numpy(dtype=np.float64)
+    t["CN"] = _masked_float_col(df["cn_red_index"].where(has_xp), 4)
     t["CN"].description = "Gaia XP red CN 788-806 nm continuum-normalized depth"
 
-    t["TiO"] = df["tio_705_index"].fillna(0.0).round(4).to_numpy(dtype=np.float64)
+    t["TiO"] = _masked_float_col(df["tio_705_index"].where(has_xp), 4)
     t["TiO"].description = "Gaia XP TiO 705.4 nm continuum-normalized depth"
 
-    t["W1mag"] = df["w1mpro"].fillna(99.999).round(3).to_numpy(dtype=np.float64) * u.mag
-    t["W1mag"].description = "AllWISE W1 (3.4 um) profile magnitude (99.999 if undetected)"
+    t["W1mag"] = _masked_float_col(df["w1mpro"], 3, u.mag)
+    t["W1mag"].description = "AllWISE W1 (3.4 um) profile magnitude"
 
     t["Part"] = df["p_artifact"].round(4).to_numpy(dtype=np.float64)
     t["Part"].description = "Calibrated gemini-decision-1 subtraction-artifact probability"
@@ -347,11 +359,19 @@ def run_preflight_and_package() -> dict[str, object]:
     if missing_in_bbl or unused_in_bbl:
         raise ValueError(f"Citation mismatch: missing={missing_in_bbl}, unused={unused_in_bbl}")
 
-    # Referenced figures check
+    # Referenced figures check + 300 DPI print-quality verification
     fig_names = re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", tex)
     missing_figs = [fn for fn in fig_names if not (FIGURES_DIR / fn).exists()]
     if missing_figs:
         raise ValueError(f"Missing figure files: {missing_figs}")
+    min_fig_dpi = 9999.0
+    for fn in dict.fromkeys(fig_names):
+        with Image.open(FIGURES_DIR / fn) as im:
+            dpi_pair = im.info.get("dpi", (0.0, 0.0))
+            dpi_val = float(dpi_pair[0]) if isinstance(dpi_pair, tuple) else float(dpi_pair)
+            min_fig_dpi = min(min_fig_dpi, dpi_val)
+            if dpi_val < 299.0:
+                raise ValueError(f"Figure {fn} DPI is {dpi_val:.1f} (< 300 DPI)")
 
     # Policy checks: zero 'laptop' mentions and AI disclosure present
     if "laptop" in tex.lower():
@@ -399,6 +419,7 @@ def run_preflight_and_package() -> dict[str, object]:
         "bbl_entries": n_bbl,
         "mrt_rows": n_mrt,
         "figures_bundled": len(dict.fromkeys(fig_names)),
+        "min_figure_dpi": round(min_fig_dpi, 1),
         "tex_balance": tex_balance,
         "bbl_balance": bbl_balance,
         "archive_path": str(tar_path.relative_to(REPO_ROOT)).replace("\\", "/"),

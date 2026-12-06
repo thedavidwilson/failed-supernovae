@@ -2,12 +2,13 @@
   "document_class": "aastex631 (twocolumn, tighten, times)",
   "short_title": "Failed SNe in Gaia DR4 and Rubin LSST",
   "short_title_chars": 37,
-  "abstract_words": 229,
+  "abstract_words": 227,
   "abstract_chars": 1917,
   "cited_references": 25,
   "bbl_entries": 25,
   "mrt_rows": 39,
   "figures_bundled": 7,
+  "min_figure_dpi": 300.0,
   "tex_balance": {
     "brace_depth_end": 0,
     "environments_matched": 24
@@ -17,7 +18,7 @@
     "environments_matched": 1
   },
   "archive_path": "paper/arxiv_submission.tar.gz",
-  "archive_size_kb": 1879.66,
+  "archive_size_kb": 4854.09,
   "archive_members": [
     "00README.XXX",
     "main.tex",

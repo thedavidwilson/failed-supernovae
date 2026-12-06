@@ -124,3 +124,38 @@ def test_stamp_monopolar_vs_dipole_and_render(tmp_path: Path) -> None:
         },
     )
     assert card.exists() and card.stat().st_size > 10_000
+
+
+def test_xp_missing_returns_nan_not_zero() -> None:
+    """Missing or short XP spectra must return NaN indices rather than silent 0.0 sentinels."""
+    res_short = measure_xp_molecular_indices(np.array([500.0, 600.0]), np.array([1.0, 1.0]))
+    assert res_short["has_xp_spectrum"] is False
+    assert np.isnan(res_short["c2_swan_index"])
+    assert np.isnan(res_short["cn_red_index"])
+    assert np.isnan(res_short["tio_705_index"])
+
+    vet_missing = evaluate_astrophysical_vetting(
+        {"phot_g_mean_mag": 16.5, "parallax": 0.05, "parallax_error": 0.04}
+    )
+    assert vet_missing.has_xp_spectrum is False
+    assert np.isnan(vet_missing.c2_swan_index)
+    assert np.isnan(vet_missing.cn_red_index)
+    assert np.isnan(vet_missing.tio_705_index)
+
+
+def test_wise_mid_ir_dust_threshold_alignment() -> None:
+    """Mid-IR dust shell flag triggers at G - W1 >= 5.0 or W1 - W2 >= 0.45 (matching manuscript)."""
+    bare = evaluate_astrophysical_vetting(
+        {"phot_g_mean_mag": 16.0, "w1mpro": 12.4, "w2mpro": 12.25}  # G-W1=3.6, W1-W2=0.15
+    )
+    assert bare.has_mid_ir_dust_shell is False
+
+    dusty_gw1 = evaluate_astrophysical_vetting(
+        {"phot_g_mean_mag": 16.6, "w1mpro": 11.4, "w2mpro": 11.3}  # G-W1=5.2
+    )
+    assert dusty_gw1.has_mid_ir_dust_shell is True
+
+    dusty_w12 = evaluate_astrophysical_vetting(
+        {"phot_g_mean_mag": 16.0, "w1mpro": 13.0, "w2mpro": 12.5}  # W1-W2=0.50
+    )
+    assert dusty_w12.has_mid_ir_dust_shell is True
