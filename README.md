@@ -1,6 +1,8 @@
 # Hunting "Disappearing" Massive Stars (Failed Supernovae) in Gaia DR4 × Rubin LSST
 
-A laptop-scale Southern-sky astronomy project cross-matching **ESA Gaia DR4** luminous supergiants against **Vera C. Rubin Observatory LSST** difference-imaging alerts to search for massive stars that quietly collapsed into black holes without exploding.
+A Southern-sky astronomy project cross-matching **ESA Gaia DR4** luminous supergiants against **Vera C. Rubin Observatory LSST** difference-imaging alerts to search for massive stars that quietly collapsed into black holes without exploding.
+
+> **Note on the Use of AI:** This work was conducted with the use of AI across software pipeline development, server-side SQL and ADQL query design, multimodal cutout vetting (`src/model_router.py`), archival analysis, and documentation/manuscript drafting. All queries, numerical results, and figures are reproducibly generated from public astronomical survey archives.
 
 ![Gaia DR4 Southern Supergiants vs. Rubin LSST Active Footprint](figures/fig1_sky_footprint_and_progenitors.png)
 

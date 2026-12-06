@@ -2,6 +2,8 @@
 
 [← Back to Project Overview](../README.md) · [Results & Candidate Catalog](results.md) · [The Science](science.md)
 
+> **Note on the Use of AI:** This work was conducted with the use of AI across pipeline engineering, server-side query construction, `ModelRouter` multimodal vetting, and documentation.
+
 ## 1. Data Sources & Server-Side Queries (`< 50 MB` Budget)
 
 To keep local disk usage at **11.42 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:

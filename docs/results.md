@@ -2,6 +2,8 @@
 
 [← Back to Project Overview](../README.md) · [Process & Pipeline](process.md) · [The Science](science.md)
 
+> **Note on the Use of AI:** This work was conducted with the use of AI across pipeline development, multimodal candidate triage, data analysis, and documentation. All catalog statistics and figures below are reproducibly generated from public survey data.
+
 ## 1. Summary of Candidate Selection
 
 Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets. Archival 12.5-year ZTF DR + NEOWISE-R light curves resolved all 4 surviving outliers, and a two-channel pre-template audit checked 47,355 Rubin reference templates plus 200 massive Magellanic/Disk supergiants for pre-2025 vanishings within an **11.42 MB** (`< 50 MB`) local `data/` budget.

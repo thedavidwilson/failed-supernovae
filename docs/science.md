@@ -2,6 +2,8 @@
 
 [← Back to Project Overview](../README.md) · [Results & Candidate Catalog](results.md) · [Process & Pipeline](process.md)
 
+> **Note on the Use of AI:** This work was conducted with the use of AI across literature synthesis, physical light-curve modeling, and documentation.
+
 ## 1. Failed Core-Collapse Supernovae & the Red Supergiant Problem
 
 Archival *Hubble Space Telescope* pre-explosion imaging of nearby core-collapse supernovae shows an abrupt deficit of red supergiant (RSG) progenitors above $M_{\mathrm{ZAMS}} \approx 16.5\text{--}18\,M_\odot$ ($L \gtrsim 10^{5.1}\,L_\odot$), despite abundant RSGs up to $\sim 25\text{--}30\,M_\odot$ in local star-forming galaxies (Smartt 2009, 2015). One- and three-dimensional neutrino-radiation hydrodynamics simulations (O'Connor & Ott 2011; Sukhbold et al. 2016) link this deficit to high core compactness. When the neutrino-driven shock fails to revive, the stellar core and envelope collapse directly into a black hole (`failed core-collapse supernova`, or FccSN) and produce at most a faint recombination glow before vanishing (Nadezhin 1980; Lovegrove & Woosley 2013; Adams et al. 2017; De et al. 2026a,b).

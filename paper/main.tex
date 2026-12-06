@@ -230,13 +230,16 @@ A star that collapsed after \textit{Gaia} observations ($2014$--$2020$) but prio
 \end{figure*}
 
 \section{Conclusions}\label{sec:conclusions}
-We have executed a laptop-scale ($11.42\,\mathrm{MB}$) search for failed core-collapse supernovae across \textit{Gaia} DR4 and $17.56$~million Year-1 Rubin LSST alerts, paired with $12.5$-year ZTF DR and \texttt{NEOWISE-R} baselines. Our main findings are:
+We have executed a Southern-sky search for failed core-collapse supernovae across \textit{Gaia} DR4 and $17.56$~million Year-1 Rubin LSST alerts, paired with $12.5$-year ZTF DR and \texttt{NEOWISE-R} baselines. Our main findings are:
 \begin{enumerate}
   \item Server-side BigQuery SQL filtering (\texttt{psfFlux}~${<}~0$, persistence, and \texttt{AVG(isDipole)}~${<}~0.35$) and tiered \texttt{ModelRouter} cutout scoring compress $807,750$ \textit{Gaia}-matched stellar alert objects to $31$ deep faders and $4$ non-artifact outliers without exhausting frontier model quota.
   \item Multi-year ZTF DR and \texttt{NEOWISE-R} time series resolve all four outliers without 8\,m spectroscopy: one $2,956\,L_\odot$ oxygen-rich M-supergiant/AGB star (\texttt{170455190843950218}, $P = 288.8\,\mathrm{d}$) undergoing $2.2\,\mathrm{mag}$ dust dips, and three uncataloged RRab pulsators ($P = 0.478$--$0.644\,\mathrm{d}$). Dust-reddened RRab stars omitted from \texttt{gaiadr4.vari\_summary} behind low-latitude extinction screens (\texttt{170446321154524441}) represent a primary false-positive channel when sparse early Rubin alerts sample minimum light against a bright template.
   \item Synthetic collapse injections ($22,500$ trials) establish Year-1 completeness-corrected $99\%$ upper bounds of $r_{99,\mathrm{corr}} < 1.80 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($55,634$ distant stars) and $< 9.01 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($14,484$ red evolved stars). Static \texttt{templateFlux} comparisons across $47,355$ stars ($369,369\,\mathrm{star\text{-}yr}$) tighten the $2017$--$2025$ pre-template bound to $r_{99} < 1.25 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$, and 10-year \texttt{NEOWISE-R} tracking confirms bolometric survival across $195/200$ massive Magellanic and Disk supergiants.
   \item Once Rubin commissions difference templates south of $\delta = -51.14^\circ$, our automated delta monitor (\texttt{failed-sne watch-delta}) will immediately track all $6,267$ LMC/SMC supergiants and $5,000$ crowded-bar \texttt{SIF} stars, reaching sensitivity to $f_{\mathrm{FccSN}} < 0.27$ across the $\le 15\,\mathrm{Mpc}$ Southern Local Volume by LSST Year~10.
 \end{enumerate}
+
+\section*{Note on the Use of AI}
+This work was conducted with the use of AI across pipeline development, server-side SQL and ADQL query construction, multimodal stamp triage (\texttt{ModelRouter}), archival light-curve analysis, citation verification, and manuscript preparation. All queries, numerical measurements, statistical models, and astrophysical conclusions are reproducibly generated from public survey archives and verified by the automated test suite in the project repository.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
