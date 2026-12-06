@@ -1,0 +1,61 @@
+{
+  "gaia_extraction": {
+    "catalog_source": "ari_gaiadr4_kinematic_cones",
+    "n_total": 2296,
+    "n_m31": 35,
+    "n_m33": 2261
+  },
+  "m31_2014_ds1_benchmark": {
+    "target": "M31-2014-DS1",
+    "ra_deg": 11.306125,
+    "dec_deg": 41.542539,
+    "n_w1_exposures": 1,
+    "n_w2_exposures": 1,
+    "n_w1_seasons": 1,
+    "early_w1_median_vega": 13.477,
+    "peak_w1_p10_vega": 13.477,
+    "late_w1_median_vega": null,
+    "delta_w1_from_peak_mag": null,
+    "delta_w1_early_to_late_mag": null,
+    "delta_w2_from_peak_mag": null,
+    "w1_last_detection_mjd": 57397.37,
+    "faded_out_by_2023_2024": false,
+    "n_ztf_post_2018_detections": 0,
+    "recovered_as_bolometric_disappearance": false,
+    "w1_seasonal_curve": [
+      {
+        "season_id": 4,
+        "mjd_median": 57397.37,
+        "year": 2016.02,
+        "w1_median_vega": 13.477,
+        "n_exp": 1
+      }
+    ]
+  },
+  "m31_m33_survival": {
+    "n_targeted": 85,
+    "n_m31_targeted": 35,
+    "n_m33_targeted": 50,
+    "n_bolometrically_survived_through_2024": 62,
+    "n_unresolved_bolometric_vanishing_candidates": 0,
+    "median_delta_w1_mag": 0.0255,
+    "mad_delta_w1_mag": 0.0145,
+    "status_counts": {
+      "SURVIVED_BOLOMETRICALLY_STABLE": 62,
+      "UNMATCHED_OR_FAINT_IR": 23
+    },
+    "m31_m33_9p8yr_rate_bound": {
+      "n_events": 0.0,
+      "n_monitored_supergiants": 62.0,
+      "baseline_years": 9.8,
+      "exposure_star_years": 607.6,
+      "poisson_mu_99_upper": 4.6052,
+      "poisson_mu_99_lower": 0.0,
+      "poisson_mu_median": 0.6931,
+      "rate_per_star_yr_99_upper": 0.00757927943711009,
+      "rate_per_star_yr_99_lower": 0.0
+    }
+  },
+  "figure": "fig8_m31_m33_supergiant_audit.png",
+  "data_footprint_mb": 11.7913
+}

@@ -43,12 +43,18 @@ from failed_sne.lightcurve_models import (
     fit_candidate_lightcurve,
     mag_to_njy,
 )
+from failed_sne.m31_m33 import (
+    audit_m31_2014_ds1_benchmark,
+    audit_m31_m33_survival,
+    extract_m31_m33_supergiants,
+)
 from failed_sne.model_router import ModelRouter
 from failed_sne.plotting import (
     plot_archival_16yr_baselines,
     plot_dust_vs_achromatic_plane,
     plot_gaia_cmd_faders,
     plot_injection_recovery_completeness,
+    plot_m31_m33_supergiant_audit,
     plot_pre_template_blindspot_audit,
     plot_sky_footprint_and_progenitors,
     plot_xp_molecular_diagnostics,
@@ -897,6 +903,68 @@ def cmd_audit_pretemplate(
     }
     p_out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
     console.print_json(data=summary)
+
+
+@app.command("audit-m31-m33")
+def cmd_audit_m31_m33(
+    n_m31: int = typer.Option(70, help="Number of luminous M31 supergiants to audit in NEOWISE-R."),
+    n_m33: int = typer.Option(50, help="Number of luminous M33 supergiants to audit in NEOWISE-R."),
+    refresh_gaia: bool = typer.Option(False, help="Force re-querying Gaia DR4 TAP even if cached."),
+) -> None:
+    """Extend bolometric survival & ZTF vetting to Gaia DR4 M31 & M33 supergiants + M31-2014-DS1 benchmark."""
+    cfg = load_config()
+    cfg.raw_dir.mkdir(parents=True, exist_ok=True)
+    cfg.processed_dir.mkdir(parents=True, exist_ok=True)
+    cfg.figures_dir.mkdir(parents=True, exist_ok=True)
+
+    gaia_cache = cfg.raw_dir / "gaia_dr4_m31_m33_supergiants.parquet"
+    if gaia_cache.exists() and not refresh_gaia:
+        console.print("[bold cyan]Stage 1: Loading cached Gaia DR4 M31 & M33 supergiants...[/bold cyan]")
+        df_mem = pd.read_parquet(gaia_cache)
+        mem_meta = {
+            "catalog_source": "ari_gaiadr4_kinematic_cones_cached",
+            "n_total": int(len(df_mem)),
+            "n_m31": int((df_mem["galaxy"] == "M31").sum()),
+            "n_m33": int((df_mem["galaxy"] == "M33").sum()),
+        }
+    else:
+        console.print("[bold cyan]Stage 1: Extracting Gaia DR4 M31 & M33 luminous supergiants...[/bold cyan]")
+        df_mem, mem_meta = extract_m31_m33_supergiants(cfg)
+        df_mem.to_parquet(gaia_cache, index=False)
+
+    console.print("[bold cyan]Stage 2: Running independent M31-2014-DS1 benchmark recovery (NEOWISE-R + ZTF DR)...[/bold cyan]")
+    ds1_summary, df_ds1_wise, _ = audit_m31_2014_ds1_benchmark()
+    if not df_ds1_wise.empty:
+        df_ds1_wise.to_parquet(cfg.processed_dir / "m31_2014_ds1_neowise.parquet", index=False)
+
+    console.print(f"[bold cyan]Stage 3: Auditing 10-yr NEOWISE-R survival across {n_m31} M31 + {n_m33} M33 supergiants...[/bold cyan]")
+    df_surv, surv_summary = audit_m31_m33_survival(df_mem, n_m31=n_m31, n_m33=n_m33)
+    df_surv.to_parquet(cfg.processed_dir / "m31_m33_neowise_survival.parquet", index=False)
+
+    fig8 = plot_m31_m33_supergiant_audit(
+        df_mem,
+        ds1_summary,
+        df_surv,
+        cfg.figures_dir / "fig8_m31_m33_supergiant_audit.png",
+    )
+    import shutil
+
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig8, top_fig_dir / fig8.name)
+
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    out_summary = {
+        "gaia_extraction": mem_meta,
+        "m31_2014_ds1_benchmark": ds1_summary,
+        "m31_m33_survival": surv_summary,
+        "figure": fig8.name,
+        "data_footprint_mb": fp["total_mb"],
+    }
+    (cfg.outputs_dir / "m31_m33_supergiant_audit.json").write_text(
+        json.dumps(out_summary, indent=2), encoding="utf-8"
+    )
+    console.print_json(data=out_summary)
 
 
 @app.command("show-routes")

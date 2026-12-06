@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import matplotlib
 
@@ -628,6 +629,104 @@ def plot_pre_template_blindspot_audit(
     ax2.set_title("C. Audited Supergiant CMD (LMC, SMC & Southern Disk)", fontsize=9.3, fontweight="bold")
     ax2.grid(alpha=0.25)
     ax2.legend(fontsize=6.6, loc="lower left")
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
+
+def plot_m31_m33_supergiant_audit(
+    df_members: pd.DataFrame,
+    ds1_summary: dict[str, Any],
+    df_surv: pd.DataFrame,
+    out_path: Path,
+) -> Path:
+    """3-panel 300 DPI figure: M31/M33 Gaia DR4 CMD, M31-2014-DS1 recovery, and NEOWISE-R survival."""
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=300)
+
+    # Panel A: M31 & M33 Gaia DR4 CMD
+    ax0 = axes[0]
+    if not df_members.empty:
+        for gal, col, mk in [("M31", "#2563eb", "o"), ("M33", "#059669", "^")]:
+            sub = df_members[df_members["galaxy"] == gal]
+            if not sub.empty:
+                ax0.scatter(
+                    sub["bp_rp"],
+                    sub["absmag_g_est"],
+                    s=12,
+                    alpha=0.55,
+                    color=col,
+                    marker=mk,
+                    label=f"{gal} Gaia DR4 (N={len(sub)})",
+                )
+    ax0.invert_yaxis()
+    ax0.axhspan(-9.2, -6.0, color="#ffd166", alpha=0.16, label="Luminous Supergiant Regime")
+    ax0.set_xlabel(r"Gaia DR4 $G_{\mathrm{BP}} - G_{\mathrm{RP}}$ [mag]", fontsize=8.8)
+    ax0.set_ylabel(r"$M_{G,0}$ [mag] ($D_{\mathrm{M31}}=785$, $D_{\mathrm{M33}}=840$ kpc)", fontsize=8.5)
+    ax0.set_title("A. Gaia DR4 M31 & M33 Evolved Supergiants", fontsize=9.3, fontweight="bold")
+    ax0.grid(alpha=0.25)
+    ax0.legend(fontsize=7.0, loc="lower left")
+
+    # Panel B: M31-2014-DS1 Independent NEOWISE-R Recovery Benchmark
+    ax1 = axes[1]
+    seasons = ds1_summary.get("w1_seasonal_curve", [])
+    if seasons:
+        yrs = [s["year"] for s in seasons]
+        w1s = [s["w1_median_vega"] for s in seasons]
+        ax1.plot(yrs, w1s, "-o", color="#dc2626", lw=1.8, ms=6.5, label=r"NEOWISE-R $W1$ (3.4 $\mu$m) Single-Exp.")
+    ax1.set_xlim(2013.5, 2025.0)
+    ax1.set_ylim(16.0, 12.6)
+    ax1.axhline(15.3, color="#9ca3af", ls=":", lw=1.1, label="NEOWISE Single-Exp. Limit (~15.3 mag)")
+    ax1.axvline(2016.02, color="#6b7280", ls="--", lw=1.0, label="Peak MIR Brightening (2016.02)")
+    if len(seasons) <= 2:
+        ax1.axvspan(2017.0, 2024.6, color="#fee2e2", alpha=0.35, label="No Single-Exp. W1 / ZTF Det. (2017-24)")
+    status_txt = (
+        "RECOVERED"
+        if ds1_summary.get("recovered_as_bolometric_disappearance")
+        else "BELOW SINGLE-EXP. LIMIT"
+    )
+    dw1_pk = ds1_summary.get("delta_w1_from_peak_mag")
+    annot = (
+        f"Benchmark: {status_txt}\n"
+        f"Peak det.: W1={ds1_summary.get('peak_w1_p10_vega', 0.0):.2f} (2016.02)\n"
+        f"2017-24 single-exp. W1: 0\n"
+        f"Post-2018 ZTF DR det.: {ds1_summary.get('n_ztf_post_2018_detections', 0)}"
+    )
+    if dw1_pk is not None:
+        annot += f"\nDelta W1 (peak->late)={dw1_pk:+.2f} mag"
+    ax1.text(
+        0.04,
+        0.05,
+        annot,
+        transform=ax1.transAxes,
+        fontsize=7.1,
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fef2f2", "edgecolor": "#dc2626", "alpha": 0.92},
+    )
+    ax1.set_xlabel("Year (NEOWISE-R 2014-2024)", fontsize=8.8)
+    ax1.set_ylabel("WISE W1 Magnitude [Vega]", fontsize=8.8)
+    ax1.set_title("B. Independent Benchmark: M31-2014-DS1", fontsize=9.3, fontweight="bold")
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=6.5, loc="upper right")
+
+    # Panel C: 10-Yr NEOWISE-R Bolometric Survival across M31 & M33 Supergiants
+    ax2 = axes[2]
+    if not df_surv.empty and "delta_w1_mag" in df_surv.columns:
+        valid = df_surv[df_surv["delta_w1_mag"].notna()].copy()
+        if not valid.empty:
+            for gal, col in [("M31", "#2563eb"), ("M33", "#059669")]:
+                gvals = valid.loc[valid["galaxy"] == gal, "delta_w1_mag"]
+                if not gvals.empty:
+                    ax2.hist(gvals, bins=22, range=(-1.0, 1.2), alpha=0.55, color=col, edgecolor="black", lw=0.4, label=f"{gal} (N={len(gvals)})")
+            med = float(valid["delta_w1_mag"].median())
+            ax2.axvline(med, color="black", ls="-", lw=1.3, label=rf"Median $\Delta W1 = {med:+.3f}$ mag")
+            ax2.axvline(0.80, color="#dc2626", ls="--", lw=1.3, label="Fader Trigger (+0.80 mag)")
+    ax2.set_xlabel(r"$\Delta W1$ (2023-24 minus 2014-17) [mag]", fontsize=8.8)
+    ax2.set_ylabel("Number of M31 / M33 Supergiants", fontsize=8.8)
+    ax2.set_title("C. 10-Yr NEOWISE-R Bolometric Survival", fontsize=9.3, fontweight="bold")
+    ax2.grid(alpha=0.25)
+    ax2.legend(fontsize=6.8, loc="upper right")
 
     fig.tight_layout()
     out_path.parent.mkdir(parents=True, exist_ok=True)

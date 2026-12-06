@@ -6,7 +6,7 @@
 
 ## 1. Summary of Candidate Selection
 
-Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets. Archival 12.5-year ZTF DR + NEOWISE-R light curves resolved all 4 surviving outliers, and a two-channel pre-template audit checked 47,355 Rubin reference templates plus 200 massive Magellanic/Disk supergiants for pre-2025 vanishings within an **11.42 MB** (`< 50 MB`) local `data/` budget.
+Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets. Archival 12.5-year ZTF DR + NEOWISE-R light curves resolved all 4 surviving outliers, a two-channel pre-template audit checked 47,355 Rubin reference templates plus 200 massive Magellanic/Disk supergiants for pre-2025 vanishings, and a Northern Local Group extension audited M31 and M33 supergiants within an **11.79 MB** (`< 50 MB`) local `data/` budget.
 
 | Stage | Filter / Check | Surviving Sources |
 | :--- | :--- | ---: |
@@ -102,7 +102,16 @@ Pure difference-alert searches (`psfFlux < 0`) are blind to stars that collapsed
 
 ![Pre-Template Disappearance Blind-Spot Audit](../figures/fig7_pre_template_blindspot_audit.png)
 
-## 7. Key Systematics Lesson & Future Magellanic Monitoring
+## 7. Northern Local Group Extension: M31 & M33 (`failed-sne audit-m31-m33`)
+
+To complement our Southern Rubin and Magellanic baseline with Northern Local Group spirals, we extracted **2,296** *Gaia* DR4 kinematic supergiant candidates across **M31** (`35` stars, $D = 785\text{ kpc}$, $\mu_0 = 24.474$) and **M33** (`2,261` stars, $D = 840\text{ kpc}$, $\mu_0 = 24.621$) using `src/failed_sne/m31_m33.py` (which queries ESA `gaiadr4.m31_m33_members` first and fails over automatically to ARI Heidelberg's live `gaiadr4.gaia_source` TAP mirror when ESA returns HTTP 503; full summary in [`m31_m33_supergiant_audit.json`](../outputs/m31_m33_supergiant_audit.json)).
+
+* **10-Year `NEOWISE-R` Bolometric Survival (`2014–2024`):** Auditing the 85 brightest cool supergiants (`35` M31 + `50` M33) in IRSA `neowiser_p1bs_psd` recovered **62 / 85** (`12` M31 + `50` M33) with clean early (`2014–2017`) and late (`2023–2024`) `W1` baselines. All 62 remained bolometrically stable through 2024 ($\mathrm{median}\,\Delta W1 = +0.026\text{ mag}$, $\mathrm{MAD} = 0.015\text{ mag}$), 23 were faint or unmatched in single-exposure `W1`, and **0** vanished (`607.6 star-yr`, 99% Poisson upper bound **$r_{99} < 7.58 \times 10^{-3}\text{ star}^{-1}\text{ yr}^{-1}$**).
+* **Independent Benchmark on M31-2014-DS1 (De et al. 2026a,b):** Querying the exact J2000 position of the confirmed failed supernova M31-2014-DS1 (`RA = 11.306125 deg`, `Dec = +41.542539 deg`) in IRSA single-exposure `NEOWISE-R` and ZTF DR yields 1 single-exposure `W1` detection near peak mid-IR brightening (`W1 = 13.48 mag` at `2016.02`), `0` single-exposure `W1` detections across 2017–2024, and `0` post-2018 ZTF DR optical detections. Because M31-2014-DS1 sits near the `W1 ~ 15.3 mag` single-exposure catalog completeness limit in M31's crowded disk, this benchmark directly quantifies why single-frame catalogs monitor the brightest hypergiants ($M_{G,0} \le -6.5$) while fainter `12–13 M_sun` collapses at `D ~ 0.8 Mpc` require forced difference photometry on co-added images.
+
+![Gaia DR4 M31 and M33 Supergiant Audit and M31-2014-DS1 Benchmark](../figures/fig8_m31_m33_supergiant_audit.png)
+
+## 8. Key Systematics Lesson & Future Magellanic Monitoring
 
 * **Stroboscopic Reddened RRab False-Positive Channel (`diaObject 170446321154524441`):** Behind the Scorpius/Ophiuchus dust screen ($l = 353.23^\circ, b = +13.18^\circ$), foreground extinction ($E(B-V) \approx 0.55\text{ mag}$) reddened an uncataloged $P = 0.642418\text{ d}$ horizontal-branch RRab star into the apparent early-K giant locus ($G_{\mathrm{BP}}-G_{\mathrm{RP}} = 1.16$). Single-star Gaia FLAME modeling therefore overestimated its luminosity ($1,578\,L_\odot$). When early Rubin templates capture near maximum light and sparse alert visits sample minimum phase, the resulting $-218\sigma$ monopolar residual mimics a flat $-29\%$ disappearance until resolved by high-cadence archival photometry (`ZTF DR`, `DECam`, or multi-year Rubin forced light curves).
 * **Magellanic Cloud Template Activation:** Re-running `uv run failed-sne crossmatch-rubin` once Rubin commissions difference-image templates south of $\delta = -52^\circ$ will immediately evaluate all 6,267 Magellanic supergiants in `data/raw/gaia_dr4_magellanic_supergiants.parquet`.
