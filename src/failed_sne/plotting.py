@@ -245,3 +245,183 @@ def plot_xp_molecular_diagnostics(vetted_df: pd.DataFrame, out_path: Path) -> Pa
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_archival_16yr_baselines(
+    target_summaries: list[dict],
+    df_arch: pd.DataFrame,
+    df_wise_seasons: pd.DataFrame,
+    df_rubin_lc: pd.DataFrame,
+    vetted_df: pd.DataFrame,
+    out_path: Path,
+) -> Path:
+    """Render a 4x3 multi-wavelength optical (2018-2026), phase-folded Fourier, & mid-IR (2014-2024) figure."""
+    from failed_sne.archival_baseline import fit_fourier_harmonics
+
+    oids = [str(s["diaObjectId"]) for s in target_summaries]
+    n_rows = max(len(oids), 1)
+    fig, axes = plt.subplots(n_rows, 3, figsize=(16.2, 2.95 * n_rows), dpi=150)
+    if n_rows == 1:
+        axes = np.asarray([axes])
+
+    opt_palette = {
+        "zg": "#2a9d8f",
+        "zr": "#e63946",
+        "zi": "#f4a261",
+        "nsc_g": "#52b788",
+        "nsc_r": "#d62828",
+        "nsc_i": "#e76f51",
+        "nsc_z": "#8d99ae",
+        "rubin_g": "#1d3557",
+        "rubin_r": "#9b2226",
+        "rubin_i": "#ca6702",
+        "rubin_z": "#3a0ca3",
+    }
+
+    def _mjd_to_year(mjd_arr: np.ndarray | float) -> np.ndarray | float:
+        return 2000.0 + (np.asarray(mjd_arr, dtype=np.float64) - 51544.5) / 365.25
+
+    for idx, summary in enumerate(target_summaries):
+        oid = str(summary["diaObjectId"])
+        ax_opt, ax_fold, ax_ir = axes[idx, 0], axes[idx, 1], axes[idx, 2]
+        crow = vetted_df[vetted_df["diaObjectId"].astype("int64").astype(str) == oid]
+        arch_cls = str(summary.get("archival_classification", ""))
+
+        # Col 1: Optical AB light curve (2018-2026)
+        sub_opt = df_arch[(df_arch["diaObjectId"] == oid) & (df_arch["regime"] == "optical")] if not df_arch.empty else pd.DataFrame()
+        for bname in ("nsc_g", "nsc_r", "nsc_i", "zg", "zr", "zi"):
+            bpts = sub_opt[sub_opt["band"] == bname] if not sub_opt.empty else pd.DataFrame()
+            if bpts.empty:
+                continue
+            marker = "s" if bname.startswith("nsc_") else "o"
+            ms = 3.4 if bname.startswith("nsc_") else 2.4
+            ax_opt.errorbar(
+                _mjd_to_year(bpts["mjd"].to_numpy()),
+                bpts["mag_ab"].to_numpy(),
+                yerr=bpts["mag_err"].to_numpy(),
+                fmt=marker,
+                ms=ms,
+                alpha=0.55,
+                color=opt_palette.get(bname, "#555555"),
+                elinewidth=0.45,
+                label=bname.replace("nsc_", "DECam "),
+            )
+
+        rsub = df_rubin_lc[df_rubin_lc["diaObjectId"].astype("int64").astype(str) == oid] if not df_rubin_lc.empty else pd.DataFrame()
+        if not rsub.empty and "scienceFlux" in rsub.columns:
+            for rb in ("g", "r", "i", "z"):
+                rb_pts = rsub[(rsub["band"].astype(str) == rb) & (pd.to_numeric(rsub["scienceFlux"], errors="coerce") > 15.0)]
+                if rb_pts.empty:
+                    continue
+                sf = pd.to_numeric(rb_pts["scienceFlux"], errors="coerce").to_numpy(dtype=np.float64)
+                sfe = pd.to_numeric(rb_pts.get("scienceFluxErr", 0.0), errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)
+                rmag = 31.4 - 2.5 * np.log10(sf)
+                rmag_err = np.clip(1.0857 * sfe / np.maximum(sf, 1.0), 0.01, 0.35)
+                ax_opt.errorbar(
+                    _mjd_to_year(rb_pts["mjd"].to_numpy()),
+                    rmag,
+                    yerr=rmag_err,
+                    fmt="*",
+                    ms=6.5,
+                    color=opt_palette.get(f"rubin_{rb}", "#111111"),
+                    markeredgecolor="black",
+                    markeredgewidth=0.35,
+                    label=f"Rubin {rb}",
+                    zorder=5,
+                )
+
+        if not crow.empty and pd.notna(crow["r_sdss_mag"].iloc[0]):
+            ax_opt.axhline(
+                float(crow["r_sdss_mag"].iloc[0]),
+                color="#9b2226",
+                ls="--",
+                lw=0.9,
+                alpha=0.65,
+                label="Gaia DR4 r_synth",
+            )
+
+        ax_opt.axvline(2025.8, color="#333333", ls=":", lw=0.9, alpha=0.7)
+        ax_opt.invert_yaxis()
+        ax_opt.set_ylabel("Optical AB [mag]", fontsize=8.4)
+        ax_opt.set_title(f"diaObject {oid} — ZTF + Rubin Optical", fontsize=8.6, fontweight="bold")
+        ax_opt.grid(alpha=0.25)
+        ax_opt.legend(fontsize=6.2, ncol=3, loc="best")
+
+        # Col 2: Phase-folded optical waveform at best Fourier period P
+        per = summary.get("best_period_days")
+        r2_val = summary.get("fourier_r2_4harm")
+        if per is not None and not sub_opt.empty:
+            t0_ref = float(sub_opt["mjd"].min())
+            for fb, fc in [("zg", "#2a9d8f"), ("zr", "#e63946")]:
+                fpts = sub_opt[sub_opt["band"] == fb]
+                if fpts.empty:
+                    continue
+                phase = ((fpts["mjd"].to_numpy(dtype=np.float64) - t0_ref) / float(per)) % 1.0
+                mags = fpts["mag_ab"].to_numpy(dtype=np.float64)
+                ax_fold.scatter(np.concatenate([phase, phase + 1.0]), np.concatenate([mags, mags]), s=5.5, alpha=0.45, color=fc, label=fb)
+                if fb == "zr" and len(fpts) >= 20:
+                    _, _, beta = fit_fourier_harmonics(fpts["mjd"].to_numpy(dtype=np.float64) - t0_ref, mags, float(per), n_harmonics=4)
+                    ph_grid = np.linspace(0.0, 2.0, 300)
+                    t_grid = ph_grid * float(per)
+                    cols = [np.ones_like(t_grid)]
+                    for k in range(1, 5):
+                        cols.append(np.cos(2.0 * np.pi * k * t_grid / float(per)))
+                        cols.append(np.sin(2.0 * np.pi * k * t_grid / float(per)))
+                    y_curve = np.column_stack(cols) @ beta
+                    ax_fold.plot(ph_grid, y_curve, color="#111111", lw=1.35, label="4-Harmonic Fit")
+            ax_fold.invert_yaxis()
+            short_cls = arch_cls.replace("REJECT_PULSATOR_", "").replace("CONFIRMED_", "")
+            ax_fold.set_title(
+                f"Folded P = {float(per):.6f} d (R^2 = {float(r2_val or 0):.3f}, {short_cls})",
+                fontsize=8.5,
+                fontweight="bold",
+            )
+            ax_fold.set_xlim(0.0, 2.0)
+            ax_fold.grid(alpha=0.25)
+            ax_fold.legend(fontsize=6.5, loc="best")
+        else:
+            ax_fold.text(0.5, 0.5, "Insufficient archival epochs", ha="center", va="center", transform=ax_fold.transAxes)
+
+        # Col 3: WISE / NEOWISE 2014-2024 single exposures + seasonal medians
+        sub_ir_raw = df_arch[(df_arch["diaObjectId"] == oid) & (df_arch["regime"] == "mid_ir")] if not df_arch.empty else pd.DataFrame()
+        sub_ir_sea = df_wise_seasons[df_wise_seasons["diaObjectId"] == oid] if not df_wise_seasons.empty else pd.DataFrame()
+        ir_colors = {"W1": "#1d3557", "W2": "#d62828"}
+        for wb in ("W1", "W2"):
+            rpts = sub_ir_raw[sub_ir_raw["band"] == wb] if not sub_ir_raw.empty else pd.DataFrame()
+            if not rpts.empty:
+                ax_ir.scatter(
+                    _mjd_to_year(rpts["mjd"].to_numpy()),
+                    rpts["mag_native"].to_numpy(),
+                    s=7,
+                    alpha=0.18,
+                    color=ir_colors[wb],
+                )
+            spts = sub_ir_sea[sub_ir_sea["band"] == wb] if not sub_ir_sea.empty else pd.DataFrame()
+            if not spts.empty:
+                ax_ir.errorbar(
+                    _mjd_to_year(spts["mjd"].to_numpy()),
+                    spts["mag_vega"].to_numpy(),
+                    yerr=spts["mag_err"].to_numpy(),
+                    fmt="o-",
+                    ms=4.0,
+                    lw=1.1,
+                    color=ir_colors[wb],
+                    label=f"NEOWISE {wb} (seasonal)",
+                )
+        ax_ir.invert_yaxis()
+        ax_ir.set_ylabel("Mid-IR Vega [mag]", fontsize=8.4)
+        w1_ptp = summary.get("w1_peak_to_peak_mag")
+        ptp_str = f"Delta W1 = {w1_ptp:.2f} mag" if w1_ptp is not None else "No WISE match"
+        ax_ir.set_title(f"10-Yr NEOWISE-R Mid-IR ({ptp_str})", fontsize=8.6, fontweight="bold")
+        ax_ir.grid(alpha=0.25)
+        if not sub_ir_sea.empty:
+            ax_ir.legend(fontsize=6.8, loc="best")
+
+    axes[-1, 0].set_xlabel("Epoch [Julian Year]", fontsize=9.0)
+    axes[-1, 1].set_xlabel("Pulsation Phase (Two Cycles)", fontsize=9.0)
+    axes[-1, 2].set_xlabel("Epoch [Julian Year]", fontsize=9.0)
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

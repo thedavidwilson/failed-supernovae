@@ -11,6 +11,13 @@ import pandas as pd
 import typer
 from rich.console import Console
 
+from failed_sne.archival_baseline import (
+    analyze_archival_baseline,
+    bin_wise_seasons,
+    fetch_noirlab_nsc_lightcurve,
+    fetch_wise_neowise_timeseries,
+    fetch_ztf_lightcurve,
+)
 from failed_sne.config import check_footprint_mb, load_config
 from failed_sne.gemini_vetting import GeminiFaderVetter
 from failed_sne.io_gaia import (
@@ -33,6 +40,7 @@ from failed_sne.lightcurve_models import (
 )
 from failed_sne.model_router import ModelRouter
 from failed_sne.plotting import (
+    plot_archival_16yr_baselines,
     plot_dust_vs_achromatic_plane,
     plot_gaia_cmd_faders,
     plot_sky_footprint_and_progenitors,
@@ -617,6 +625,73 @@ def cmd_generate_figures() -> None:
         if sp.exists():
             shutil.copy2(sp, top_fig_dir / sp.name)
     console.print({"generated_figures": [str(p.name) for p in (f1, f2, f3, f4)], "synced_to": str(top_fig_dir)})
+
+
+@app.command("archival-lightcurves")
+def cmd_archival_lightcurves(force_refresh: bool = False) -> None:
+    """Fetch 2010–2024 NEOWISE-R, AllWISE MEP, ZTF DR, and NOIRLab DECam baselines on the top 4 outliers."""
+    import shutil
+
+    cfg = load_config()
+    df_vet = pd.read_parquet(cfg.processed_dir / "fader_candidates_vetted.parquet")
+    df_rub_lc = pd.read_parquet(cfg.raw_dir / "rubin_fader_lightcurves_raw.parquet")
+
+    target_oids = ["170446321154524441", "170587106595307841", "170455190843950218", "170648686113587486"]
+    sub_targets = df_vet[df_vet["diaObjectId"].astype("int64").astype(str).isin(target_oids)].copy()
+    sub_targets["_order"] = sub_targets["diaObjectId"].astype("int64").astype(str).apply(target_oids.index)
+    sub_targets = sub_targets.sort_values("_order").drop(columns=["_order"]).reset_index(drop=True)
+
+    p_arch = cfg.processed_dir / "archival_outlier_lightcurves.parquet"
+    if p_arch.exists() and not force_refresh and len(pd.read_parquet(p_arch)) > 0:
+        console.print("[green]Loaded cached archival multi-survey light curves.[/]")
+        df_arch = pd.read_parquet(p_arch)
+    else:
+        arch_parts: list[pd.DataFrame] = []
+        for _, row in sub_targets.iterrows():
+            oid = str(int(row["diaObjectId"]))
+            ra0, dec0 = float(row["ra"]), float(row["dec"])
+            print(f"[archival] Querying WISE/NEOWISE, ZTF DR, and NOIRLab NSC DR2 for {oid} ({ra0:.5f}, {dec0:.5f})...", flush=True)
+            df_w = fetch_wise_neowise_timeseries(oid, ra0, dec0)
+            df_z = fetch_ztf_lightcurve(oid, ra0, dec0)
+            df_n = fetch_noirlab_nsc_lightcurve(oid, ra0, dec0)
+            print(
+                f"  -> {oid}: WISE/NEOWISE={len(df_w)} single-exp, ZTF={len(df_z)} epochs, DECam NSC={len(df_n)} epochs",
+                flush=True,
+            )
+            for part in (df_w, df_z, df_n):
+                if not part.empty:
+                    arch_parts.append(part)
+        df_arch = pd.concat(arch_parts, ignore_index=True) if arch_parts else pd.DataFrame()
+        df_arch.to_parquet(p_arch, index=False)
+
+    df_wise_raw = df_arch[df_arch["regime"] == "mid_ir"].copy() if not df_arch.empty else pd.DataFrame()
+    df_wise_seasons = bin_wise_seasons(df_wise_raw)
+    if not df_wise_seasons.empty:
+        df_wise_seasons.to_parquet(cfg.processed_dir / "archival_wise_seasons.parquet", index=False)
+
+    summaries: list[dict[str, Any]] = []
+    for _, row in sub_targets.iterrows():
+        oid = str(int(row["diaObjectId"]))
+        sub_a = df_arch[df_arch["diaObjectId"] == oid] if not df_arch.empty else pd.DataFrame()
+        summaries.append(analyze_archival_baseline(oid, sub_a, df_wise_seasons, df_rub_lc, row.to_dict()))
+
+    out_json = cfg.outputs_dir / "archival_outlier_baselines.json"
+    out_json.write_text(json.dumps(summaries, indent=2), encoding="utf-8")
+
+    fig5 = plot_archival_16yr_baselines(
+        summaries,
+        df_arch,
+        df_wise_seasons,
+        df_rub_lc,
+        df_vet,
+        cfg.figures_dir / "fig5_archival_16yr_baselines.png",
+    )
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig5, top_fig_dir / fig5.name)
+
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    console.print_json(data={"archival_summaries": summaries, "figure": str(fig5.name), "data_footprint_mb": fp["total_mb"]})
 
 
 @app.command("show-routes")

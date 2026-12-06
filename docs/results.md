@@ -4,7 +4,7 @@
 
 ## 1. Summary of Candidate Selection
 
-Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets while keeping the local `data/` footprint to **11.17 MB** (`< 50 MB` cap).
+Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets, followed by 12.5-year ZTF DR + NEOWISE-R archival time-series resolution on the top 4 outliers, while keeping the local `data/` footprint to **11.37 MB** (`< 50 MB` cap).
 
 | Stage | Filter / Check | Surviving Sources |
 | :--- | :--- | ---: |
@@ -17,7 +17,8 @@ Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alert
 | 6. Astrometric / DCR Dipole Filter | `AVG(isDipole) < 0.35` (removes 91.8% of PSF registration dipoles in SQL) | 1,528 objects |
 | 7. Distant, Low-PM, Stellar Filter | $\varpi < 0.5\text{ mas}$, $\mu < 20\text{ mas yr}^{-1}$, $P_{\mathrm{QSO}} < 0.15$, $P_{\mathrm{Gal}} < 0.15$ | 561 objects |
 | 8. Deep Fractional Drop | $-\mathrm{median}(F_{\mathrm{diff,neg}}) / F_{\mathrm{ref}} \ge 0.25$ (+ 8 bright/dipole controls) | **31 science + 8 control = 39** |
-| 9. Light-Curve, XP, WISE & Gemini Vetting | Reject eclipsing/pulsating/foreground (31) & stamp artifacts (4); classify dust (2) | **2 clean achromatic watchlist; 0 complete $\ge 10\,M_\odot$ FccSNe** |
+| 9. Light-Curve, XP, WISE & Gemini Vetting | Reject eclipsing/pulsating/foreground (31) & stamp artifacts (4); isolate 2 dust + 2 clean achromatic | **4 surviving outliers queued for archival baseline check** |
+| 10. 12.5-Yr ZTF DR + NEOWISE-R Archival Check | Break 1-day aliases via 4-harmonic Fourier fits across 2,930 ZTF + 827 NEOWISE epochs | **1 confirmed $2,956\,L_\odot$ dusty supergiant/AGB; 3 uncataloged RRab pulsators; 0 $\ge 10\,M_\odot$ FccSNe** |
 
 ## 2. Gaia DR4 Progenitor Cohorts & Year-1 Rubin Footprint Boundary
 
@@ -62,7 +63,20 @@ All 39 targets were evaluated on 4-panel WCS-aligned `Science | Template | Diffe
 
 *Above (`diaObject 170455190843950218`, `Gaia DR4 4126670965320326400`):* Luminous evolved oxygen-rich M star ($M_{G,0} = -3.99\text{ mag}$, $L_{\mathrm{FLAME}} = 2,956\,L_\odot$, XP $\mathrm{TiO}\;705\text{ nm} = 0.316$) fading by $44.6\%$ over $39.2\text{ d}$, cleanly separated from direct collapse by $+0.642\text{ mag}$ of selective optical reddening, `prob_lpv = 0.9993`, and a prominent AllWISE hot-dust excess ($G - W1 = 5.28\text{ mag}$, $W1 - W2 = +0.16\text{ mag}$).
 
-## 4. Empirical Southern Rate Limits
+## 4. 12.5-Year ZTF DR + NEOWISE-R Archival Resolution of the Top 4 Outliers
+
+Because all four non-artifact, non-Gaia-variable/dust outliers lie at $\delta \in [-26.72^\circ, -14.80^\circ]$ within Southern Palomar coverage, we retrieved **2,930** calibrated AB optical epochs (`2018.3–2025.7`, `zg, zr, zi`) from IRSA ZTF DR and **827** quality-filtered single-frame `W1/W2` exposures (`2014.2–2024.3`, binned into 17–21 visibility seasons) from IRSA Gator `neowiser_p1bs_psd` ([`archival_outlier_baselines.json`](../outputs/archival_outlier_baselines.json)). Searching $P \in [0.20, 1000]\text{ d}$ via dense Lomb–Scargle periodograms and breaking 1-day sidereal aliases with 4-harmonic Fourier series fits (`src/failed_sne/archival_baseline.py`) decisively resolved every outlier without requiring 8m spectroscopic time:
+
+| `diaObjectId` | Rubin + Gaia Disposition | ZTF Epochs ($7.3\text{ yr}$) | NEOWISE-R ($10.0\text{ yr}$) | Peak-to-Peak $\Delta z_g / \Delta z_r$ | Best Period $P$ [d] | 4-Harmonic $R^2$ ($\mathrm{RMS}$) | Archival Astrophysical Resolution |
+| :--- | :--- | ---: | ---: | :--- | ---: | ---: | :--- |
+| **`170446321154524441`** | `CANDIDATE_FAILED_SN_FOLLOWUP` | 690 | 211 (21 seasons) | $1.30 / 0.90\text{ mag}$ | **0.6424182** | **0.972** ($0.036\text{ mag}$) | Dust-reddened bulge-outskirts **RRab** (`in_vari_summary=False`); stroboscopic Rubin minimum-light alias |
+| **`170587106595307841`** | `CANDIDATE_FAILED_SN_FOLLOWUP` | 863 | 225 (21 seasons) | $1.19 / 0.86\text{ mag}$ | **0.6438748** | **0.982** ($0.030\text{ mag}$) | Uncataloged **RRab** (`in_vari_summary=False`); Rubin template near peak vs. minimum-phase alerts |
+| **`170455190843950218`** | `CLASSIFY_DUST_ENSHROUDED_STAR` | 686 | 350 (21 seasons) | **$2.23 / 1.97\text{ mag}$** | **288.778** ($2\times 144.4$) | **0.895** ($0.145\text{ mag}$) | **Confirmed $2,956\,L_\odot$ dusty M-supergiant/AGB**; recurrent 2 mag optical dust dips + $\Delta W1 = 0.36\text{ mag}$ IR shell |
+| **`170648686113587486`** | `CLASSIFY_DUST_ENSHROUDED_STAR` | 691 | 41 (17 seasons) | $1.53 / 1.12\text{ mag}$ | **0.4775117** | **0.760** ($0.127\text{ mag}$) | **Blazhko-modulated halo RRab**; amplitude-modulated rising branch mimicked chromatic fade |
+
+![12.5-Year ZTF DR, Phase-Folded Fourier, and NEOWISE-R Baselines](../figures/fig5_archival_16yr_baselines.png)
+
+## 5. Empirical Southern Rate Limits
 
 With $N_{\mathrm{FccSN}} = 0$ confirmed complete ($\gtrsim 80\%$) direct-collapse disappearances among $\ge 10\,M_\odot$ progenitors in the active $1,615.09\text{ deg}^2$ Rubin footprint, Bayesian Poisson 99%-credibility upper bounds ($\mu_{99} = 4.6052$) are:
 
@@ -72,7 +86,7 @@ With $N_{\mathrm{FccSN}} = 0$ confirmed complete ($\gtrsim 80\%$) direct-collaps
 | Distant Luminous Stars ($G \le 15.5, \varpi < 0.35\text{ mas}$): Gaia DR4 to Rubin | 2,456 | 6.80 yr | 16,700.8 star-yr | $< 2.76 \times 10^{-4}\text{ star}^{-1}\text{ yr}^{-1}$ |
 | Distant Red Evolved Locus ($G \le 16.5, G_{\mathrm{BP}}-G_{\mathrm{RP}} \ge 1.2$): Gaia DR4 to Rubin | 14,484 | 6.80 yr | 98,491.2 star-yr | $< 4.68 \times 10^{-5}\text{ star}^{-1}\text{ yr}^{-1}$ |
 
-## 5. Caveats & Recommended Follow-Up
+## 6. Key Systematics Lesson & Future Magellanic Monitoring
 
-* **Partial Drop on `diaObject 170446321154524441`:** Because $71\%$ of baseline optical light remains present on the post-fade plateau and $L_{\mathrm{FLAME}} = 1,578\,L_\odot$ lies below the $\sim 5,000\,L_\odot$ luminosity of a $\ge 10\,M_\odot$ supergiant, this object is most likely a long-period giant eclipsing system (similar to $\varepsilon$ Aurigae or OGLE-BLG disk-eclipse binaries) unless an unresolved companion contributes the residual light. Two epochs of medium-resolution radial-velocity spectroscopy and continued Year-2 Rubin forced photometry will distinguish an eclipse egress from permanent disappearance.
+* **Stroboscopic Reddened RRab False-Positive Channel (`diaObject 170446321154524441`):** Behind the Scorpius/Ophiuchus dust screen ($l = 353.23^\circ, b = +13.18^\circ$), foreground extinction ($E(B-V) \approx 0.55\text{ mag}$) reddened an uncataloged $P = 0.642418\text{ d}$ horizontal-branch RRab star into the apparent early-K giant locus ($G_{\mathrm{BP}}-G_{\mathrm{RP}} = 1.16$), causing single-star Gaia FLAME modeling to overestimate its luminosity ($1,578\,L_\odot$). When early Rubin templates capture near maximum light and sparse alert visits sample minimum phase, the resulting $-218\sigma$ monopolar residual mimics a clean, flat $-29\%$ disappearance until resolved by dense archival photometry (`ZTF DR`, `DECam`, or multi-year Rubin forced light curves).
 * **Magellanic Cloud Template Activation:** Re-running `uv run failed-sne crossmatch-rubin` once Rubin commissions difference-image templates south of $\delta = -52^\circ$ will immediately evaluate all 6,267 Magellanic supergiants in `data/raw/gaia_dr4_magellanic_supergiants.parquet`.

@@ -4,7 +4,7 @@
 
 ## 1. Data Sources & Server-Side Queries (`< 50 MB` Budget)
 
-To keep local disk usage at **11.17 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:
+To keep local disk usage at **11.37 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:
 
 * **ESA Gaia DR4 TAP (`src/failed_sne/io_gaia.py`):**
   * Extracts Magellanic Cloud supergiants ($M_{G,0} \le -4.5$) from `gaiadr4.lmc_smc_members` (`probability_lmc >= 0.5 OR probability_smc >= 0.5`) and Q3C-indexed crowded-bar sources from `gaiadr4.crowded_field_source` (`SIF`).
@@ -21,6 +21,7 @@ To keep local disk usage at **11.17 MB** (`data/`), all heavy filtering runs ser
 2. **Competing Physical Light-Curve Models (`src/failed_sne/lightcurve_models.py`):** Fits (a) the Murakawa et al. (`2610.30276v1`) piecewise linear plateau-drop-floor disappearance model, (b) a Cardelli–Clayton–Mathis (1989) / O'Donnell (1994) chromatic dust-puff model over $R_V \in [2.1, 5.3]$, (c) a symmetric Gaussian eclipse model, and (d) sinusoidal pulsations, comparing models via $\Delta\mathrm{BIC}$.
 3. **Gaia DR4 Parallax & XP Molecular Vetting (`src/failed_sne/xp_vetting.py`):** Applies `tentative_parallax_bias` zero-point corrections and measures continuum-normalized $\mathrm{C}_2$ Swan ($516.5\text{ nm}$), red $\mathrm{CN}$ ($788\text{--}806\text{ nm}$), and $\mathrm{TiO}$ ($705\text{ nm}$) absorption depths from 87-channel Gaia DR4 UCA XP spectra, requiring simultaneous $\mathrm{C}_2$ and $\mathrm{CN}$ absorption so normal K-star $\mathrm{MgH}/\mathrm{Mg\,I}\,b$ ($517\text{ nm}$) features are never misclassified as carbon/RCB stars.
 4. **WCS Stamp Diagnostics (`src/failed_sne/stamps.py`):** Projects Gaia DR4 nominal and `SIF` (`crowded_field_source`) neighbor positions onto each FITS cutout via `astropy.wcs.WCS`, measures positive-to-negative dipole lobe ratios and central saturation masks, and renders 4-panel vetting cards.
+5. **12.5-Year Archival Multi-Survey Resolution (`src/failed_sne/archival_baseline.py`):** Queries IRSA Gator (`allwise_p3as_mep` + `neowiser_p1bs_psd`), IRSA ZTF DR (`nph_light_curves`), and NOIRLab `nsc_dr2.meas` on surviving candidates, groups NEOWISE visits into 6-month visibility seasons, and breaks 1-day sidereal aliases across $P \in [0.20, 1000]\text{ d}$ via 4-harmonic Fourier fitting to separate stroboscopically sampled pulsators from genuine multi-year dust events and direct collapses.
 
 ## 3. Automated AI Model Routing (`src/model_router.py` & `configs/pipeline.yaml`)
 
@@ -50,6 +51,7 @@ uv run failed-sne extract-gaia
 uv run failed-sne crossmatch-rubin
 uv run failed-sne model-candidates
 uv run failed-sne vet-gemini
+uv run failed-sne archival-lightcurves
 uv run failed-sne generate-figures
 uv run failed-sne check-footprint
 ```
