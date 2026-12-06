@@ -514,3 +514,123 @@ def plot_injection_recovery_completeness(
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_pre_template_blindspot_audit(
+    df_def: pd.DataFrame,
+    tmpl_stats: dict,
+    df_neo: pd.DataFrame,
+    out_path: Path,
+) -> Path:
+    """Render a 3-panel figure closing the 2017–2025 pre-template disappearance blind spot."""
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=150)
+
+    # Panel A: Channel A — 2025 Rubin templateFlux vs. Gaia DR4 Synthetic AB Deficit Scan
+    ax0 = axes[0]
+    p05 = float(tmpl_stats.get("p05_tmpl_minus_gaia_mag", -0.15))
+    p50 = float(tmpl_stats.get("p50_tmpl_minus_gaia_mag", 0.0))
+    p95 = float(tmpl_stats.get("p95_tmpl_minus_gaia_mag", 0.20))
+    ax0.axhspan(p05, p95, color="#a8dadc", alpha=0.45, label=f"90% Stellar Locus ([{p05:+.2f}, {p95:+.2f}] mag)")
+    ax0.axhline(p50, color="#1d3557", ls="-", lw=1.2, label=f"Population Median ({p50:+.3f} mag)")
+    ax0.axhline(1.0, color="#d62828", ls="--", lw=1.2, label=">=60% Missing Template Light (+1.0 mag)")
+    if not df_def.empty:
+        is_static = df_def["deficit_disposition"] == "STATIC_PRETEMPLATE_DEFICIT_CANDIDATE"
+        var_pts = df_def[~is_static]
+        stat_pts = df_def[is_static]
+        if not var_pts.empty:
+            ax0.scatter(
+                var_pts["gaia_g_mag"],
+                var_pts["median_tmpl_minus_gaia_mag"],
+                s=48,
+                color="#f4a261",
+                edgecolors="black",
+                linewidths=0.55,
+                label=f"Variables / Deblends (N={len(var_pts)})",
+            )
+        if not stat_pts.empty:
+            ax0.scatter(
+                stat_pts["gaia_g_mag"],
+                stat_pts["median_tmpl_minus_gaia_mag"],
+                s=75,
+                marker="*",
+                color="#e63946",
+                edgecolors="black",
+                linewidths=0.65,
+                label=f"Static Deficit Candidates (N={len(stat_pts)})",
+            )
+    ax0.set_xlim(15.85, 18.65)
+    ax0.set_ylim(-0.5, max(3.2, float(df_def["median_tmpl_minus_gaia_mag"].max()) + 0.35 if not df_def.empty else 3.2))
+    n_chk = int(tmpl_stats.get("n_unsat_distant_stars_checked", 0))
+    ax0.set_xlabel("Gaia DR4 Baseline G [mag]", fontsize=8.8)
+    ax0.set_ylabel("m_Rubin_Template(2025) - m_Gaia_AB(2017-20) [mag]", fontsize=8.6)
+    ax0.set_title(f"A. Rubin Template Deficit Scan (N={n_chk:,} Stars)", fontsize=9.3, fontweight="bold")
+    ax0.grid(alpha=0.25)
+    ax0.legend(fontsize=6.8, loc="upper left")
+
+    # Panel B: Channel B — 2014–2017 Early vs. 2023–2024 Final NEOWISE-R Bolometric Survival
+    ax1 = axes[1]
+    valid_ir = df_neo[df_neo["w1_early_vega"].notna() & df_neo["w1_late_vega"].notna()].copy() if not df_neo.empty else pd.DataFrame()
+    cohort_colors = {
+        "LMC_SUPERGIANT": "#7209b7",
+        "SMC_SUPERGIANT": "#4361ee",
+        "DISK_SG_IN_RUBIN": "#e63946",
+        "DISK_SG_SOUTHERN": "#2a9d8f",
+    }
+    if not valid_ir.empty:
+        for cname, cgrp in valid_ir.groupby("cohort"):
+            ax1.scatter(
+                cgrp["w1_early_vega"],
+                cgrp["delta_w1_late_minus_early"],
+                s=34,
+                alpha=0.82,
+                color=cohort_colors.get(str(cname), "#555555"),
+                edgecolors="black",
+                linewidths=0.4,
+                label=f"{cname} (N={len(cgrp)})",
+            )
+    ax1.axhline(0.0, color="#1d3557", ls=":", lw=1.0)
+    ax1.axhline(1.0, color="#d62828", ls="--", lw=1.2, label="Bolometric Disappearance Cut (+1.0 mag)")
+    ax1.axhline(-0.6, color="#6a4c93", ls="-.", lw=1.1, label="IR Dust Brightening (-0.6 mag)")
+    ax1.set_ylim(-1.3, 1.6)
+    ax1.invert_xaxis()
+    ax1.set_xlabel("Early NEOWISE W1 (2014–2017 Median) [Vega mag]", fontsize=8.8)
+    ax1.set_ylabel("Delta W1 (2023–2024 minus 2014–2017) [mag]", fontsize=8.8)
+    ax1.set_title("B. 10-Yr NEOWISE-R Bolometric Survival (Zero Alert Bias)", fontsize=9.3, fontweight="bold")
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=6.6, loc="upper left")
+
+    # Panel C: Progenitor CMD Coverage of the Audited Zero-Alert Supergiant Sample
+    ax2 = axes[2]
+    if not df_neo.empty:
+        survived = df_neo[df_neo["survival_status"].isin(["SURVIVED_BOLOMETRICALLY_STABLE", "IR_BRIGHTENING_DUST_EPISODE"])]
+        other = df_neo[~df_neo["survival_status"].isin(["SURVIVED_BOLOMETRICALLY_STABLE", "IR_BRIGHTENING_DUST_EPISODE"])]
+        if not other.empty:
+            ax2.scatter(other["bp_rp"], other["absmag_g0"], s=28, color="#adb5bd", alpha=0.7, label=f"Unmatched/Crowded IR (N={len(other)})")
+        if not survived.empty:
+            sc = ax2.scatter(
+                survived["bp_rp"],
+                survived["absmag_g0"],
+                c=survived["delta_w1_late_minus_early"].fillna(0.0),
+                cmap="coolwarm",
+                vmin=-0.6,
+                vmax=0.6,
+                s=44,
+                edgecolors="black",
+                linewidths=0.45,
+                label=f"Bolometrically Survived 2024 (N={len(survived)})",
+            )
+            cbar = plt.colorbar(sc, ax=ax2, fraction=0.046, pad=0.03)
+            cbar.set_label("Delta W1 (2023-24 - 2014-17) [mag]", fontsize=8.2)
+    ax2.invert_yaxis()
+    ax2.axhspan(-9.0, -6.2, color="#ffd166", alpha=0.14, label="Smartt RSG Problem Regime (~17-30 M_sun)")
+    ax2.set_xlabel("Gaia DR4 G_BP - G_RP [mag]", fontsize=8.8)
+    ax2.set_ylabel("Extinction-Corrected M_{G,0} [mag]", fontsize=8.8)
+    ax2.set_title("C. Audited Supergiant CMD (LMC, SMC & Southern Disk)", fontsize=9.3, fontweight="bold")
+    ax2.grid(alpha=0.25)
+    ax2.legend(fontsize=6.6, loc="lower left")
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

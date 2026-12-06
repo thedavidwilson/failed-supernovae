@@ -49,8 +49,14 @@ from failed_sne.plotting import (
     plot_dust_vs_achromatic_plane,
     plot_gaia_cmd_faders,
     plot_injection_recovery_completeness,
+    plot_pre_template_blindspot_audit,
     plot_sky_footprint_and_progenitors,
     plot_xp_molecular_diagnostics,
+)
+from failed_sne.pre_template_audit import (
+    audit_neowise_bolometric_survival,
+    query_rubin_template_deficits,
+    select_bolometric_supergiant_cohort,
 )
 from failed_sne.stamps import (
     compute_stamp_diagnostics,
@@ -789,6 +795,108 @@ def cmd_watch_delta(dry_check_only: bool = False) -> None:
     fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
     report["data_footprint_mb"] = fp["total_mb"]
     console.print_json(data=report)
+
+
+@app.command("audit-pretemplate")
+def cmd_audit_pretemplate(
+    n_mc_top: int = 135,
+    n_disk_top: int = 65,
+    force_refresh: bool = False,
+) -> None:
+    """Close the 2017–2025 pre-template blind spot via Rubin `templateFlux` + 10-yr NEOWISE-R survival."""
+    import shutil
+
+    cfg = load_config()
+    p_def = cfg.processed_dir / "pre_template_rubin_deficits.parquet"
+    p_neo = cfg.processed_dir / "pre_template_neowise_survival.parquet"
+    p_out = cfg.outputs_dir / "pre_template_blindspot_audit.json"
+
+    if p_def.exists() and p_out.exists() and not force_refresh:
+        console.print("[green]Loaded cached Channel A BigQuery template-deficit scan.[/]")
+        df_def = pd.read_parquet(p_def)
+        prev_json = json.loads(p_out.read_text(encoding="utf-8"))
+        tmpl_stats = prev_json["channel_a_rubin_template_vs_gaia"]
+    else:
+        print("[pre-template] Channel A: Scanning Pitt-Google BigQuery `templateFlux` vs. Gaia DR4 AB...", flush=True)
+        df_def, tmpl_stats = query_rubin_template_deficits(cfg, min_deficit_mag=1.0)
+        df_def.to_parquet(p_def, index=False)
+
+    df_hp = pd.read_parquet(cfg.raw_dir / "rubin_healpix9_coverage.parquet")
+    df_mc = pd.read_parquet(cfg.raw_dir / "gaia_dr4_magellanic_supergiants.parquet")
+    df_disk = pd.read_parquet(cfg.raw_dir / "gaia_dr4_southern_disk_supergiants.parquet")
+    active_hp = set(df_hp["healpix9"].astype(int).tolist())
+
+    if p_neo.exists() and not force_refresh and len(pd.read_parquet(p_neo)) > 0:
+        console.print("[green]Loaded cached Channel B 10-yr NEOWISE-R bolometric survival audit.[/]")
+        df_neo = pd.read_parquet(p_neo)
+    else:
+        targets_df = select_bolometric_supergiant_cohort(
+            df_mc, df_disk, active_hp, n_mc_top=n_mc_top, n_disk_top=n_disk_top
+        )
+        print(
+            f"[pre-template] Channel B: Auditing 2014–2024 NEOWISE-R bolometric survival on {len(targets_df)} massive supergiants...",
+            flush=True,
+        )
+        df_neo = audit_neowise_bolometric_survival(targets_df, concurrency=8)
+        df_neo.to_parquet(p_neo, index=False)
+
+    neo_counts = df_neo["survival_status"].value_counts().to_dict() if not df_neo.empty else {}
+    matched_neo = df_neo[df_neo["w1_early_vega"].notna() & df_neo["w1_late_vega"].notna()] if not df_neo.empty else pd.DataFrame()
+    n_bol_survived = int(
+        df_neo["survival_status"].isin(["SURVIVED_BOLOMETRICALLY_STABLE", "IR_BRIGHTENING_DUST_EPISODE"]).sum()
+    ) if not df_neo.empty else 0
+
+    # Combined 7.1-yr (2017.5 Gaia DR4 -> 2024.6 NEOWISE-R / 2025.8 Rubin Template) 99% Poisson rate bounds
+    n_tmpl_stars = int(tmpl_stats.get("n_unsat_distant_stars_checked", 0))
+    n_static_candidates = int(
+        (df_def["deficit_disposition"] == "STATIC_PRETEMPLATE_DEFICIT_CANDIDATE").sum()
+        if (not df_def.empty and "deficit_disposition" in df_def.columns)
+        else 0
+    )
+    n_bol_vanished = int(
+        df_neo["survival_status"].isin(["CANDIDATE_BOLOMETRIC_VANISHING", "CANDIDATE_DEEP_IR_FADE"]).sum()
+        if not df_neo.empty
+        else 0
+    )
+
+    pre_tmpl_rates = compute_poisson_rate_limits(0, max(n_tmpl_stars, 1), baseline_years=7.8, credibility=0.99)
+    bol_hypergiant_rates = compute_poisson_rate_limits(0, max(n_bol_survived, 1), baseline_years=9.8, credibility=0.99)
+
+    fig7 = plot_pre_template_blindspot_audit(
+        df_def,
+        tmpl_stats,
+        df_neo,
+        cfg.figures_dir / "fig7_pre_template_blindspot_audit.png",
+    )
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig7, top_fig_dir / fig7.name)
+
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    summary = {
+        "channel_a_rubin_template_vs_gaia": tmpl_stats,
+        "n_unresolved_static_template_deficits": n_static_candidates,
+        "channel_b_neowise_bolometric_survival": {
+            "n_supergiants_targeted": int(len(df_neo)),
+            "n_matched_early_and_2024": int(len(matched_neo)),
+            "n_bolometrically_survived_through_2024": n_bol_survived,
+            "n_bolometric_vanishing_candidates": n_bol_vanished,
+            "median_delta_w1_mag": round(float(matched_neo["delta_w1_late_minus_early"].median()), 4) if not matched_neo.empty else None,
+            "mad_delta_w1_mag": round(
+                float(1.4826 * np.median(np.abs(matched_neo["delta_w1_late_minus_early"] - matched_neo["delta_w1_late_minus_early"].median()))),
+                4,
+            )
+            if not matched_neo.empty
+            else None,
+            "status_counts": neo_counts,
+        },
+        "pre_template_7p8yr_rate_bound": pre_tmpl_rates,
+        "bolometric_9p8yr_hypergiant_rate_bound": bol_hypergiant_rates,
+        "figure": str(fig7.name),
+        "data_footprint_mb": fp["total_mb"],
+    }
+    p_out.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    console.print_json(data=summary)
 
 
 @app.command("show-routes")

@@ -4,7 +4,7 @@
 
 ## 1. Summary of Candidate Selection
 
-Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets, followed by 12.5-year ZTF DR + NEOWISE-R archival time-series resolution on the top 4 outliers, while keeping the local `data/` footprint to **11.37 MB** (`< 50 MB` cap).
+Server-side pre-filtering in Pitt-Google BigQuery (`pitt-alert-broker.lsst.alerts_v10_0` through `alerts_v11_2` joined with `lsst.xmatch`) screened 17.56 million Rubin LSST difference-image alerts down to 39 fully modeled targets, resolved the top 4 outliers with 12.5-year ZTF DR + NEOWISE-R baselines, and audited 47,355 Rubin reference templates plus 200 massive Magellanic/Disk supergiants for pre-2025 vanishings while keeping the local `data/` footprint to **11.42 MB** (`< 50 MB` cap).
 
 | Stage | Filter / Check | Surviving Sources |
 | :--- | :--- | ---: |
@@ -91,7 +91,16 @@ To convert raw star-year exposure into completeness-corrected rate limits direct
 
 ![Synthetic Murakawa Injection-Recovery Completeness and 10-Yr Forecast](../figures/fig6_injection_recovery_completeness.png)
 
-## 6. Key Systematics Lesson & Future Magellanic Monitoring
+## 6. Closing the 2017–2025 Pre-Template Disappearance Blind Spot
+
+Pure difference-alert searches (`psfFlux < 0`) are blind to stars that collapsed *prior* to Rubin reference-template construction (`Science - Template = 0 - 0 = 0`). We closed this 2017–2025 gap via two independent checks ([`pre_template_blindspot_audit.json`](../outputs/pre_template_blindspot_audit.json)):
+
+1. **Channel A — BigQuery 2025 `templateFlux` vs. Gaia DR4 AB Scan (`47,355` Distant Unsaturated Stars):** Using quadratic Gaia $(G, G_{\mathrm{BP}}-G_{\mathrm{RP}}) \to (g, r, i, z)_{\mathrm{AB}}$ polynomials calibrated against `gaiadr4.synthetic_photometry_gspc` (`0.038–0.047 mag` RMS), 90% of all 47,355 unsaturated distant stars ($\varpi < 0.35\text{ mas}$, $16.0 \le G \le 18.5$, $\text{sep} \le 0.45''$) lie within $m_{\mathrm{tmpl}} - m_{\mathrm{Gaia}} \in [-0.20, +0.03]\text{ mag}$ (median $-0.086\text{ mag}$). Only **2** objects show consistent $\ge 1.0\text{ mag}$ missing template light across visits (`diaObject 170631098177947236` at $+2.39\text{ mag}$ and `170609109332133338` at $+1.67\text{ mag}$); cross-matching `gaiadr4.vari_summary` reveals both are extreme-amplitude Gaia variables ($\Delta G_{\mathrm{FoV}} = 3.02\text{ mag}$ and $2.61\text{ mag}$) caught near minimum during template building, leaving **0** static pre-template disappearances (`369,369 star-yr` over $7.8\text{ yr}$ $\implies$ **$r_{99} < 1.25 \times 10^{-5}\text{ star}^{-1}\text{ yr}^{-1}$**).
+2. **Channel B — Zero-Alert 10-Year NEOWISE-R Bolometric Survival (`200` Massive LMC, SMC & Southern Disk Supergiants):** Auditing 135 luminous cool LMC/SMC supergiants ($M_{G,0}$ down to $-8.55\text{ mag}$, $13\text{--}35\,M_\odot$, directly inside the Smartt Red Supergiant Problem regime) plus 65 low-$\log g$ Southern Disk/Bulge supergiants with zero requirement of any Rubin alert, **195 / 200** are cleanly recovered in NEOWISE-R (`191` spanning both `2014–2017` and `2023–2024`, $\mathrm{median}\,\Delta W1 = +0.011\text{ mag}$, $\mathrm{MAD} = 0.033\text{ mag}$; 2 active-Rubin Disk supergiants brightened by $0.64\text{--}0.66\text{ mag}$ in $W1$ during dust episodes; **0** vanished bolometrically).
+
+![Pre-Template Disappearance Blind-Spot Audit](../figures/fig7_pre_template_blindspot_audit.png)
+
+## 7. Key Systematics Lesson & Future Magellanic Monitoring
 
 * **Stroboscopic Reddened RRab False-Positive Channel (`diaObject 170446321154524441`):** Behind the Scorpius/Ophiuchus dust screen ($l = 353.23^\circ, b = +13.18^\circ$), foreground extinction ($E(B-V) \approx 0.55\text{ mag}$) reddened an uncataloged $P = 0.642418\text{ d}$ horizontal-branch RRab star into the apparent early-K giant locus ($G_{\mathrm{BP}}-G_{\mathrm{RP}} = 1.16$), causing single-star Gaia FLAME modeling to overestimate its luminosity ($1,578\,L_\odot$). When early Rubin templates capture near maximum light and sparse alert visits sample minimum phase, the resulting $-218\sigma$ monopolar residual mimics a clean, flat $-29\%$ disappearance until resolved by dense archival photometry (`ZTF DR`, `DECam`, or multi-year Rubin forced light curves).
 * **Magellanic Cloud Template Activation:** Re-running `uv run failed-sne crossmatch-rubin` once Rubin commissions difference-image templates south of $\delta = -52^\circ$ will immediately evaluate all 6,267 Magellanic supergiants in `data/raw/gaia_dr4_magellanic_supergiants.parquet`.
