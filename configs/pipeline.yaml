@@ -1,5 +1,5 @@
 project:
-  name: gaia-dr4-failed-sne
+  name: failed-supernovae
   max_data_footprint_mb: 50.0
   random_seed: 42
 
@@ -40,6 +40,53 @@ modeling:
   min_epochs_total: 8
   rv_grid: [2.1, 2.6, 3.1, 3.8, 4.5, 5.3]
   delta_bic_dust_threshold: 6.0
+
+model_router:
+  # Maps each pipeline stage to the lowest-cost tier capable of solving it accurately,
+  # reserving frontier reasoning quota strictly for top-shortlist dossiers and audits.
+  stage_tiers:
+    sql_prefilter_triage: "batch_triage"
+    tabular_contaminant_screen: "batch_triage"
+    stamp_vetting: "vet_decision"
+    stamp_similarity: "embed_multimodal"
+    candidate_dossier: "research_synth"
+    systematics_audit: "deep_audit"
+  tiers:
+    batch_triage:
+      model: "gemini-3.5-flash-lite"
+      api_version: "v1"
+      fallback_models: []
+      thinking_level: null
+      timeout_ms: 20000
+      max_attempts: 2
+    vet_decision:
+      model: "gemini-decision-1"
+      api_version: "v1beta"
+      fallback_models: []
+      thinking_level: null
+      timeout_ms: 30000
+      max_attempts: 2
+    embed_multimodal:
+      model: "gemini-embedding-2"
+      api_version: "v1"
+      fallback_models: []
+      thinking_level: null
+      timeout_ms: 25000
+      max_attempts: 2
+    research_synth:
+      model: "gemini-4-hydrogen"
+      api_version: "v1"
+      fallback_models: ["gemini-4-neon", "gemini-3.5-flash-lite"]
+      thinking_level: "low"
+      timeout_ms: 45000
+      max_attempts: 1
+    deep_audit:
+      model: "gemini-4-carbon"
+      api_version: "v1"
+      fallback_models: ["gemini-4-neon"]
+      thinking_level: "medium"
+      timeout_ms: 60000
+      max_attempts: 1
 
 gemini:
   decision_model: "gemini-decision-1"

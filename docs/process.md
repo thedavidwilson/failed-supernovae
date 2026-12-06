@@ -1,0 +1,55 @@
+# Process & Pipeline
+
+[← Back to Project Overview](../README.md) · [Results & Candidate Catalog](results.md) · [The Science](science.md)
+
+## 1. Data Sources & Server-Side Queries (`< 50 MB` Budget)
+
+To keep local disk usage at **11.17 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:
+
+* **ESA Gaia DR4 TAP (`src/failed_sne/io_gaia.py`):**
+  * Extracts Magellanic Cloud supergiants ($M_{G,0} \le -4.5$) from `gaiadr4.lmc_smc_members` (`probability_lmc >= 0.5 OR probability_smc >= 0.5`) and Q3C-indexed crowded-bar sources from `gaiadr4.crowded_field_source` (`SIF`).
+  * Extracts Southern Galactic Disk and Bulge low-$\log g$ supergiants via targeted $3.5^\circ$ Q3C cones over Rubin's active Bulge, Dusty Plane, EDFS, and Carina regions, avoiding multi-billion-row `ORDER BY` table sorts by using two-stage primary-key `WHERE source_id IN (...)` B-tree lookups across 11 Gaia DR4 tables (`gaia_source`, `all_source_flags`, `ap_class`, `synthetic_photometry_gspc`, `ap_xp`, `ap_hot`, `lmc_smc_members`, `vari_summary`, `vari_classifier_result`, `vari_long_period_variable`, `vari_eclipsing_binary`, and 87-channel `uca_neuron_xp_spectra`).
+* **Pitt-Google BigQuery Rubin Alert Stream (`src/failed_sne/io_rubin.py`):**
+  * Queries `pitt-alert-broker.lsst.alerts_v10_0`, `alerts_v11_0`, `alerts_v11_1`, and `alerts_v11_2` joined with `lsst.xmatch` after dry-run byte verification (`QueryJobConfig(dry_run=True)`).
+  * Handles Rubin Avro serialization of stellar alerts via `COALESCE(diaSource.ssObjectId, 0) = 0 AND COALESCE(diaSource.diaObjectId, 0) > 0`, and prunes `UNNEST(prvDiaForcedSources)` queries with `WHERE healpix9 IN (...)` to exploit BigQuery's `CLUSTER BY healpix9` storage layout.
+* **Fink LSST & IRSA AllWISE:**
+  * Downloads 45×45 FITS `Science`, `Template`, and `Difference` cutouts via Fink's `/api/v1/cutouts` endpoint and cross-matches $W1, W2, W3, J, K_s$ photometry via NASA/IPAC IRSA TAP (`allwise_p3as_psd`).
+
+## 2. Light-Curve, Spectrophotometric & WCS Stamp Pipeline
+
+1. **Positive-Baseline Multi-Band Light-Curve Reconstruction (`src/failed_sne/cli.py`):** Combines visit `scienceFlux`, `templateFlux + psfFlux`, and pre-2020 Gaia DR4 `synthetic_photometry_gspc` `ugriz` baselines into positive nanoJansky light curves across `ugrizy`.
+2. **Competing Physical Light-Curve Models (`src/failed_sne/lightcurve_models.py`):** Fits (a) the Murakawa et al. (`2610.30276v1`) piecewise linear plateau-drop-floor disappearance model, (b) a Cardelli–Clayton–Mathis (1989) / O'Donnell (1994) chromatic dust-puff model over $R_V \in [2.1, 5.3]$, (c) a symmetric Gaussian eclipse model, and (d) sinusoidal pulsations, comparing models via $\Delta\mathrm{BIC}$.
+3. **Gaia DR4 Parallax & XP Molecular Vetting (`src/failed_sne/xp_vetting.py`):** Applies `tentative_parallax_bias` zero-point corrections and measures continuum-normalized $\mathrm{C}_2$ Swan ($516.5\text{ nm}$), red $\mathrm{CN}$ ($788\text{--}806\text{ nm}$), and $\mathrm{TiO}$ ($705\text{ nm}$) absorption depths from 87-channel Gaia DR4 UCA XP spectra, requiring simultaneous $\mathrm{C}_2$ and $\mathrm{CN}$ absorption so normal K-star $\mathrm{MgH}/\mathrm{Mg\,I}\,b$ ($517\text{ nm}$) features are never misclassified as carbon/RCB stars.
+4. **WCS Stamp Diagnostics (`src/failed_sne/stamps.py`):** Projects Gaia DR4 nominal and `SIF` (`crowded_field_source`) neighbor positions onto each FITS cutout via `astropy.wcs.WCS`, measures positive-to-negative dipole lobe ratios and central saturation masks, and renders 4-panel vetting cards.
+
+## 3. Automated AI Model Routing (`src/model_router.py` & `configs/pipeline.yaml`)
+
+Every AI call in the repository passes through [`ModelRouter`](../src/failed_sne/model_router.py) (also re-exported at [`src/model_router.py`](../src/model_router.py) and configured in [`configs/pipeline.yaml`](../configs/pipeline.yaml) under `model_router:`). Routine high-volume screening and stamp scoring automatically run on fast, zero- or low-token tiers, reserving higher-tier synthesis and reasoning models strictly for top shortlisted candidates and systematics audits:
+
+| Pipeline Stage (`stage_tiers`) | Router Tier | Primary Model (`api_version`) | Ordered Fallbacks | Quota Role |
+| :--- | :--- | :--- | :--- | :--- |
+| `sql_prefilter_triage` | `batch_triage` | `gemini-3.5-flash-lite` (`v1`) | None | Fast low-cost screening of bulk alert metadata |
+| `tabular_contaminant_screen` | `batch_triage` | `gemini-3.5-flash-lite` (`v1`) | None | Routine variable/parallax/dipole tabular checks |
+| `stamp_vetting` | `vet_decision` | `gemini-decision-1` (`v1beta`) | None | **0-output-token** calibrated `noul`/`choice`/`score` on all 39 stamp cards |
+| `stamp_similarity` | `embed_multimodal` | `gemini-embedding-2` (`v1`) | None | Multimodal cutout & light-curve embedding similarity |
+| `candidate_dossier` | `research_synth` | `gemini-4-hydrogen` (`v1`) | `gemini-4-neon`, `gemini-3.5-flash-lite` | 3-sentence scientific synthesis **only** on the 6 shortlisted exemplars |
+| `systematics_audit` | `deep_audit` | `gemini-4-carbon` (`v1`) | `gemini-4-neon` | Reserved strictly for final math, bias, and rate-limit verification |
+
+Inspect the active routing table at any time with:
+
+```powershell
+uv run failed-sne show-routes
+```
+
+## 4. Reproducibility
+
+```powershell
+uv sync --all-extras
+uv run pytest
+uv run failed-sne extract-gaia
+uv run failed-sne crossmatch-rubin
+uv run failed-sne model-candidates
+uv run failed-sne vet-gemini
+uv run failed-sne generate-figures
+uv run failed-sne check-footprint
+```

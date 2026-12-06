@@ -41,7 +41,7 @@ dev = [
 failed-sne = "failed_sne.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/failed_sne"]
+packages = ["src/failed_sne", "src/model_router.py"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

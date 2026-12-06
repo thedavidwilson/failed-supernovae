@@ -31,6 +31,7 @@ from failed_sne.lightcurve_models import (
     fit_candidate_lightcurve,
     mag_to_njy,
 )
+from failed_sne.model_router import ModelRouter
 from failed_sne.plotting import (
     plot_dust_vs_achromatic_plane,
     plot_gaia_cmd_faders,
@@ -504,7 +505,13 @@ def cmd_vet_gemini(max_hydrogen_notes: int = 6) -> None:
                 obj = json.loads(ln)
                 cached_vet[str(obj["dia_object_id"])] = obj
 
-    print(f"Phase A: Vetting all {len(records_list)} candidates with gemini-decision-1...", flush=True)
+    vet_spec = vetter.router.spec_for_stage("stamp_vetting")
+    dos_spec = vetter.router.spec_for_stage("candidate_dossier")
+    print(
+        f"Phase A [stage=stamp_vetting -> tier={vetter.router.tier_for_stage('stamp_vetting')} ({vet_spec.model}, {vet_spec.api_version})]: "
+        f"Vetting all {len(records_list)} candidates...",
+        flush=True,
+    )
     vet_rows: list[dict[str, Any]] = []
     telem_by_oid: dict[str, tuple[dict[str, Any], Any]] = {}
     with ckpt_path.open("a", encoding="utf-8") as ckpt_f:
@@ -521,7 +528,11 @@ def cmd_vet_gemini(max_hydrogen_notes: int = 6) -> None:
             if done_i % 5 == 0 or done_i == len(records_list):
                 print(f"  [{done_i}/{len(records_list)}] {oid_s} -> {res_row['final_disposition']} (p_art={res_row['p_artifact']})", flush=True)
 
-    print(f"Phase B: Synthesizing {len(note_oids)} candidate dossiers with gemini-4-hydrogen...", flush=True)
+    print(
+        f"Phase B [stage=candidate_dossier -> tier={vetter.router.tier_for_stage('candidate_dossier')} ({dos_spec.model})]: "
+        f"Synthesizing {len(note_oids)} shortlisted dossiers...",
+        flush=True,
+    )
     for res_row in vet_rows:
         oid_s = str(res_row["dia_object_id"])
         if oid_s in note_oids and not res_row.get("hydrogen_scientific_note"):
@@ -583,7 +594,9 @@ def cmd_vet_gemini(max_hydrogen_notes: int = 6) -> None:
 
 @app.command("generate-figures")
 def cmd_generate_figures() -> None:
-    """Step 6b: Render publication-quality diagnostic plots in `outputs/figures/`."""
+    """Step 6b: Render publication-quality diagnostic plots in `outputs/figures/` and `figures/`."""
+    import shutil
+
     cfg = load_config()
     df_hp = pd.read_parquet(cfg.raw_dir / "rubin_healpix9_coverage.parquet")
     df_mc = pd.read_parquet(cfg.raw_dir / "gaia_dr4_magellanic_supergiants.parquet")
@@ -594,7 +607,24 @@ def cmd_generate_figures() -> None:
     f2 = plot_gaia_cmd_faders(df_mc, df_disk, df_vet, cfg.figures_dir / "fig2_gaia_dr4_cmd_faders.png")
     f3 = plot_dust_vs_achromatic_plane(df_vet, cfg.figures_dir / "fig3_dust_vs_achromatic_and_gemini.png")
     f4 = plot_xp_molecular_diagnostics(df_vet, cfg.figures_dir / "fig4_xp_molecular_vetting.png")
-    console.print({"generated_figures": [str(p.name) for p in (f1, f2, f3, f4)]})
+
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    for fp in (f1, f2, f3, f4):
+        shutil.copy2(fp, top_fig_dir / fp.name)
+    for oid in ("170446321154524441", "170455190843950218", "170587106595307841", "170591519885492353"):
+        sp = cfg.stamps_dir / f"cand_{oid}.png"
+        if sp.exists():
+            shutil.copy2(sp, top_fig_dir / sp.name)
+    console.print({"generated_figures": [str(p.name) for p in (f1, f2, f3, f4)], "synced_to": str(top_fig_dir)})
+
+
+@app.command("show-routes")
+def cmd_show_routes() -> None:
+    """Display the configured stage -> tier -> Gemini model routing table (`model_router`)."""
+    cfg = load_config()
+    router = ModelRouter.from_config(cfg.model_router, dry_run=True)
+    console.print_json(data={"model_router": router.routing_summary()})
 
 
 @app.command("check-footprint")

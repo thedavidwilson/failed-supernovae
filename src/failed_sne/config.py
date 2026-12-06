@@ -55,14 +55,65 @@ class ModelingConfig(BaseModel):
     delta_bic_dust_threshold: float = 6.0
 
 
+class RouteSpecConfig(BaseModel):
+    model: str
+    api_version: str = "v1"
+    fallback_models: list[str] = Field(default_factory=list)
+    thinking_level: str | None = "low"
+    timeout_ms: int = 45_000
+    max_attempts: int = 1
+
+
+class ModelRouterConfig(BaseModel):
+    stage_tiers: dict[str, str] = Field(
+        default_factory=lambda: {
+            "sql_prefilter_triage": "batch_triage",
+            "tabular_contaminant_screen": "batch_triage",
+            "stamp_vetting": "vet_decision",
+            "stamp_similarity": "embed_multimodal",
+            "candidate_dossier": "research_synth",
+            "systematics_audit": "deep_audit",
+        }
+    )
+    tiers: dict[str, RouteSpecConfig] = Field(
+        default_factory=lambda: {
+            "batch_triage": RouteSpecConfig(
+                model="gemini-3.5-flash-lite", api_version="v1", thinking_level=None, timeout_ms=20_000, max_attempts=2
+            ),
+            "vet_decision": RouteSpecConfig(
+                model="gemini-decision-1", api_version="v1beta", thinking_level=None, timeout_ms=30_000, max_attempts=2
+            ),
+            "embed_multimodal": RouteSpecConfig(
+                model="gemini-embedding-2", api_version="v1", thinking_level=None, timeout_ms=25_000, max_attempts=2
+            ),
+            "research_synth": RouteSpecConfig(
+                model="gemini-4-hydrogen",
+                api_version="v1",
+                fallback_models=["gemini-4-neon", "gemini-3.5-flash-lite"],
+                thinking_level="low",
+                timeout_ms=45_000,
+                max_attempts=1,
+            ),
+            "deep_audit": RouteSpecConfig(
+                model="gemini-4-carbon",
+                api_version="v1",
+                fallback_models=["gemini-4-neon"],
+                thinking_level="medium",
+                timeout_ms=60_000,
+                max_attempts=1,
+            ),
+        }
+    )
+
+
 class GeminiConfig(BaseModel):
     decision_model: str = "gemini-decision-1"
     synthesis_model: str = "gemini-4-hydrogen"
-    max_candidates_to_vet: int = 24
+    max_candidates_to_vet: int = 39
 
 
 class ProjectSettings(BaseModel):
-    name: str = "gaia-dr4-failed-sne"
+    name: str = "failed-supernovae"
     max_data_footprint_mb: float = 50.0
     random_seed: int = 42
 
@@ -73,6 +124,7 @@ class PipelineConfig(BaseModel):
     rubin_bigquery: RubinBigQueryConfig = Field(default_factory=RubinBigQueryConfig)
     fink_lsst: FinkConfig = Field(default_factory=FinkConfig)
     modeling: ModelingConfig = Field(default_factory=ModelingConfig)
+    model_router: ModelRouterConfig = Field(default_factory=ModelRouterConfig)
     gemini: GeminiConfig = Field(default_factory=GeminiConfig)
 
     @property

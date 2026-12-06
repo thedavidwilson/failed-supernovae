@@ -1,25 +1,22 @@
-"""Multimodal stamp & candidate vetting using `gemini-decision-1` and `gemini-4-hydrogen`.
+"""Multimodal stamp & candidate vetting routed through `ModelRouter`.
 
-Strictly uses current `google-genai` SDK (>=3.5.0) surfaces:
-- `gemini-decision-1` via `genai.Client(http_options={"api_version": "v1beta"}).decisions.create(...)`
-  for zero-output-token calibrated probabilities & rubric scores rejecting saturated cores,
-  bad template subtractions, and astrometric dipoles.
-- `gemini-4-hydrogen` via `client.interactions.create(...)` (`thinking_level="low"`, `store=False`)
-  for concise scientific candidate synthesis on top vetted targets.
+Uses `ModelRouter` (`configs/pipeline.yaml` -> `model_router`) so each stage automatically
+uses the right Gemini model tier without burning high-tier frontier quota on routine steps:
+- `tabular_contaminant_screen` -> `batch_triage` (`gemini-3.5-flash-lite`)
+- `stamp_vetting`              -> `vet_decision` (`gemini-decision-1`, `v1beta`, 0 output tokens)
+- `candidate_dossier`          -> `research_synth` (`gemini-4-hydrogen` w/ ordered fallbacks)
 """
 
 from __future__ import annotations
 
 import base64
 import json
-import os
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
-
-from failed_sne.config import PROJECT_ROOT, PipelineConfig
+from failed_sne.config import PipelineConfig
+from failed_sne.model_router import ModelRouter
 
 FADER_VETTING_QUESTIONS: dict[str, dict[str, Any]] = {
     "is_saturation_or_subtraction_artifact": {
@@ -107,22 +104,27 @@ class GeminiVettingOutput:
 
 
 class GeminiFaderVetter:
-    """Executes calibrated `gemini-decision-1` triage and `gemini-4-hydrogen` candidate notes."""
+    """Executes calibrated `vet_decision` stamp triage and `research_synth` candidate notes via `ModelRouter`."""
 
-    def __init__(self, cfg: PipelineConfig, *, dry_run: bool | None = None) -> None:
+    def __init__(
+        self,
+        cfg: PipelineConfig,
+        *,
+        router: ModelRouter | None = None,
+        dry_run: bool | None = None,
+    ) -> None:
         self.cfg = cfg
-        load_dotenv(PROJECT_ROOT / ".env", override=False)
-        has_key = bool(os.environ.get("GEMINI_API_KEY", "").strip())
-        self.dry_run = (not has_key) if dry_run is None else dry_run
-        self._decision_client: Any = None
-        self._interaction_client: Any = None
-        if not self.dry_run:
-            from google import genai
+        self.router = router or ModelRouter.from_config(cfg.model_router, dry_run=dry_run)
+        self.dry_run = self.router.dry_run
 
-            self._decision_client = genai.Client(http_options={"api_version": "v1beta", "timeout": 30_000})
-            self._interaction_client = genai.Client(
-                http_options={"timeout": 45_000, "retry_options": {"attempts": 1}}
-            )
+    def screen_tabular_note(self, summary_payload: dict[str, Any]) -> str:
+        """Fast low-cost tabular screening routed to `tabular_contaminant_screen` (`batch_triage`)."""
+        prompt = (
+            "In one short sentence, flag any obvious variable-star, parallax-foreground, or dipole "
+            f"contaminant in this tabular alert summary:\n{json.dumps(summary_payload, sort_keys=True)}"
+        )
+        txt, _ = self.router.run_stage_text("tabular_contaminant_screen", prompt)
+        return txt
 
     def generate_hydrogen_note(
         self,
@@ -133,7 +135,7 @@ class GeminiFaderVetter:
         p_clean: float,
         prio_score: float,
     ) -> str:
-        """Run a single `gemini-4-hydrogen` Interactions API multimodal synthesis."""
+        """Synthesize a 3-sentence candidate dossier routed through `candidate_dossier` (`research_synth`)."""
         if self.dry_run:
             return "Dry-run heuristic assessment."
         b64_png = base64.b64encode(card_png_path.read_bytes()).decode("ascii")
@@ -149,28 +151,17 @@ class GeminiFaderVetter:
             f"Telemetry JSON: {json.dumps(telemetry, sort_keys=True)}\n"
             f"gemini-decision-1 classification: {pred_cls} (p_artifact={p_art}, p_clean_fade={p_clean}, priority={prio_score})."
         )
-        candidate_models = list(
-            dict.fromkeys([self.cfg.gemini.synthesis_model, "gemini-4-argon", "gemini-4-neon", "gemini-3.5-flash-lite"])
+        primary_model = self.router.spec_for_stage("candidate_dossier").model
+        txt, model_used = self.router.run_stage_text(
+            "candidate_dossier",
+            [
+                {"type": "text", "text": synth_prompt},
+                {"type": "image", "data": b64_png, "mime_type": "image/png"},
+            ],
         )
-        last_err = "Unknown"
-        for m_name in candidate_models:
-            try:
-                interaction = self._interaction_client.interactions.create(
-                    model=m_name,
-                    input=[
-                        {"type": "text", "text": synth_prompt},
-                        {"type": "image", "data": b64_png, "mime_type": "image/png"},
-                    ],
-                    generation_config={"thinking_level": "low"},
-                    store=False,
-                )
-                txt = str(getattr(interaction, "output_text", "") or "").strip()
-                if txt:
-                    return f"[{m_name}] {txt}" if m_name != self.cfg.gemini.synthesis_model else txt
-            except Exception as exc:
-                last_err = f"{m_name}:{type(exc).__name__}"
-                continue
-        return f"[Note unavailable: {last_err}]"
+        if txt.startswith("[Note unavailable:"):
+            return txt
+        return f"[{model_used}] {txt}" if model_used != primary_model else txt
 
     @staticmethod
     def _derive_disposition(
@@ -197,7 +188,7 @@ class GeminiFaderVetter:
         *,
         run_hydrogen_note: bool = False,
     ) -> GeminiVettingOutput:
-        """Run `gemini-decision-1` on the 4-panel PNG card + telemetry, plus optional `gemini-4-hydrogen`."""
+        """Route 4-panel stamp triage to `stamp_vetting` (`vet_decision`) and optional dossier to `candidate_dossier`."""
         png_bytes = card_png_path.read_bytes()
         b64_png = base64.b64encode(png_bytes).decode("ascii")
         astro_flag = str(telemetry.get("astrophysical_vetting_flag", ""))
@@ -246,12 +237,7 @@ class GeminiFaderVetter:
             {"type": "image", "data": b64_png, "mime_type": "image/png"},
         ]
 
-        res = self._decision_client.decisions.create(
-            model=self.cfg.gemini.decision_model,
-            input=decision_input,
-            questions=FADER_VETTING_QUESTIONS,
-            timeout=20.0,
-        )
+        res = self.router.decide(decision_input, FADER_VETTING_QUESTIONS, stage="stamp_vetting")
         ans = res.answers
         q_art = ans["is_saturation_or_subtraction_artifact"]
         q_clean = ans["is_clean_monopolar_point_fade"]
