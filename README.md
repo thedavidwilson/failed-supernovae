@@ -40,6 +40,7 @@ uv run failed-sne model-candidates
 uv run failed-sne vet-gemini
 uv run failed-sne archival-lightcurves
 uv run failed-sne inject-recover
+uv run failed-sne watch-delta
 uv run failed-sne generate-figures
 uv run failed-sne check-footprint
 ```

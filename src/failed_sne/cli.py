@@ -57,6 +57,7 @@ from failed_sne.stamps import (
     load_fits_cutout_bytes,
     render_vetting_card_png,
 )
+from failed_sne.watcher import run_watchlist_delta
 from failed_sne.xp_vetting import evaluate_astrophysical_vetting
 
 app = typer.Typer(help="Gaia DR4 x Rubin LSST Failed Supernovae Search Pipeline.")
@@ -778,6 +779,16 @@ def cmd_inject_recover(n_trials: int = 400, run_ai_audit: bool = True) -> None:
             "data_footprint_mb": fp["total_mb"],
         }
     )
+
+
+@app.command("watch-delta")
+def cmd_watch_delta(dry_check_only: bool = False) -> None:
+    """Run an incremental BigQuery delta check for LMC/SMC template activation & new Southern faders."""
+    cfg = load_config()
+    report = run_watchlist_delta(cfg, dry_check_only=dry_check_only)
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    report["data_footprint_mb"] = fp["total_mb"]
+    console.print_json(data=report)
 
 
 @app.command("show-routes")

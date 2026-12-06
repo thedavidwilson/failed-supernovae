@@ -23,6 +23,7 @@ To keep local disk usage at **11.37 MB** (`data/`), all heavy filtering runs ser
 4. **WCS Stamp Diagnostics (`src/failed_sne/stamps.py`):** Projects Gaia DR4 nominal and `SIF` (`crowded_field_source`) neighbor positions onto each FITS cutout via `astropy.wcs.WCS`, measures positive-to-negative dipole lobe ratios and central saturation masks, and renders 4-panel vetting cards.
 5. **12.5-Year Archival Multi-Survey Resolution (`src/failed_sne/archival_baseline.py`):** Queries IRSA Gator (`allwise_p3as_mep` + `neowiser_p1bs_psd`), IRSA ZTF DR (`nph_light_curves`), and NOIRLab `nsc_dr2.meas` on surviving candidates, groups NEOWISE visits into 6-month visibility seasons, and breaks 1-day sidereal aliases across $P \in [0.20, 1000]\text{ d}$ via 4-harmonic Fourier fitting to separate stroboscopically sampled pulsators from genuine multi-year dust events and direct collapses.
 6. **Monte Carlo Injection-Recovery & Rate Completeness (`src/failed_sne/completeness.py`):** Injects synthetic Murakawa piecewise collapses using Common Random Numbers across $(G_0, f_{\mathrm{drop}}, \Delta t)$ into empirical Rubin Year-1 `(mjd, band, psfFluxErr)` cadences, propagating bright-star saturation survival, SQL dipole/persistence gates, and multi-band achromaticity before routing the summary through `systematics_audit` (`deep_audit`).
+7. **Incremental Magellanic & Southern Fader Watcher (`src/failed_sne/watcher.py`):** Auto-discovers newly added `pitt-alert-broker.lsst.alerts_v*` tables and runs a `healpix9`-pruned delta query (`watch-delta`) tracking Magellanic template activation across 2,389 LMC/SMC pixels plus newly arrived (`midpointMjdTai > watermark_mjd`) deep Southern stellar faders.
 
 ## 3. Automated AI Model Routing (`src/model_router.py` & `configs/pipeline.yaml`)
 
@@ -54,6 +55,7 @@ uv run failed-sne model-candidates
 uv run failed-sne vet-gemini
 uv run failed-sne archival-lightcurves
 uv run failed-sne inject-recover
+uv run failed-sne watch-delta
 uv run failed-sne generate-figures
 uv run failed-sne check-footprint
 ```

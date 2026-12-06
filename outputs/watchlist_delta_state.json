@@ -1,0 +1,13 @@
+{
+  "watermark_mjd": 61380.32805,
+  "southernmost_active_dec_deg": -51.141,
+  "known_alert_tables": [
+    "alerts_v10_0",
+    "alerts_v11_0",
+    "alerts_v11_1",
+    "alerts_v11_2"
+  ],
+  "magellanic_templates_active": false,
+  "total_runs": 1,
+  "last_checked_utc": "2026-12-06T15:44:43Z"
+}
