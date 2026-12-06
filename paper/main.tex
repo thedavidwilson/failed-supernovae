@@ -1,0 +1,244 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage[colorlinks=true,citecolor=blue,urlcolor=blue,linkcolor=blue]{hyperref}
+\graphicspath{{../figures/}{figures/}}
+
+\title{Searching for Failed Core-Collapse Supernovae in Gaia DR4 and Year-1 Rubin LSST Alerts: Pre-Template Blind-Spot Closure, Stroboscopic Pulsator False Positives, and Southern Rate Bounds}
+\author{David Wilson\thanks{Code, server-side queries, and reproducible catalogs: \url{https://github.com/thedavidwilson/failed-supernovae}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Core-collapse simulations and the deficit of Type~IIP supernova progenitors above $M_{\mathrm{ZAMS}} \approx 17\,M_\odot$ indicate that $15\%$ to $30\%$ of massive stars may collapse directly into stellar-mass black holes without producing a bright supernova. We present an end-to-end Southern-sky search for disappearing evolved stars combining ESA \textit{Gaia} Data Release~4 (\textit{Gaia} DR4) supergiant and crowded-field (\texttt{SIF}) catalogs with Year-1 Vera C.\ Rubin Observatory Legacy Survey of Space and Time (LSST) difference-image alerts in Pitt-Google BigQuery (\texttt{alerts\_v10\_0} through \texttt{alerts\_v11\_2}; $1,615.09\,\mathrm{deg}^2$, MJD~$60973$--$61376$). Pushing negative-flux (\texttt{psfFlux}~${<}~0$), persistence, and astrometric-dipole filters into server-side SQL reduces $17,562,924$ raw alerts and $807,750$ \textit{Gaia}-matched stellar objects to $31$ deep fractional faders ($\Delta F / F_0 \ge 0.25$) plus $8$ calibration controls within an $11.42\,\mathrm{MB}$ local data budget. We fit achromatic plateau-to-floor collapses against selective dust extinction, measure 87-channel \textit{Gaia} DR4 XP molecular bands ($\mathrm{C}_2$, $\mathrm{CN}$, $\mathrm{TiO}$), and score Fink LSST \texttt{Science|Template|Difference} cutouts via calibrated zero-output-token multimodal decisions. Archival light curves comprising $2,930$ Zwicky Transient Facility (ZTF) optical epochs and $827$ \texttt{NEOWISE-R} infrared exposures then resolve all four surviving outliers without 8\,m spectroscopy. One source (\texttt{diaObject~170455190843950218}) is a $2,956\,L_\odot$ oxygen-rich ($\mathrm{TiO}=0.316$) semi-regular supergiant/AGB star ($P=288.8\,\mathrm{d}$) undergoing recurrent $2.2\,\mathrm{mag}$ dust dips, while the two cleanest monopolar achromatic faders (\texttt{170446321154524441} and \texttt{170587106595307841}) are uncataloged fundamental-mode RR~Lyrae pulsators ($P=0.6424\,\mathrm{d}$ and $0.6439\,\mathrm{d}$) caught near minimum light by sparse Rubin visits. Because difference imaging misses progenitors that vanished before template construction, we also compare 2025 Rubin \texttt{templateFlux} against calibrated \textit{Gaia} DR4 AB predictions across $47,355$ distant stars ($0$ static vanishings; $r_{99} < 1.25 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$ over $7.8\,\mathrm{yr}$) and verify 10-year \texttt{NEOWISE-R} bolometric survival across $200$ luminous Magellanic and Southern Disk supergiants ($195/200$ recovered, $\mathrm{median}\,\Delta W1 = +0.011\,\mathrm{mag}$, $0$ vanishings). End-to-end injection of $22,500$ synthetic collapses yields Year-1 completeness-corrected $99\%$ upper limits of $r_{99,\mathrm{corr}} < 1.80 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($55,634$ distant $G \le 17.0$ stars) and $< 9.01 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($14,484$ red evolved $G \le 16.5$ stars), and projects $r_{99} < 3.86 \times 10^{-7}\,\mathrm{star^{-1}\,yr^{-1}}$ ($f_{\mathrm{FccSN}} < 0.27$) by LSST Year~10.
+\end{abstract}
+
+\section{Introduction}
+Pre-explosion \textit{Hubble Space Telescope} imaging of nearby core-collapse supernovae shows a deficit of red supergiant (RSG) progenitors above $M_{\mathrm{ZAMS}} \approx 16.5$--$18\,M_\odot$ ($L \gtrsim 10^{5.1}\,L_\odot$), even though evolved RSGs up to $25$--$30\,M_\odot$ populate local star-forming galaxies \citep{Smartt2009,Smartt2015}. Neutrino-radiation hydrodynamics simulations connect this ``Red Supergiant Problem'' to elevated core compactness at presupernova stages \citep{OConnor2011,Sukhbold2016}. When neutrino heating fails to revive the stalled bounce shock, the stellar core and weakly bound hydrogen envelope collapse into a black hole. Envelope ejection produces at most a faint recombination transient before the star vanishes in the optical and mid-infrared \citep{Nadezhin1980,Lovegrove2013}.
+
+Direct searches for disappearing massive stars avoid the selection biases of supernova-triggered surveys \citep{Kochanek2008}. Over 11~years of monitoring $27$ nearby galaxies with the Large Binocular Telescope (LBT), \citet{Adams2017} and \citet{Neustadt2021} identified the disappearing RSG candidate N6946-BH1 and inferred a failed core-collapse supernova (FccSN) fraction $f_{\mathrm{FccSN}} = 0.16^{+0.23}_{-0.12}$, although late-time \textit{JWST} infrared detections leave dust survival versus fallback accretion under active debate \citep{Beasor2024,Kochanek2024}. More recently, \citet{De2026a,De2026b} reported the bolometric disappearance of the luminous Andromeda star M31-2014-DS1 across optical and infrared bands. Within the Milky Way, \citet{Murakawa2026} fit a piecewise plateau-to-floor model across Northern ZTF photometry, isolated $125$ candidate faders without a confirmed FccSN, bounded the Galactic rate below $147\,\mathrm{century^{-1}}$ ($99\%$ credibility), and predicted that Vera C.\ Rubin Observatory LSST \citep{Ivezic2019} would extend fading-star searches across the Southern Galactic Plane, Magellanic Clouds, and Local Volume.
+
+Two late-2026 public data releases make a first Southern test possible. First, ESA \textit{Gaia} Data Release~4 (\citealt{GaiaDR4MC2026}, building on \citealt{GaiaDR3_2023}) provides dedicated Magellanic-prior astrophysical parameters (\texttt{gaiadr4.lmc\_smc\_members}), onboard 2D Service Interface Function (\texttt{SIF}) deblending in ultra-crowded bars and bulge windows (\texttt{gaiadr4.crowded\_field\_source}), 87-channel BP/RP (\texttt{XP}) spectra, and expanded long-period and R~Coronae Borealis (RCB) variability classifications. Second, the Rubin LSST Year-1 alert stream, indexed in Pitt-Google BigQuery and served with FITS cutouts through Fink LSST \citep{Moller2021}, delivers negative-flux difference detections (\texttt{psfFlux}~${<}~0$) whenever a cataloged star dims below its reference template.
+
+Searching early difference-imaging streams for vanishing supergiants nevertheless faces three practical obstacles: (i) astrometric-registration dipoles and saturated cores outnumber real stellar fades by three orders of magnitude; (ii) episodic circumstellar dust condensation, exemplified by Betelgeuse's 2019--2020 dimming \citep{Montarges2021}, and long eclipses mimic sustained optical drops; and (iii) pure alert streams are blind to stars that collapsed between the \textit{Gaia} epoch and Rubin template construction, where $\mathrm{Science} - \mathrm{Template} \approx 0$.
+
+Here we address all three obstacles in a reproducible pipeline that keeps local disk usage to $11.42\,\mathrm{MB}$. Section~\ref{sec:data} defines our \textit{Gaia} DR4 progenitor cohorts, maps the active Year-1 Rubin alert boundary, and details the server-side BigQuery SQL selection funnel. Section~\ref{sec:methods} describes our competing physical light-curve fits, \textit{Gaia} XP molecular band diagnostics, WCS cutout vetting, and declarative multi-tier AI routing. Section~\ref{sec:results} presents the $39$ modeled targets, resolves all four non-artifact outliers using $12.5$-year ZTF DR \citep{Bellm2019,Masci2019} and \texttt{NEOWISE-R} \citep{Wright2010,Mainzer2014} baselines, and characterizes a dust-reddened stroboscopic RR~Lyrae false-positive channel. Section~\ref{sec:completeness} derives Monte Carlo injection-recovery completeness, closes the 2017--2025 pre-template blind spot across $47,355$ Rubin templates and $200$ massive supergiants, and forecasts Year-10 LSST constraints. Section~\ref{sec:conclusions} summarizes our conclusions.
+
+\section{Data Sources and Server-Side Selection}\label{sec:data}
+
+\subsection{Gaia DR4 Southern Progenitors and Year-1 Rubin Footprint}
+To keep downloaded tables below $50\,\mathrm{MB}$ ($11.42\,\mathrm{MB}$ actual), we execute all spatial, astrometric, and photometric cuts server-side on the ESA \textit{Gaia} DR4 TAP archive and Pitt-Google BigQuery (\texttt{pitt-alert-broker.lsst}). Across \texttt{alerts\_v10\_0}, \texttt{alerts\_v11\_0}, \texttt{alerts\_v11\_1}, and \texttt{alerts\_v11\_2} (MJD~$60973.13$--$61376.11$), we aggregate all $123,158$ active nested HEALPix-9 (\texttt{nside=512}) pixels ($1,615.09\,\mathrm{deg}^2$ over $\delta \in [-51.14^\circ, +10.17^\circ]$; Figure~\ref{fig:footprint}). This Year-1 footprint covers the Southern Galactic Bulge, Scorpius--Sagittarius Dusty Plane, and Southern Deep Drilling Fields (\texttt{EDFS}, \texttt{ECDFS}, \texttt{ELAIS-S1}). Within these active pixels, Rubin monitors $55,634$ unique distant ($\varpi < 0.35\,\mathrm{mas}$) \textit{Gaia} stars at $G \le 17.0$ and $14,484$ red evolved stars ($G \le 16.5$, $G_{\mathrm{BP}} - G_{\mathrm{RP}} \ge 1.2$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig1_sky_footprint_and_progenitors.png}
+  \caption{Sky distribution of \textit{Gaia} DR4 luminous Southern supergiants, crowded-field (\texttt{SIF}) cohorts, and the active Year-1 Rubin LSST difference-alert footprint ($123,158$ HEALPix-9 pixels; $1,615.09\,\mathrm{deg}^2$, $\delta \in [-51.14^\circ, +10.17^\circ]$). Year-1 alert production densely samples the Southern Galactic Bulge, Scorpius--Sagittarius plane, and Deep Drilling Fields, while difference templates south of $\delta = -51.14^\circ$ (LMC and SMC) await commissioning.}
+  \label{fig:footprint}
+\end{figure*}
+
+South of $\delta = -51.14^\circ$, Rubin reference templates had not yet entered alert production through \texttt{alerts\_v11\_2}. The LMC ($\delta = -69.78^\circ$) and SMC ($\delta = -73.12^\circ$) therefore contain zero alerts in Year~1, as verified independently via Fink LSST cone searches. We construct two complementary progenitor sets (Table~\ref{tab:cohorts}). First, we assemble a Magellanic watchlist of $4,746$ LMC and $1,521$ SMC supergiants ($M_{G,0} \le -4.5$, $G \le 15.8$) from \texttt{gaiadr4.lmc\_smc\_members} ($D_{\mathrm{LMC}} = 49.6\,\mathrm{kpc}$, $D_{\mathrm{SMC}} = 62.8\,\mathrm{kpc}$; \citealt{GaiaDR4MC2026}) plus $5,000$ non-spurious crowded-bar \texttt{SIF} sources from \texttt{gaiadr4.crowded\_field\_source}, tracked weekly via a HEALPix-pruned delta query (\texttt{failed-sne watch-delta}). Second, we extract $520$ Galactic Disk and Bulge low-gravity supergiants ($\log g \le 1.7$, $M_{G,0} \le -3.5$) across six $3.5^\circ$ Q3C cones inside the active Rubin footprint, joining $11$ \textit{Gaia} DR4 tables via primary-key B-tree lookups to avoid multi-billion-row table sorts.
+
+\begin{table*}[t]
+\centering
+\caption{\textit{Gaia} DR4 Southern progenitor cohorts and overlap with active Year-1 Rubin LSST alert production.}
+\label{tab:cohorts}
+\small
+\begin{tabular}{lllrr}
+\toprule
+Progenitor / Crowded-Field Cohort & \textit{Gaia} DR4 / Rubin Table(s) & Selection Criteria & Rows & In Year-1 Rubin \\
+\midrule
+LMC Luminous Supergiants & \texttt{lmc\_smc\_members} + \texttt{gaia\_source} & $P_{\mathrm{LMC}} \ge 0.5,\; M_{G,0} \le -4.5,\; G \le 15.8$ & 4,746 & 0 ($\delta < -51.14^\circ$) \\
+SMC Luminous Supergiants & \texttt{lmc\_smc\_members} + \texttt{gaia\_source} & $P_{\mathrm{SMC}} \ge 0.5,\; M_{G,0} \le -4.5,\; G \le 15.8$ & 1,521 & 0 ($\delta < -51.14^\circ$) \\
+Magellanic Crowded-Bar (\texttt{SIF}) & \texttt{crowded\_field\_source} & \texttt{is\_spurious=false}, $G \le 15.8$ & 5,000 & 0 ($\delta < -51.14^\circ$) \\
+Disk/Bulge Low-$\log g$ Supergiants & \texttt{gaia\_source} (6 Q3C cones) & $\log g \le 1.7,\; M_{G,0} \le -3.5,\; \varpi < 0.5\,\mathrm{mas}$ & 520 & 33 \\
+Baade's Window \& SGR~I (\texttt{SIF}) & \texttt{crowded\_field\_source} & \texttt{is\_spurious=false}, $12.5 \le G \le 16.2$ & 6,000 & 0 (tile gap) \\
+Active Rubin Luminous Stars & \texttt{lsst.xmatch} & $G \le 15.5,\; \varpi < 0.35\,\mathrm{mas},\; \mu < 20\,\mathrm{mas\,yr^{-1}}$ & 2,456 & 2,456 (100\%) \\
+Active Rubin Red Evolved Locus & \texttt{lsst.xmatch} & $G \le 16.5,\; G_{\mathrm{BP}}-G_{\mathrm{RP}} \ge 1.2,\; \varpi < 0.35\,\mathrm{mas}$ & 14,484 & 14,484 (100\%) \\
+Active Rubin Distant Cohort & \texttt{lsst.xmatch} & $G \le 17.0,\; \varpi < 0.35\,\mathrm{mas},\; \mu < 20\,\mathrm{mas\,yr^{-1}}$ & 55,634 & 55,634 (100\%) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{BigQuery Negative-Flux Fader Selection Funnel}
+Before running any cloud query, our pipeline verifies scanned byte volume via \texttt{QueryJobConfig(dry\_run=True)} and restricts forced-photometry unnesting (\texttt{UNNEST(prvDiaForcedSources)}) to target \texttt{healpix9} partitions. Table~\ref{tab:funnel} lists each selection stage across \texttt{alerts\_v10\_0..v11\_2}. Starting from $17,562,924$ difference-image alerts, $7,377,531$ ($42.0\%$) carry negative PSF difference flux (\texttt{diaSource.psfFlux}~${<}~0$). Matching unique stellar objects (\texttt{COALESCE(ssObjectId, 0) = 0}) within $1.0''$ of a \textit{Gaia} star at $G \le 18.8$ yields $807,750$ objects. Requiring at least $N_{\mathrm{neg}} \ge 5$ negative detections ($53,317$ objects), a predominantly negative alert history $N_{\mathrm{neg}} / N_{\mathrm{tot}} \ge 0.70$ ($32,870$), and an alert baseline $\Delta t_{\mathrm{alert}} \ge 15.0\,\mathrm{d}$ ($18,740$) eliminates single-visit cosmic-ray oversubtractions and short eclipses.
+
+\begin{table}[t]
+\centering
+\caption{Server-side BigQuery selection funnel across Year-1 Rubin alerts.}
+\label{tab:funnel}
+\small
+\begin{tabular}{llr}
+\toprule
+Stage & Filter Criterion & Survivors \\
+\midrule
+0 & Raw \texttt{alerts\_v10\_0..v11\_2} stream & 17,562,924 \\
+1 & Negative flux (\texttt{psfFlux}~${<}~0$) & 7,377,531 \\
+2 & Stellar \textit{Gaia} match ($\le 1.0''$, $G \le 18.8$) & 807,750 \\
+3 & Persistent negative visits ($N_{\mathrm{neg}} \ge 5$) & 53,317 \\
+4 & Negative fraction $N_{\mathrm{neg}}/N_{\mathrm{tot}} \ge 0.70$ & 32,870 \\
+5 & Multi-week span $\Delta t_{\mathrm{alert}} \ge 15.0\,\mathrm{d}$ & 18,740 \\
+6 & Low dipole (\texttt{AVG(isDipole)}~${<}~0.35$) & 1,528 \\
+7 & Distant star ($\varpi < 0.5\,\mathrm{mas}$, $\mu < 20$) & 561 \\
+8 & Fractional drop $\ge 0.25$ (+8 controls) & 39 \\
+9 & Light-curve, XP, WISE \& cutout triage & 4 \\
+10 & 12.5-yr ZTF DR + \texttt{NEOWISE-R} check & 0 FccSNe \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Stage~6 (\texttt{AVG(CAST(isDipole AS FLOAT64)) < 0.35}) rejects astrometric-registration and Differential Chromatic Refraction (DCR) PSF dipoles directly in SQL, cutting the multi-week fader sample by $91.8\%$ (from $18,740$ to $1,528$ objects). Enforcing distant stellar kinematics ($\varpi < 0.5\,\mathrm{mas}$, $\mu < 20\,\mathrm{mas\,yr^{-1}}$, $P_{\mathrm{QSO}} < 0.15$, $P_{\mathrm{Gal}} < 0.15$) leaves $561$ sources, of which $31$ exhibit median negative flux drops $-\mathrm{median}(F_{\mathrm{diff,neg}}) / F_{\mathrm{ref}} \ge 0.25$. Adding $8$ bright/dipole controls yields $39$ fully modeled targets (Figure~\ref{fig:cmd}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig2_gaia_dr4_cmd_faders.png}
+  \caption{\textit{Gaia} DR4 color-magnitude diagram comparing LMC/SMC supergiants (\texttt{lmc\_smc\_members}), Galactic Disk/Bulge low-$\log g$ supergiants, and the $39$ modeled Rubin LSST Year-1 negative-flux targets color-coded by vetting disposition.}
+  \label{fig:cmd}
+\end{figure}
+
+\section{Light-Curve, Spectrophotometric, and Stamp Vetting}\label{sec:methods}
+
+\subsection{Achromatic Disappearance versus Selective Dust Extinction}
+For each of the $39$ targets, we reconstruct positive multi-band \texttt{ugrizy} nanoJansky light curves from Rubin \texttt{scienceFlux}, \texttt{templateFlux + psfFlux}, trailing \texttt{prvDiaForcedSources}, and pre-2020 \textit{Gaia} DR4 synthetic photometry (\texttt{synthetic\_photometry\_gspc}). Following Equation~(2) of \citet{Murakawa2026}, a direct collapse in band $b$ transitions linearly from pre-collapse flux $F_{0,b}$ to a post-collapse floor $F_{0,b}(1 - f_{\mathrm{drop}})$ over start epoch $t_0$ and duration $\Delta t > 0$:
+\begin{equation}\label{eq:murakawa}
+F_b(t) = F_{0,b}\,\bigl[1 - f_{\mathrm{drop}}\,s(t;\,t_0,\,\Delta t)\bigr], \quad s(t) = \mathrm{clip}\!\left(\frac{t - t_0}{\Delta t},\,0,\,1\right).
+\end{equation}
+Because the photosphere vanishes, $f_{\mathrm{drop}} = \Delta F_b / F_{0,b}$ is shared across all optical bands and settles onto a flat floor ($f_{\mathrm{drop}} = 1$ for an isolated progenitor, or $f_{\mathrm{drop}} < 1$ when an unresolved companion or host knot contributes constant flux).
+
+We fit Equation~(\ref{eq:murakawa}) against three competing physical models: (i) a chromatic circumstellar dust episode,
+\begin{equation}\label{eq:dust}
+F_b(t) = F_{0,b}\,\exp\!\bigl[-0.921034\,k_b(R_V)\,A_{V,\max}\,\phi(t)\bigr],
+\end{equation}
+where $k_b(R_V) = A(\lambda_b)/A_V$ follows the \citet{Cardelli1989} and \citet{ODonnell1994} extinction law over $R_V \in [2.1, 5.3]$ across $\lambda_{\mathrm{eff}} = 0.367$--$0.971\,\mu\mathrm{m}$; (ii) a symmetric Gaussian eclipse; and (iii) sinusoidal pulsation. Model preference is measured by $\Delta\mathrm{BIC}_{\mathrm{achrom-dust}} = \mathrm{BIC}_{\mathrm{achrom}} - \mathrm{BIC}_{\mathrm{dust}}$, where values above $+6$ favor selective dust reddening ($\Delta m_g > \Delta m_r > \Delta m_i > \Delta m_z$).
+
+\subsection{Gaia DR4 XP Molecular Bands and Mid-Infrared Excess}
+Optically thick, clumpy dust shells can produce nearly gray optical dimming \citep{Kochanek2024}. Independent chemical and bolometric vetoes are therefore required. From 87-channel \textit{Gaia} DR4 \texttt{uca\_neuron\_xp\_spectra} ($336$--$1020\,\mathrm{nm}$) and \texttt{tentative\_parallax\_bias}-corrected parallaxes, we measure continuum-normalized absorption depths at the $\mathrm{C}_2$ Swan ($516.5\,\mathrm{nm}$), red $\mathrm{CN}$ ($788$--$806\,\mathrm{nm}$), and $\mathrm{TiO}$ ($705.4\,\mathrm{nm}$) bandheads. Requiring simultaneous $\mathrm{C}_2$ and $\mathrm{CN}$ absorption isolates carbon-rich RCB and C-AGB stars without misclassifying normal K-giant $\mathrm{MgH}/\mathrm{Mg\,I}\,b$ ($517\,\mathrm{nm}$) blends, while deep $\mathrm{TiO}$ indices flag cool oxygen-rich RSGs and Miras. Cross-matching NASA/IPAC IRSA \texttt{AllWISE} ($W1$--$W3$; \citealt{Wright2010}) separates dust-enshrouded stars ($G - W1 > 3.5\,\mathrm{mag}$ or $W1 - W2 > 0.1\,\mathrm{mag}$) from bare photospheres.
+
+\subsection{WCS Cutout Diagnostics and Tiered Model Routing}
+We retrieve $45 \times 45$ pixel FITS \texttt{Science}, \texttt{Template}, and \texttt{Difference} cutouts from Fink LSST \citep{Moller2021}, project \textit{Gaia} DR4 nominal and \texttt{SIF} neighbor positions via \texttt{astropy.wcs.WCS}, and compute positive-to-negative dipole lobe ratios and central saturation masks. Every AI call in the repository passes through a declarative six-stage router (\texttt{src/model\_router.py} and \texttt{configs/pipeline.yaml}). Routine metadata triage maps to \texttt{gemini-3.5-flash-lite}, calibrated cutout scoring across all $39$ 4-panel vetting cards uses zero-output-token \texttt{gemini-decision-1} (\texttt{v1beta}), and multimodal stamp clustering uses \texttt{gemini-embedding-2}. Higher-tier synthesis (\texttt{gemini-4-hydrogen}) is restricted to 3-sentence dossiers for $6$ shortlisted exemplars, and \texttt{gemini-4-carbon} is reserved for final rate-limit verification.
+
+\section{Results and 12.5-Year Archival Resolution}\label{sec:results}
+
+\subsection{Triage of the 39 Year-1 Rubin Fader Targets}
+Combined light-curve, \textit{Gaia} DR4 variability (\texttt{vari\_classifier\_result}), XP spectrophotometric, \texttt{AllWISE}, and \texttt{gemini-decision-1} stamp vetting classifies the $39$ targets into three rejected contaminant groups and four surviving outliers (Figures~\ref{fig:bic} and \ref{fig:xp}; Table~\ref{tab:candidates}):
+\begin{enumerate}
+  \item \textbf{Cataloged Binaries, Pulsators, and Foreground Stars ($31$ objects):} $19$ eclipsing binaries (\texttt{prob\_ecl} or symmetric Gaussian eclipse minimum), $11$ cataloged long-period or RR~Lyrae variables (\texttt{vari\_summary}), and $1$ high-parallax foreground dwarf.
+  \item \textbf{Saturated-Core and Dipole Subtraction Artifacts ($4$ objects):} Bright control stars ($16.28 \le G \le 17.81$) flagged by \texttt{gemini-decision-1} with $P(\mathrm{artifact}) = 0.555$--$0.726$, including \texttt{diaObject~170591519885492353} ($P(\mathrm{artifact}) = 0.726$) and \texttt{170591513725632657} ($0.651$).
+  \item \textbf{Surviving Chromatic/Dust and Clean Achromatic Outliers ($4$ objects):} Two chromatic faders (\texttt{170455190843950218} and \texttt{170648686113587486}) and two clean monopolar achromatic faders (\texttt{170446321154524441} with $P(\mathrm{clean\;fade}) = 0.906$, and \texttt{170587106595307841} with $P(\mathrm{clean\;fade}) = 0.831$).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig3_dust_vs_achromatic_and_gemini.png}
+  \caption{Optical color change ($\Delta m_{\mathrm{blue}} - \Delta m_{\mathrm{red}}$), dust-versus-achromatic $\Delta\mathrm{BIC}$, and calibrated \texttt{gemini-decision-1} artifact versus clean-monopolar-fade probabilities across all $39$ modeled Rubin targets.}
+  \label{fig:bic}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig4_xp_molecular_vetting.png}
+  \caption{Continuum-normalized \textit{Gaia} DR4 87-channel XP molecular absorption depths ($\mathrm{C}_2$ $516.5\,\mathrm{nm}$, $\mathrm{CN}$ $788$--$806\,\mathrm{nm}$, and $\mathrm{TiO}$ $705.4\,\mathrm{nm}$), separating the oxygen-rich dusty supergiant/AGB \texttt{170455190843950218} ($\mathrm{TiO} = 0.316$) from warmer K/F photospheres without misclassifying K-star $\mathrm{MgH}$ blends as carbon/RCB stars.}
+  \label{fig:xp}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Representative shortlisted outliers and artifact controls from the $39$ modeled Rubin Year-1 targets, together with their $12.5$-year ZTF DR + \texttt{NEOWISE-R} archival resolution.}
+\label{tab:candidates}
+\footnotesize
+\begin{tabular}{llrrrrrrrl}
+\toprule
+\texttt{diaObjectId} & \textit{Gaia} DR4 ID & $G$ & $G_{\mathrm{BP}}{-}G_{\mathrm{RP}}$ & $L_{\mathrm{FLAME}}$ ($L_\odot$) & $\Delta F/F_0$ & $\Delta(m_b{-}m_r)$ & $P_{\mathrm{art}}$ & $P_{\mathrm{fade}}$ & Archival Resolution ($P$, $R^2$) \\
+\midrule
+\texttt{170446321154524441} & 6046159401149609728 & 17.12 & 1.16 & 1,578 & 0.287 & $+0.069$ & 0.239 & 0.906 & Reddened RRab ($0.6424\,\mathrm{d}$, $0.972$) \\
+\texttt{170587106595307841} & 2596873875841756288 & 16.50 & 0.59 & 80 & 0.264 & $-0.333$ & 0.270 & 0.831 & Uncataloged RRab ($0.6439\,\mathrm{d}$, $0.982$) \\
+\texttt{170455190843950218} & 4126670965320326400 & 16.62 & 3.19 & 2,956 & 0.446 & $+0.642$ & 0.101 & 0.590 & Dusty M-SG/AGB ($288.8\,\mathrm{d}$, $0.895$) \\
+\texttt{170648686113587486} & 6829385853367339136 & 17.48 & 0.55 & 563 & 0.384 & $+0.251$ & 0.156 & 0.911 & Blazhko RRab ($0.4775\,\mathrm{d}$, $0.760$) \\
+\texttt{170591519885492353} & 4189156760875063040 & 16.28 & 0.77 & 32 & 0.001 & $0.000$ & 0.726 & 0.305 & Dipole subtraction artifact \\
+\texttt{170591513725632657} & 6872225991781643648 & 17.81 & 1.53 & 1.6 & 0.490 & $0.000$ & 0.651 & 0.827 & Saturated/blended artifact \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+On Rubin and \textit{Gaia} data alone, \texttt{diaObject~170446321154524441} ($(\alpha, \delta) = (249.86187^\circ, -26.71578^\circ)$; $l = 353.23^\circ, b = +13.18^\circ$) closely resembles a partial or binary-diluted disappearance: it is absent from \texttt{gaiadr4.vari\_summary}, has zero parallax ($\varpi_{\mathrm{corr}} = -0.010 \pm 0.088\,\mathrm{mas}$), carries a single-star FLAME luminosity $L_{\mathrm{FLAME}} = 1,578\,L_\odot$ (\texttt{STAR\_K\_EARLY}), shows photospheric mid-IR color ($W1 - W2 = -0.121\,\mathrm{mag}$), and exhibits a $-218\sigma$ monopolar negative Difference residual with a flat $-28.7\%$ color-neutral floor ($\Delta m_i - \Delta m_z = +0.069\,\mathrm{mag}$).
+
+\subsection{Archival ZTF DR and NEOWISE-R Resolution: Stroboscopic RRab False Positives}
+Because all four non-artifact outliers lie at $\delta \in [-26.72^\circ, -14.80^\circ]$ within Southern Palomar reach, we queried IRSA ZTF DR (\texttt{nph\_light\_curves}; \citealt{Masci2019}) and IRSA Gator \texttt{neowiser\_p1bs\_psd} \citep{Mainzer2014}, obtaining $2,930$ calibrated optical epochs ($2018.3$--$2025.7$, $z_g, z_r, z_i$) and $827$ single-frame $W1/W2$ exposures ($2014.2$--$2024.3$, grouped into $17$--$21$ six-month visibility seasons). Scanning $P \in [0.20, 1000]\,\mathrm{d}$ with Lomb--Scargle periodograms and fitting 4-harmonic Fourier series to break 1-day sidereal aliases resolves all four sources (Figure~\ref{fig:archival}):
+\begin{itemize}
+  \item \textbf{Confirmed Dusty M-Supergiant/AGB (\texttt{170455190843950218}):} Across $686$ ZTF epochs and $350$ \texttt{NEOWISE-R} exposures ($21$ seasons), this $2,956\,L_\odot$ oxygen-rich star ($\mathrm{TiO} = 0.316$, $M_{G,0} = -3.99\,\mathrm{mag}$) oscillates on a $288.78\,\mathrm{d}$ double-wave period ($2 \times 144.4\,\mathrm{d}$, 4-harmonic $R^2 = 0.895$, $\mathrm{RMS} = 0.145\,\mathrm{mag}$) with recurrent selective optical dust dimmings ($\Delta z_g = 2.23\,\mathrm{mag}$, $\Delta z_r = 1.97\,\mathrm{mag}$, Rubin reddening $+0.642\,\mathrm{mag}$) and a luminous infrared dust shell ($W1 = 11.44\,\mathrm{mag}$, $\Delta W1 = 0.36\,\mathrm{mag}$).
+  \item \textbf{Stroboscopically Sampled Uncataloged RRab Pulsators (\texttt{170446321154524441}, \texttt{170587106595307841}, and \texttt{170648686113587486}):} All three remaining outliers fold cleanly onto sawtooth fundamental-mode RR~Lyrae light curves omitted from \texttt{gaiadr4.vari\_summary}: $P = 0.6424182\,\mathrm{d}$ ($690$ ZTF epochs, $\Delta z_g = 1.30\,\mathrm{mag}$, $R^2 = 0.972$, $\mathrm{RMS} = 0.036\,\mathrm{mag}$) for \texttt{170446321154524441}; $P = 0.6438748\,\mathrm{d}$ ($863$ ZTF epochs, $\Delta z_g = 1.19\,\mathrm{mag}$, $R^2 = 0.982$, $\mathrm{RMS} = 0.030\,\mathrm{mag}$) for \texttt{170587106595307841}; and $P = 0.4775117\,\mathrm{d}$ ($691$ ZTF epochs, Blazhko-modulated $R^2 = 0.760$) for \texttt{170648686113587486}.
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig5_archival_16yr_baselines.png}
+  \caption{Twelve-and-a-half-year multi-survey resolution ($2,930$ ZTF DR optical epochs spanning $2018$--$2025$ plus $827$ \texttt{NEOWISE-R} exposures spanning $2014$--$2024$) of the four surviving Rubin Year-1 outliers. Four-harmonic Fourier phase folds identify \texttt{170455190843950218} as a $2,956\,L_\odot$ dust-forming M-supergiant/AGB ($P = 288.8\,\mathrm{d}$) and unmask the remaining three sources as uncataloged RRab pulsators caught at minimum phase during sparse Rubin visits.}
+  \label{fig:archival}
+\end{figure*}
+
+Target \texttt{170446321154524441} illustrates an important false-positive mechanism for early Rubin supergiant searches. Behind the Scorpius--Ophiuchus dust screen ($E(B-V) \approx 0.55\,\mathrm{mag}$), foreground extinction reddens a horizontal-branch RRab star into the apparent early-K giant locus ($G_{\mathrm{BP}} - G_{\mathrm{RP}} = 1.16$), and single-star FLAME modeling assigns $1,578\,L_\odot$. Because the Rubin template captured near maximum light while sparse Year-1 alert visits sampled the broad minimum-light trough ($0.45 \le \phi \le 0.85$), the difference stream mimicked a flat, color-neutral $-29\%$ disappearance until resolved by high-cadence archival photometry.
+
+\section{Completeness, Pre-Template Audit, and Rate Bounds}\label{sec:completeness}
+
+\subsection{Synthetic Injection-Recovery and Year-1 to Year-10 Rate Limits}
+To place completeness-corrected rate bounds comparable to \citet{Neustadt2021} and \citet{Murakawa2026}, we injected $22,500$ synthetic Equation~(\ref{eq:murakawa}) collapses ($500$ Common-Random-Number realizations per $(G_0, f_{\mathrm{drop}})$ cell across $14.5 \le G_0 \le 22.5$, $0.30 \le f_{\mathrm{drop}} \le 1.00$, and $\Delta t \in [3, 250]\,\mathrm{d}$) into our empirical Rubin Year-1 \texttt{(mjd, band, psfFluxErr)} visit sequences. Each trial propagates bright-star saturation survival, SQL persistence and dipole cuts, and multi-band achromaticity (Figure~\ref{fig:completeness}; Table~\ref{tab:rates}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig6_injection_recovery_completeness.png}
+  \caption{End-to-end synthetic Murakawa collapse injection-recovery completeness ($22,500$ Monte Carlo trials) across \textit{Gaia} magnitude $G_0$, fractional flux drop $f_{\mathrm{drop}}$, and collapse timescale $\Delta t$, together with the resulting Year-1 Southern Bayesian $99\%$ rate upper limits and 10-year Rubin LSST Local Volume forecast.}
+  \label{fig:completeness}
+\end{figure*}
+
+Single 30\,s Rubin visits define an unsaturated sensitivity window of $15.9 \le G \le 21.8\,\mathrm{mag}$. Brighter than $G \approx 15.85\,\mathrm{mag}$, central pixel saturation reduces recovery from $55\%$--$61\%$ ($16.5 \le G \le 20.5$) down to $20\%$ at $G = 15.5$ and $1\%$ at $G = 14.5$; fainter than $G \approx 21.8\,\mathrm{mag}$, difference SNR drops below the $-5\sigma$ alert threshold ($22\%$ recovery at $G = 22.5$). Across unsaturated supergiants ($16.0 \le G \le 19.5$), mean recovery is $59.4\%$ for solitary collapses ($f_{\mathrm{drop}} = 1.0$) and $58.4\%$ when an uncollapsed binary companion contributes $18\%$ residual flux ($f_{\mathrm{drop}} = 0.82$). With zero confirmed $\ge 10\,M_\odot$ disappearances ($\mu_{99} = 4.605$ for a flat prior), our Year-1 completeness-corrected $99\%$ upper limits are $r_{99,\mathrm{corr}} < 9.01 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ across $14,484$ red evolved stars ($\bar{\epsilon} = 0.320$, $\mathcal{E}_{\mathrm{eff}} = 5,113.6\,\mathrm{star\text{-}yr}$) and $r_{99,\mathrm{corr}} < 1.80 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ across $55,634$ distant $G \le 17.0$ stars ($\bar{\epsilon} = 0.418$, $\mathcal{E}_{\mathrm{eff}} = 25,636.5\,\mathrm{star\text{-}yr}$). Extending Rubin monitoring through Year~10 across LMC/SMC watchlists plus $\sim 1.5 \times 10^6$ resolved RSGs within $D \le 15\,\mathrm{Mpc}$ reaches $\mathcal{E}_{\mathrm{eff}} = 1.19 \times 10^7\,\mathrm{star\text{-}yr}$ and $r_{99} < 3.86 \times 10^{-7}\,\mathrm{star^{-1}\,yr^{-1}}$. For an RSG lifetime $\tau_{\mathrm{RSG}} = 0.7\,\mathrm{Myr}$, this limit corresponds to $f_{\mathrm{FccSN}} < 0.27$ and directly tests the LBT estimate $f_{\mathrm{FccSN}} = 0.16^{+0.23}_{-0.12}$ \citep{Neustadt2021}.
+
+\begin{table*}[t]
+\centering
+\caption{Empirical Southern FccSN rate upper limits ($99\%$ Bayesian Poisson credibility) across Year-1 difference alerts, pre-template static baselines, 10-year bolometric hypergiant tracking, and Year-10 LSST projections.}
+\label{tab:rates}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Monitored Cohort / Channel & Stars ($N_*$) & Mean $\bar{\epsilon}$ & $\mathcal{E}_{\mathrm{eff}}$ (star-yr) & Raw $r_{99}$ ($\mathrm{yr^{-1}}$) & Corrected $r_{99}$ ($\mathrm{star^{-1}\,yr^{-1}}$) \\
+\midrule
+Year-1 Red Evolved ($G \le 16.5$, $\varpi < 0.35\,\mathrm{mas}$) & 14,484 & 0.320 & 5,113.6 & $< 2.88 \times 10^{-4}$ & $< 9.01 \times 10^{-4}$ \\
+Year-1 Distant Stellar ($G \le 17.0$, $\varpi < 0.35\,\mathrm{mas}$) & 55,634 & 0.418 & 25,636.5 & $< 7.50 \times 10^{-5}$ & $< 1.80 \times 10^{-4}$ \\
+Channel~A: 2017--2025 \texttt{templateFlux} vs.\ \textit{Gaia} & 47,355 & 1.000 & 369,369.0 & $< 1.25 \times 10^{-5}$ & $< 1.25 \times 10^{-5}$ \\
+Channel~B: 2014--2024 \texttt{NEOWISE-R} Supergiants & 195 & 1.000 & 1,911.0 & $< 2.41 \times 10^{-3}$ & $< 2.41 \times 10^{-3}$ \\
+Year-10 Forecast: MW + LMC/SMC Alerts Only & 91,267 & 0.750 & $6.85 \times 10^5$ & -- & $< 6.72 \times 10^{-6}$ \\
+Year-10 Forecast: Rubin + $\le 15\,\mathrm{Mpc}$ RSGs & $1.59 \times 10^6$ & 0.750 & $1.19 \times 10^7$ & -- & $< 3.86 \times 10^{-7}$ ($f_{\mathrm{FccSN}} < 0.27$) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Closing the 2017--2025 Pre-Template Disappearance Blind Spot}
+A star that collapsed after \textit{Gaia} observations ($2014$--$2020$) but prior to 2025 Rubin template construction produces zero difference flux ($\mathrm{Science} - \mathrm{Template} = 0$) and never triggers an alert. We close this $7.8$-year blind spot via two independent audits (Figure~\ref{fig:pretemplate}):
+\begin{enumerate}
+  \item \textbf{Channel~A (BigQuery 2025 \texttt{templateFlux} versus \textit{Gaia} DR4 AB Scan):} We calibrate quadratic $(G, G_{\mathrm{BP}} - G_{\mathrm{RP}}) \to (g, r, i, z)_{\mathrm{AB}}$ transformations against \texttt{gaiadr4.synthetic\_photometry\_gspc} ($0.038$--$0.047\,\mathrm{mag}$ RMS) and compare 2025 Rubin \texttt{diaSource.templateFlux} to \textit{Gaia} predictions across $47,355$ unsaturated distant stars ($\varpi < 0.35\,\mathrm{mas}$, $16.0 \le G \le 18.5$, separation $\le 0.45''$). Ninety percent lie within $m_{\mathrm{tmpl}} - m_{\mathrm{Gaia}} \in [-0.20, +0.03]\,\mathrm{mag}$ (median $-0.086\,\mathrm{mag}$). Only two stars show consistent $\ge 1.0\,\mathrm{mag}$ missing template flux across visits (\texttt{diaObject~170631098177947236} at $+2.39\,\mathrm{mag}$ and \texttt{170609109332133338} at $+1.67\,\mathrm{mag}$); both match known large-amplitude \textit{Gaia} variables ($\Delta G_{\mathrm{FoV}} = 3.02\,\mathrm{mag}$ and $2.61\,\mathrm{mag}$ in \texttt{gaiadr4.vari\_summary}) imaged near minimum during template construction. Zero static pre-template vanishings across $369,369\,\mathrm{star\text{-}yr}$ tighten the Southern rate bound by an order of magnitude to $r_{99} < 1.25 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$.
+  \item \textbf{Channel~B (Zero-Alert 10-Year \texttt{NEOWISE-R} Bolometric Survival):} With zero Rubin alert selection requirement, we audit $135$ luminous cool LMC/SMC supergiants ($M_{G,0}$ down to $-8.55\,\mathrm{mag}$, $13$--$35\,M_\odot$, spanning the Smartt RSG Problem mass range) plus $65$ low-$\log g$ Disk/Bulge supergiants across $2014$--$2017$ versus $2023$--$2024$ \texttt{NEOWISE-R} visibility seasons. Across these windows, $195/200$ ($97.5\%$) are recovered ($191$ spanning both epoch windows; $5$ blended or faint in $W1$). Their mid-infrared fluxes remain stable over a decade ($\mathrm{median}\,\Delta W1 = +0.011\,\mathrm{mag}$, $\mathrm{MAD} = 0.033\,\mathrm{mag}$), with two circumstellar dust brightenings ($\Delta W1 = -0.64$ to $-0.66\,\mathrm{mag}$) and zero bolometric disappearances.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig7_pre_template_blindspot_audit.png}
+  \caption{Two-channel closure of the $2017$--$2025$ pre-template disappearance blind spot. \textbf{Left/Center:} Rubin 2025 \texttt{templateFlux} minus calibrated \textit{Gaia} DR4 AB magnitude across $47,355$ distant Southern stars, isolating two template-epoch deficits that both resolve as cataloged $\Delta G_{\mathrm{FoV}} = 2.6$--$3.0\,\mathrm{mag}$ \textit{Gaia} variables ($0$ static vanishings; $r_{99} < 1.25 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$). \textbf{Right:} Ten-year \texttt{NEOWISE-R} $W1$ survival across $200$ massive Magellanic and Southern Disk supergiants ($13$--$35\,M_\odot$), showing $\mathrm{median}\,\Delta W1 = +0.011\,\mathrm{mag}$ and zero bolometric disappearances.}
+  \label{fig:pretemplate}
+\end{figure*}
+
+\section{Conclusions}\label{sec:conclusions}
+We have executed a laptop-scale ($11.42\,\mathrm{MB}$) search for failed core-collapse supernovae across \textit{Gaia} DR4 and $17.56$~million Year-1 Rubin LSST alerts, paired with $12.5$-year ZTF DR and \texttt{NEOWISE-R} baselines. Our main findings are:
+\begin{enumerate}
+  \item Server-side BigQuery SQL filtering (\texttt{psfFlux}~${<}~0$, persistence, and \texttt{AVG(isDipole)}~${<}~0.35$) and tiered \texttt{ModelRouter} cutout scoring compress $807,750$ \textit{Gaia}-matched stellar alert objects to $31$ deep faders and $4$ non-artifact outliers without exhausting frontier model quota.
+  \item Multi-year ZTF DR and \texttt{NEOWISE-R} time series resolve all four outliers without 8\,m spectroscopy: one $2,956\,L_\odot$ oxygen-rich M-supergiant/AGB star (\texttt{170455190843950218}, $P = 288.8\,\mathrm{d}$) undergoing $2.2\,\mathrm{mag}$ dust dips, and three uncataloged RRab pulsators ($P = 0.478$--$0.644\,\mathrm{d}$). Dust-reddened RRab stars omitted from \texttt{gaiadr4.vari\_summary} behind low-latitude extinction screens (\texttt{170446321154524441}) represent a primary false-positive channel when sparse early Rubin alerts sample minimum light against a bright template.
+  \item Synthetic collapse injections ($22,500$ trials) establish Year-1 completeness-corrected $99\%$ upper bounds of $r_{99,\mathrm{corr}} < 1.80 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($55,634$ distant stars) and $< 9.01 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$ ($14,484$ red evolved stars). Static \texttt{templateFlux} comparisons across $47,355$ stars ($369,369\,\mathrm{star\text{-}yr}$) tighten the $2017$--$2025$ pre-template bound to $r_{99} < 1.25 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$, and 10-year \texttt{NEOWISE-R} tracking confirms bolometric survival across $195/200$ massive Magellanic and Disk supergiants.
+  \item Once Rubin commissions difference templates south of $\delta = -51.14^\circ$, our automated delta monitor (\texttt{failed-sne watch-delta}) will immediately track all $6,267$ LMC/SMC supergiants and $5,000$ crowded-bar \texttt{SIF} stars, reaching sensitivity to $f_{\mathrm{FccSN}} < 0.27$ across the $\le 15\,\mathrm{Mpc}$ Southern Local Volume by LSST Year~10.
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}
