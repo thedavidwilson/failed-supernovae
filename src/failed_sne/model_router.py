@@ -76,7 +76,7 @@ DEFAULT_ROUTES: dict[TaskTier, RouteSpec] = {
     "deep_audit": RouteSpec(
         model="gemini-4-carbon",
         api_version="v1",
-        fallback_models=("gemini-4-neon",),
+        fallback_models=("gemini-4-neon", "gemini-4-hydrogen", "gemini-3.5-flash-lite"),
         thinking_level="medium",
         timeout_ms=60_000,
         max_attempts=1,
@@ -198,7 +198,7 @@ class ModelRouter:
             }
             if system_instruction:
                 kwargs["system_instruction"] = system_instruction
-            if spec.thinking_level:
+            if spec.thinking_level and "flash-lite" not in model_name:
                 kwargs["generation_config"] = {"thinking_level": spec.thinking_level}
             try:
                 interaction = client.interactions.create(**kwargs)

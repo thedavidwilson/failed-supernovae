@@ -1,0 +1,200 @@
+{
+  "canonical_stage_survival_15p5_to_18p8": {
+    "pass_unsat_core": 0.8472,
+    "pass_5neg_and_span": 0.5598,
+    "pass_dipole_and_depth": 0.535,
+    "pass_achromatic_recovered": 0.51
+  },
+  "completeness_corrected_rates": {
+    "mean_eff_solitary_unsat_16_to_18p8": 0.594,
+    "mean_eff_binary75_unsat_16_to_18p8": 0.5835,
+    "cohort_eff_red_evolved_g165": 0.32,
+    "cohort_eff_distant_g170": 0.4177,
+    "year1_red_evolved_g165": {
+      "n_stars": 14484,
+      "raw_exposure_star_yr": 15980.2,
+      "effective_exposure_star_yr": 5113.56,
+      "raw_rate_99_upper": 0.00028817980957006534,
+      "completeness_corrected_rate_99_upper": 0.0009005792384456637
+    },
+    "year1_distant_stellar_g170": {
+      "n_stars": 55634,
+      "raw_exposure_star_yr": 61380.99,
+      "effective_exposure_star_yr": 25636.48,
+      "raw_rate_99_upper": 7.5025997803732e-05,
+      "completeness_corrected_rate_99_upper": 0.00017963349433336106
+    },
+    "rubin_10yr_southern_forecast": [
+      {
+        "survey_year": 1.0,
+        "effective_exposure_gal_mc_star_yr": 4634.8,
+        "rate_99_gal_mc_per_star_yr": 0.0009936090737771006,
+        "effective_exposure_full_lv_star_yr": 4634.8,
+        "rate_99_upper_per_star_yr": 0.0009936090737771006,
+        "implied_f_fccsn_99_upper_tau0p7Myr": 1.0
+      },
+      {
+        "survey_year": 2.0,
+        "effective_exposure_gal_mc_star_yr": 136971.1,
+        "rate_99_gal_mc_per_star_yr": 3.3621478344187694e-05,
+        "effective_exposure_full_lv_star_yr": 2386971.1,
+        "rate_99_upper_per_star_yr": 1.929294509927619e-06,
+        "implied_f_fccsn_99_upper_tau0p7Myr": 1.0
+      },
+      {
+        "survey_year": 3.0,
+        "effective_exposure_gal_mc_star_yr": 205456.6,
+        "rate_99_gal_mc_per_star_yr": 2.241431889612513e-05,
+        "effective_exposure_full_lv_star_yr": 3580456.6,
+        "rate_99_upper_per_star_yr": 1.2861963399517461e-06,
+        "implied_f_fccsn_99_upper_tau0p7Myr": 0.8994
+      },
+      {
+        "survey_year": 5.0,
+        "effective_exposure_gal_mc_star_yr": 342427.7,
+        "rate_99_gal_mc_per_star_yr": 1.3448591337675079e-05,
+        "effective_exposure_full_lv_star_yr": 5967427.7,
+        "rate_99_upper_per_star_yr": 7.717178039710476e-07,
+        "implied_f_fccsn_99_upper_tau0p7Myr": 0.5397
+      },
+      {
+        "survey_year": 10.0,
+        "effective_exposure_gal_mc_star_yr": 684855.4,
+        "rate_99_gal_mc_per_star_yr": 6.7242956688375395e-06,
+        "effective_exposure_full_lv_star_yr": 11934855.4,
+        "rate_99_upper_per_star_yr": 3.858589019855238e-07,
+        "implied_f_fccsn_99_upper_tau0p7Myr": 0.2698
+      }
+    ]
+  },
+  "grid_dt_vs_g": [
+    {
+      "dt_collapse_days": 3.0,
+      "g_mag": 15.25,
+      "eff_recovered_fdrop1": 0.104
+    },
+    {
+      "dt_collapse_days": 3.0,
+      "g_mag": 16.25,
+      "eff_recovered_fdrop1": 0.548
+    },
+    {
+      "dt_collapse_days": 3.0,
+      "g_mag": 17.25,
+      "eff_recovered_fdrop1": 0.644
+    },
+    {
+      "dt_collapse_days": 3.0,
+      "g_mag": 18.25,
+      "eff_recovered_fdrop1": 0.65
+    },
+    {
+      "dt_collapse_days": 3.0,
+      "g_mag": 19.0,
+      "eff_recovered_fdrop1": 0.674
+    },
+    {
+      "dt_collapse_days": 15.0,
+      "g_mag": 15.25,
+      "eff_recovered_fdrop1": 0.13
+    },
+    {
+      "dt_collapse_days": 15.0,
+      "g_mag": 16.25,
+      "eff_recovered_fdrop1": 0.554
+    },
+    {
+      "dt_collapse_days": 15.0,
+      "g_mag": 17.25,
+      "eff_recovered_fdrop1": 0.676
+    },
+    {
+      "dt_collapse_days": 15.0,
+      "g_mag": 18.25,
+      "eff_recovered_fdrop1": 0.696
+    },
+    {
+      "dt_collapse_days": 15.0,
+      "g_mag": 19.0,
+      "eff_recovered_fdrop1": 0.68
+    },
+    {
+      "dt_collapse_days": 45.0,
+      "g_mag": 15.25,
+      "eff_recovered_fdrop1": 0.13
+    },
+    {
+      "dt_collapse_days": 45.0,
+      "g_mag": 16.25,
+      "eff_recovered_fdrop1": 0.51
+    },
+    {
+      "dt_collapse_days": 45.0,
+      "g_mag": 17.25,
+      "eff_recovered_fdrop1": 0.622
+    },
+    {
+      "dt_collapse_days": 45.0,
+      "g_mag": 18.25,
+      "eff_recovered_fdrop1": 0.636
+    },
+    {
+      "dt_collapse_days": 45.0,
+      "g_mag": 19.0,
+      "eff_recovered_fdrop1": 0.654
+    },
+    {
+      "dt_collapse_days": 120.0,
+      "g_mag": 15.25,
+      "eff_recovered_fdrop1": 0.098
+    },
+    {
+      "dt_collapse_days": 120.0,
+      "g_mag": 16.25,
+      "eff_recovered_fdrop1": 0.48
+    },
+    {
+      "dt_collapse_days": 120.0,
+      "g_mag": 17.25,
+      "eff_recovered_fdrop1": 0.536
+    },
+    {
+      "dt_collapse_days": 120.0,
+      "g_mag": 18.25,
+      "eff_recovered_fdrop1": 0.572
+    },
+    {
+      "dt_collapse_days": 120.0,
+      "g_mag": 19.0,
+      "eff_recovered_fdrop1": 0.58
+    },
+    {
+      "dt_collapse_days": 250.0,
+      "g_mag": 15.25,
+      "eff_recovered_fdrop1": 0.074
+    },
+    {
+      "dt_collapse_days": 250.0,
+      "g_mag": 16.25,
+      "eff_recovered_fdrop1": 0.302
+    },
+    {
+      "dt_collapse_days": 250.0,
+      "g_mag": 17.25,
+      "eff_recovered_fdrop1": 0.368
+    },
+    {
+      "dt_collapse_days": 250.0,
+      "g_mag": 18.25,
+      "eff_recovered_fdrop1": 0.346
+    },
+    {
+      "dt_collapse_days": 250.0,
+      "g_mag": 19.0,
+      "eff_recovered_fdrop1": 0.388
+    }
+  ],
+  "systematics_audit_tier": "deep_audit",
+  "systematics_audit_model": "gemini-3.5-flash-lite",
+  "systematics_audit_synthesis": "The Gaia DR4 x Rubin LSST Year-1 injection-recovery pipeline yields an achromatic recovered completeness of 0.5100 across the 15.5$\\le$$G$$\\le$18.8 magnitude range, constrained by systematic saturation cliffs and template blind spots. For the $G$=16.5 red evolved cohort, the completeness-corrected 99% Poisson upper rate limit is 0.0009006 star$^{-1}$ yr$^{-1}$ based on an effective exposure of 5113.56 star-years. The $G$=17.0 distant stellar cohort exhibits a tighter completeness-corrected 99% Poisson upper rate limit of 0.0001796 star$^{-1}$ yr$^{-1}$ derived from an effective exposure of 25636.48 star-years. The 10-year Rubin southern forecast projects that the implied failed core-collapse supernova fraction ($f_{\\mathrm{fccsn}}$) upper limit at a 0.7 Myr timescale will tighten from 1.0000 in Year 1 to 0.2698 by Year 10."
+}

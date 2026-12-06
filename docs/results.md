@@ -76,15 +76,20 @@ Because all four non-artifact, non-Gaia-variable/dust outliers lie at $\delta \i
 
 ![12.5-Year ZTF DR, Phase-Folded Fourier, and NEOWISE-R Baselines](../figures/fig5_archival_16yr_baselines.png)
 
-## 5. Empirical Southern Rate Limits
+## 5. Synthetic Injection-Recovery Completeness & Southern Rate Bounds
 
-With $N_{\mathrm{FccSN}} = 0$ confirmed complete ($\gtrsim 80\%$) direct-collapse disappearances among $\ge 10\,M_\odot$ progenitors in the active $1,615.09\text{ deg}^2$ Rubin footprint, Bayesian Poisson 99%-credibility upper bounds ($\mu_{99} = 4.6052$) are:
+To convert raw star-year exposure into completeness-corrected rate limits directly comparable to Murakawa et al. (`arXiv:2610.30276v1`) and the LBT 11-galaxy survey (Neustadt et al. 2021), we injected **22,500** synthetic piecewise direct-collapse light curves (`500` Common-Random-Number trials per $(G_0, f_{\mathrm{drop}})$ cell across $14.5 \le G_0 \le 22.5$ and $0.30 \le f_{\mathrm{drop}} \le 1.00$, plus collapse durations $\Delta t \in [3, 250]\text{ d}$) into our empirical Rubin Year-1 `(mjd, band, psfFluxErr)` visit sequences ([`completeness_and_rate_audit.json`](../outputs/completeness_and_rate_audit.json)).
 
-| Monitored Southern Cohort | Stars ($N_*$) | Baseline ($\Delta t$) | Exposure ($N_* \Delta t$) | 99% Rate Upper Limit ($r_{99}$) |
-| :--- | ---: | ---: | ---: | :--- |
-| Distant Luminous Stars ($G \le 15.5, \varpi < 0.35\text{ mas}$): Within Rubin Year-1 | 2,456 | 1.103 yr | 2,709.7 star-yr | $< 1.70 \times 10^{-3}\text{ star}^{-1}\text{ yr}^{-1}$ |
-| Distant Luminous Stars ($G \le 15.5, \varpi < 0.35\text{ mas}$): Gaia DR4 to Rubin | 2,456 | 6.80 yr | 16,700.8 star-yr | $< 2.76 \times 10^{-4}\text{ star}^{-1}\text{ yr}^{-1}$ |
-| Distant Red Evolved Locus ($G \le 16.5, G_{\mathrm{BP}}-G_{\mathrm{RP}} \ge 1.2$): Gaia DR4 to Rubin | 14,484 | 6.80 yr | 98,491.2 star-yr | $< 4.68 \times 10^{-5}\text{ star}^{-1}\text{ yr}^{-1}$ |
+* **Single-Visit Sensitivity Window ($15.9 \le G \le 21.8\text{ mag}$):** Below $G \approx 15.85\text{ mag}$, 30 s Rubin visits saturate central pixels (`eff_recovered = 1%` at $G = 14.5$, rising through `20%` at $G = 15.5$ to `55%–61%` across $16.5 \le G \le 20.5$). Above $G \approx 21.8\text{ mag}$, difference-flux SNR falls below the $-5\sigma$ alert threshold (`22%` solitary recovery at $G = 22.5$). Across unsaturated supergiants ($16.0 \le G \le 19.5$), mean end-to-end recovery is **59.4%** for solitary collapses ($f_{\mathrm{drop}} = 1.0$) and **58.4%** when an uncollapsed binary companion contributes $18\%$ residual flux ($f_{\mathrm{drop}} = 0.82$).
+
+| Monitored Southern Cohort / Forecast | Stars ($N_*$) | Mean Completeness ($\bar{\epsilon}$) | Effective Exposure ($\mathcal{E}_{\mathrm{eff}}$) | Raw 99% Limit | Completeness-Corrected 99% Limit ($r_{99,\mathrm{corr}}$) |
+| :--- | ---: | ---: | ---: | :--- | :--- |
+| Year-1 Red Evolved Locus ($G \le 16.5, \varpi < 0.35\text{ mas}$) | 14,484 | 0.320 | 5,113.6 star-yr | $< 2.88 \times 10^{-4}\text{ yr}^{-1}$ | **$< 9.01 \times 10^{-4}\text{ star}^{-1}\text{ yr}^{-1}$** |
+| Year-1 Distant Stellar Cohort ($G \le 17.0, \varpi < 0.35\text{ mas}$) | 55,634 | 0.418 | 25,636.5 star-yr | $< 7.50 \times 10^{-5}\text{ yr}^{-1}$ | **$< 1.80 \times 10^{-4}\text{ star}^{-1}\text{ yr}^{-1}$** |
+| Year-10 Forecast: MW + LMC/SMC Alert Stream Only | 91,267 | 0.750 | $6.85 \times 10^5$ star-yr | — | $< 6.72 \times 10^{-6}\text{ star}^{-1}\text{ yr}^{-1}$ |
+| Year-10 Forecast: Southern Rubin + $\le 15\text{ Mpc}$ Resolved RSGs | $1.59 \times 10^6$ | 0.750 | $1.19 \times 10^7$ star-yr | — | **$< 3.86 \times 10^{-7}\text{ star}^{-1}\text{ yr}^{-1}$ ($f_{\mathrm{FccSN}} < 0.27$)** |
+
+![Synthetic Murakawa Injection-Recovery Completeness and 10-Yr Forecast](../figures/fig6_injection_recovery_completeness.png)
 
 ## 6. Key Systematics Lesson & Future Magellanic Monitoring
 

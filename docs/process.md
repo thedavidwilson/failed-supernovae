@@ -22,6 +22,7 @@ To keep local disk usage at **11.37 MB** (`data/`), all heavy filtering runs ser
 3. **Gaia DR4 Parallax & XP Molecular Vetting (`src/failed_sne/xp_vetting.py`):** Applies `tentative_parallax_bias` zero-point corrections and measures continuum-normalized $\mathrm{C}_2$ Swan ($516.5\text{ nm}$), red $\mathrm{CN}$ ($788\text{--}806\text{ nm}$), and $\mathrm{TiO}$ ($705\text{ nm}$) absorption depths from 87-channel Gaia DR4 UCA XP spectra, requiring simultaneous $\mathrm{C}_2$ and $\mathrm{CN}$ absorption so normal K-star $\mathrm{MgH}/\mathrm{Mg\,I}\,b$ ($517\text{ nm}$) features are never misclassified as carbon/RCB stars.
 4. **WCS Stamp Diagnostics (`src/failed_sne/stamps.py`):** Projects Gaia DR4 nominal and `SIF` (`crowded_field_source`) neighbor positions onto each FITS cutout via `astropy.wcs.WCS`, measures positive-to-negative dipole lobe ratios and central saturation masks, and renders 4-panel vetting cards.
 5. **12.5-Year Archival Multi-Survey Resolution (`src/failed_sne/archival_baseline.py`):** Queries IRSA Gator (`allwise_p3as_mep` + `neowiser_p1bs_psd`), IRSA ZTF DR (`nph_light_curves`), and NOIRLab `nsc_dr2.meas` on surviving candidates, groups NEOWISE visits into 6-month visibility seasons, and breaks 1-day sidereal aliases across $P \in [0.20, 1000]\text{ d}$ via 4-harmonic Fourier fitting to separate stroboscopically sampled pulsators from genuine multi-year dust events and direct collapses.
+6. **Monte Carlo Injection-Recovery & Rate Completeness (`src/failed_sne/completeness.py`):** Injects synthetic Murakawa piecewise collapses using Common Random Numbers across $(G_0, f_{\mathrm{drop}}, \Delta t)$ into empirical Rubin Year-1 `(mjd, band, psfFluxErr)` cadences, propagating bright-star saturation survival, SQL dipole/persistence gates, and multi-band achromaticity before routing the summary through `systematics_audit` (`deep_audit`).
 
 ## 3. Automated AI Model Routing (`src/model_router.py` & `configs/pipeline.yaml`)
 
@@ -34,7 +35,7 @@ Every AI call in the repository passes through [`ModelRouter`](../src/failed_sne
 | `stamp_vetting` | `vet_decision` | `gemini-decision-1` (`v1beta`) | None | **0-output-token** calibrated `noul`/`choice`/`score` on all 39 stamp cards |
 | `stamp_similarity` | `embed_multimodal` | `gemini-embedding-2` (`v1`) | None | Multimodal cutout & light-curve embedding similarity |
 | `candidate_dossier` | `research_synth` | `gemini-4-hydrogen` (`v1`) | `gemini-4-neon`, `gemini-3.5-flash-lite` | 3-sentence scientific synthesis **only** on the 6 shortlisted exemplars |
-| `systematics_audit` | `deep_audit` | `gemini-4-carbon` (`v1`) | `gemini-4-neon` | Reserved strictly for final math, bias, and rate-limit verification |
+| `systematics_audit` | `deep_audit` | `gemini-4-carbon` (`v1`) | `gemini-4-neon`, `gemini-4-hydrogen`, `gemini-3.5-flash-lite` | Reserved strictly for final math, bias, and rate-limit verification |
 
 Inspect the active routing table at any time with:
 
@@ -52,6 +53,7 @@ uv run failed-sne crossmatch-rubin
 uv run failed-sne model-candidates
 uv run failed-sne vet-gemini
 uv run failed-sne archival-lightcurves
+uv run failed-sne inject-recover
 uv run failed-sne generate-figures
 uv run failed-sne check-footprint
 ```

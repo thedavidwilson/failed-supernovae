@@ -425,3 +425,92 @@ def plot_archival_16yr_baselines(
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_injection_recovery_completeness(
+    sim_result: dict,
+    rate_summary: dict,
+    out_path: Path,
+) -> Path:
+    """Render a 3-panel Murakawa injection-recovery completeness & 10-yr Southern FccSN forecast figure."""
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=150)
+
+    df_gf = pd.DataFrame(sim_result["grid_g_vs_fdrop"])
+    piv = df_gf.pivot(index="f_drop", columns="g_mag", values="eff_recovered").sort_index(ascending=True)
+
+    # Panel A: 2D Heatmap over uniform (G_0, f_drop) grid
+    ax0 = axes[0]
+    g_vals = piv.columns.to_numpy(dtype=float)
+    f_vals = piv.index.to_numpy(dtype=float)
+    dg = float(g_vals[1] - g_vals[0]) * 0.5 if len(g_vals) > 1 else 0.5
+    df_step = float(f_vals[1] - f_vals[0]) * 0.5 if len(f_vals) > 1 else 0.09
+    im = ax0.imshow(
+        piv.to_numpy(dtype=float),
+        origin="lower",
+        aspect="auto",
+        cmap="viridis",
+        vmin=0.0,
+        vmax=1.0,
+        extent=[g_vals.min() - dg, g_vals.max() + dg, f_vals.min() - df_step, f_vals.max() + df_step],
+    )
+    cbar = plt.colorbar(im, ax=ax0, fraction=0.046, pad=0.03)
+    cbar.set_label("End-to-End Recovery Completeness", fontsize=8.4)
+    for i_f, fv in enumerate(f_vals):
+        for j_g, gv in enumerate(g_vals):
+            val = float(piv.iloc[i_f, j_g])
+            txt_col = "white" if val < 0.45 else "black"
+            ax0.text(gv, fv, f"{val:.2f}", ha="center", va="center", fontsize=6.6, color=txt_col, fontweight="bold")
+    ax0.axvline(15.85, color="#ff595e", ls="--", lw=1.2, label="30s Saturation Cliff (G~15.85)")
+    ax0.axvline(21.8, color="#ffd166", ls=":", lw=1.2, label="5-sigma Alert Limit (G~21.8)")
+    ax0.set_xlabel("Baseline Progenitor Gaia G [mag]", fontsize=8.8)
+    ax0.set_ylabel("Fractional Flux Disappearance (f_drop)", fontsize=8.8)
+    ax0.set_title("A. Murakawa Collapse Completeness (G vs. f_drop)", fontsize=9.4, fontweight="bold")
+    ax0.legend(loc="lower center", fontsize=6.8, framealpha=0.9)
+
+    # Panel B: Stage-by-Stage Survival at Solitary Collapse (f_drop = 1.0) + Binary Companion
+    ax1 = axes[1]
+    sol = df_gf[np.isclose(df_gf["f_drop"], 1.0)].sort_values("g_mag")
+    ax1.plot(sol["g_mag"], sol["eff_unsat"], "o--", color="#6c757d", lw=1.2, ms=4.5, label="1. Unsaturated Core Gate")
+    ax1.plot(sol["g_mag"], sol["eff_alert_persist"], "s-.", color="#457b9d", lw=1.3, ms=4.5, label="2. >=5 Neg Alerts & Span >=15d")
+    ax1.plot(sol["g_mag"], sol["eff_sql_prefilter"], "^:", color="#e9c46a", lw=1.4, ms=5.0, label="3. + Dipole (<0.35) & Drop (>=25%)")
+    ax1.plot(sol["g_mag"], sol["eff_recovered"], "*-", color="#d62828", lw=1.9, ms=7.0, label="4. Final Recovered (f_drop=1.0)")
+
+    nearest_bin = float(df_gf.iloc[(df_gf["f_drop"] - 0.82).abs().argsort()]["f_drop"].iloc[0])
+    bin_sub = df_gf[np.isclose(df_gf["f_drop"], nearest_bin)].sort_values("g_mag")
+    ax1.plot(bin_sub["g_mag"], bin_sub["eff_recovered"], "d-", color="#2a9d8f", lw=1.3, ms=4.5, label=f"Binary Companion (f_drop={nearest_bin:.2f})")
+    ax1.set_ylim(-0.03, 1.05)
+    ax1.set_xlabel("Baseline Progenitor Gaia G [mag]", fontsize=8.8)
+    ax1.set_ylabel("Cumulative Selection Efficiency", fontsize=8.8)
+    ax1.set_title("B. Single-Visit Rubin Detection Window (15.9 <= G <= 21.8)", fontsize=9.4, fontweight="bold")
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=6.9, loc="upper right")
+
+    # Panel C: Completeness-Corrected Southern Rate Upper Bound & 10-Yr Forecast vs. LBT
+    ax2 = axes[2]
+    df_fc = pd.DataFrame(rate_summary["rubin_10yr_southern_forecast"])
+    yrs = df_fc["survey_year"].to_numpy(dtype=float)
+    r99_gal = df_fc["rate_99_gal_mc_per_star_yr"].to_numpy(dtype=float)
+    r99_lv = df_fc["rate_99_upper_per_star_yr"].to_numpy(dtype=float)
+    ax2.plot(yrs, r99_gal, "s--", color="#457b9d", lw=1.5, ms=5.0, label="MW + LMC/SMC Alert Stream Only")
+    ax2.plot(yrs, r99_lv, "o-", color="#1d3557", lw=2.0, ms=6.0, label="Southern Rubin + <15 Mpc RSGs")
+    y1_g170 = float(rate_summary["year1_distant_stellar_g170"]["completeness_corrected_rate_99_upper"])
+    ax2.scatter([1.0], [y1_g170], marker="*", s=115, color="#e63946", zorder=6, label=f"Year-1 Distant G<=17 ({y1_g170:.2e})")
+
+    r_cc = 1.43e-6
+    ax2.axhline(r_cc, color="#6c757d", ls=":", lw=1.1, label="100% RSG Collapse (tau_RSG = 0.7 Myr)")
+    ax2.axhspan(0.04 * r_cc, 0.39 * r_cc, color="#2a9d8f", alpha=0.20, label="LBT 11-Galaxy Band (f_FccSN = 0.16+0.23/-0.12)")
+    ax2.axhline(0.16 * r_cc, color="#2a9d8f", ls="-.", lw=1.2)
+    ax2.set_yscale("log")
+    ax2.set_xlim(0.6, 10.5)
+    ax2.set_ylim(3e-8, 3e-3)
+    ax2.set_xlabel("Rubin LSST Survey Year (LMC/SMC + LV Active Yr >= 2)", fontsize=8.8)
+    ax2.set_ylabel("FccSN Rate per Monitored Star [star^-1 yr^-1]", fontsize=8.8)
+    ax2.set_title("C. Completeness-Corrected Rate vs. LBT & RSG Problem", fontsize=9.4, fontweight="bold")
+    ax2.grid(alpha=0.25, which="both")
+    ax2.legend(fontsize=6.6, loc="upper right")
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

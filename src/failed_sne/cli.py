@@ -18,6 +18,11 @@ from failed_sne.archival_baseline import (
     fetch_wise_neowise_timeseries,
     fetch_ztf_lightcurve,
 )
+from failed_sne.completeness import (
+    compute_completeness_corrected_rates,
+    extract_empirical_cadences,
+    run_injection_recovery_grid,
+)
 from failed_sne.config import check_footprint_mb, load_config
 from failed_sne.gemini_vetting import GeminiFaderVetter
 from failed_sne.io_gaia import (
@@ -43,6 +48,7 @@ from failed_sne.plotting import (
     plot_archival_16yr_baselines,
     plot_dust_vs_achromatic_plane,
     plot_gaia_cmd_faders,
+    plot_injection_recovery_completeness,
     plot_sky_footprint_and_progenitors,
     plot_xp_molecular_diagnostics,
 )
@@ -692,6 +698,86 @@ def cmd_archival_lightcurves(force_refresh: bool = False) -> None:
 
     fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
     console.print_json(data={"archival_summaries": summaries, "figure": str(fig5.name), "data_footprint_mb": fp["total_mb"]})
+
+
+@app.command("inject-recover")
+def cmd_inject_recover(n_trials: int = 400, run_ai_audit: bool = True) -> None:
+    """Run synthetic Murakawa injection-recovery completeness grid & `systematics_audit` rate bounds."""
+    import shutil
+
+    cfg = load_config()
+    df_rub_lc = pd.read_parquet(cfg.raw_dir / "rubin_fader_lightcurves_raw.parquet")
+    rub_sum = json.loads((cfg.processed_dir / "rubin_crossmatch_summary.json").read_text(encoding="utf-8"))
+    gaia_sum = json.loads((cfg.processed_dir / "gaia_extraction_summary.json").read_text(encoding="utf-8"))
+
+    cadences = extract_empirical_cadences(df_rub_lc)
+    sim_res = run_injection_recovery_grid(cadences, n_trials_per_cell=n_trials)
+    rate_res = compute_completeness_corrected_rates(
+        sim_res["grid_g_vs_fdrop"],
+        n_rubin_red_evolved_g165=int(rub_sum.get("n_rubin_xmatch_red_supergiant_locus", 14_484)),
+        n_rubin_distant_g17=int(rub_sum.get("n_rubin_xmatch_distant_g17", 55_634)),
+        n_magellanic_supergiants=int(gaia_sum.get("n_magellanic_supergiants", 6_267)),
+    )
+
+    pd.DataFrame(sim_res["grid_g_vs_fdrop"]).to_parquet(
+        cfg.processed_dir / "injection_recovery_grid.parquet", index=False
+    )
+    fig6 = plot_injection_recovery_completeness(
+        sim_res,
+        rate_res,
+        cfg.figures_dir / "fig6_injection_recovery_completeness.png",
+    )
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig6, top_fig_dir / fig6.name)
+
+    audit_note = "Skipped AI audit."
+    audit_model = "none"
+    if run_ai_audit:
+        router = ModelRouter.from_config(cfg.model_router)
+        prompt = (
+            "Audit these synthetic Murakawa failed-supernova injection-recovery completeness and Southern rate-limit "
+            "results from our Gaia DR4 x Rubin LSST Year-1 pipeline in 4 concise, peer-reviewed sentences "
+            "(no bullet points, no markdown headings, cite exact numbers):\n"
+            f"- Stage survival (15.5<=G<=18.8, f_drop>=0.75): {json.dumps(sim_res['canonical_stage_survival_15p5_to_18p8'])}\n"
+            f"- Completeness-corrected Year-1 rate bounds & 10-yr forecast: {json.dumps(rate_res)}\n"
+            "- Key empirical systematics: (1) 30s Rubin single-visit saturation cliff below G~15.85, "
+            "(2) difference-imaging template blind spot for collapses prior to template construction, "
+            "(3) binary-companion residual flux (f_drop<1), and (4) reddened bulge-outskirts RRab stars "
+            "(P=0.642418 d) omitted from gaiadr4.vari_summary mimicking flat plateaus in sparse Year-1 visits."
+        )
+        try:
+            audit_note, audit_model = router.run_stage_text(
+                "systematics_audit",
+                prompt,
+                system_instruction="You are a quantitative time-domain astrophysicist auditing survey completeness and Poisson rate bounds.",
+            )
+        except Exception as exc:
+            audit_note = f"[Sandbox/offline fallback: {type(exc).__name__}]"
+            audit_model = router.spec_for_stage("systematics_audit").model
+
+    payload = {
+        "canonical_stage_survival_15p5_to_18p8": sim_res["canonical_stage_survival_15p5_to_18p8"],
+        "completeness_corrected_rates": rate_res,
+        "grid_dt_vs_g": sim_res["grid_dt_vs_g"],
+        "systematics_audit_tier": "deep_audit",
+        "systematics_audit_model": audit_model,
+        "systematics_audit_synthesis": audit_note,
+    }
+    (cfg.outputs_dir / "completeness_and_rate_audit.json").write_text(
+        json.dumps(payload, indent=2), encoding="utf-8"
+    )
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    console.print_json(
+        data={
+            "stage_survival": sim_res["canonical_stage_survival_15p5_to_18p8"],
+            "completeness_corrected_rates": rate_res,
+            "audit_model": audit_model,
+            "audit_synthesis": audit_note,
+            "figure": str(fig6.name),
+            "data_footprint_mb": fp["total_mb"],
+        }
+    )
 
 
 @app.command("show-routes")
