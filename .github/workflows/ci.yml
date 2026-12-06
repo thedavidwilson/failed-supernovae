@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Sync locked environment
+        run: uv sync --locked --all-extras
+
+      - name: Lint with ruff
+        run: uv run ruff check src tests paper
+
+      - name: Run unit tests
+        run: uv run pytest
+
+      - name: Validate arXiv/AAS submission bundle
+        run: uv run python paper/build_arxiv_bundle.py
+
+      - name: Validate CITATION.cff and manuscript hygiene
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          cff = yaml.safe_load(Path("CITATION.cff").read_text(encoding="utf-8"))
+          assert cff["cff-version"] == "1.2.0"
+          assert cff["version"] == "1.0.0"
+          assert cff["license"] == "MIT"
+
+          docs = [
+              Path("README.md"),
+              Path("paper/main.tex"),
+              Path("paper/SUBMISSION_CHECKLIST.md"),
+              Path("docs/results.md"),
+              Path("docs/process.md"),
+              Path("docs/science.md"),
+          ]
+          for p in docs:
+              text = p.read_text(encoding="utf-8")
+              assert "laptop" not in text.lower(), f"Forbidden 'laptop' mention in {p}"
+              assert "Note on the Use of AI" in text, f"Missing AI disclosure in {p}"
+          print("All CITATION.cff and manuscript hygiene checks passed.")
+          PY
