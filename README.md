@@ -27,7 +27,7 @@ Catching a star in the act of disappearing is hard because you are looking for a
 
 ## Explore the Project
 
-* **[Publication Manuscript (`paper/main.pdf`)](paper/main.pdf)** ([LaTeX source](paper/main.tex) · [BibTeX](paper/references.bib)): Full two-column paper with figures, tables, completeness grids, and verified bibliography.
+* **[Publication Manuscript (`paper/main.pdf`)](paper/main.pdf)** ([AASTeX `main.tex`](paper/main.tex) · [Precompiled `main.bbl`](paper/main.bbl) · [BibTeX](paper/references.bib) · [CDS MRT Catalog](paper/tab3_vetted_fader_candidates.mrt) · **[arXiv Submission Tarball (`paper/arxiv_submission.tar.gz`)](paper/arxiv_submission.tar.gz)** · [Submission Checklist](paper/SUBMISSION_CHECKLIST.md)): Full two-column paper, machine-readable candidate table, and turnkey arXiv/AAS upload archive.
 * **[Detailed Results & Candidate Catalog](docs/results.md)**: Selection funnel, candidate tables, diagnostic plots, and follow-up priorities.
 * **[Process, Queries & Model Router](docs/process.md)**: Server-side Gaia ADQL & BigQuery SQL filters, light-curve/XP modeling, and how [`src/model_router.py`](src/model_router.py) routes each stage to the right Gemini tier without burning frontier quota on routine steps.
 * **[The Science](docs/science.md)**: Core-collapse black hole formation, piecewise fading vs. selective dust extinction, Gaia DR4 crowded-field (`SIF`) deblending, and selection biases.

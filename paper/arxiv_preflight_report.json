@@ -1,0 +1,37 @@
+{
+  "document_class": "aastex631 (twocolumn, tighten, times)",
+  "short_title": "Failed SNe in Gaia DR4 and Rubin LSST",
+  "short_title_chars": 37,
+  "abstract_words": 229,
+  "abstract_chars": 1917,
+  "cited_references": 25,
+  "bbl_entries": 25,
+  "mrt_rows": 39,
+  "figures_bundled": 7,
+  "tex_balance": {
+    "brace_depth_end": 0,
+    "environments_matched": 24
+  },
+  "bbl_balance": {
+    "brace_depth_end": 0,
+    "environments_matched": 1
+  },
+  "archive_path": "paper/arxiv_submission.tar.gz",
+  "archive_size_kb": 1879.66,
+  "archive_members": [
+    "00README.XXX",
+    "main.tex",
+    "main.bbl",
+    "references.bib",
+    "tab3_vetted_fader_candidates.mrt",
+    "fig1_sky_footprint_and_progenitors.png",
+    "fig2_gaia_dr4_cmd_faders.png",
+    "fig3_dust_vs_achromatic_and_gemini.png",
+    "fig4_xp_molecular_vetting.png",
+    "fig5_archival_16yr_baselines.png",
+    "fig6_injection_recovery_completeness.png",
+    "fig7_pre_template_blindspot_audit.png"
+  ],
+  "lf_line_endings_normalized": true,
+  "status": "READY_FOR_ARXIV_AND_AAS_SUBMISSION"
+}
