@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software, catalog, or manuscript in your research, please cite it using the metadata below."
+type: software
+title: "Searching for Failed Core-Collapse Supernovae in Gaia DR4 and Year-1 Rubin LSST Alerts"
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/thedavidwilson/failed-supernovae"
+url: "https://github.com/thedavidwilson/failed-supernovae"
+authors:
+  - family-names: "Wilson"
+    given-names: "David"
+abstract: >-
+  Reproducible Southern-sky search for failed core-collapse supernovae combining
+  ESA Gaia Data Release 4 supergiant and crowded-field (SIF) catalogs with
+  Year-1 Vera C. Rubin Observatory Legacy Survey of Space and Time (LSST)
+  difference-image alerts in Pitt-Google BigQuery, archival ZTF and NEOWISE-R
+  light curves, Monte Carlo injection-recovery completeness bounds, and
+  pre-template blind-spot closure. Conducted with the use of AI across pipeline
+  development, query construction, multimodal vetting, and documentation.
+keywords:
+  - failed supernovae
+  - core-collapse supernovae
+  - stellar-mass black holes
+  - red supergiant stars
+  - Gaia DR4
+  - Rubin LSST
+  - time-domain astronomy
+preferred-citation:
+  type: article
+  title: "Searching for Failed Core-Collapse Supernovae in Gaia DR4 and Year-1 Rubin LSST Alerts: Pre-Template Blind-Spot Closure, Stroboscopic Pulsator False Positives, and Southern Rate Bounds"
+  authors:
+    - family-names: "Wilson"
+      given-names: "David"
+  year: 2026
+  month: 12
+  url: "https://github.com/thedavidwilson/failed-supernovae/blob/main/paper/main.pdf"

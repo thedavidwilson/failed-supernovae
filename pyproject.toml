@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "failed-supernovae"
-version = "0.1.0"
+version = "1.0.0"
 description = "Hunting Disappearing Massive Stars (Failed Supernovae) in the Magellanic Clouds & Southern Sky with Gaia DR4, Pitt-Google BigQuery Rubin Alerts, Piecewise vs. Dust Light-Curve Modeling, and Gemini Multimodal Stamp Vetting."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { text = "MIT" }
 authors = [
-    { name = "Gaia DR4 Failed-SNe Research Project" },
+    { name = "David Wilson" },
 ]
 dependencies = [
     "astropy>=6.1.0",
