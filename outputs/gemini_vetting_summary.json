@@ -1,0 +1,11 @@
+{
+  "n_total_candidates": 39,
+  "n_gemini_decision1_vetted": 39,
+  "n_gemini_4_hydrogen_notes": 6,
+  "disposition_counts": {
+    "REJECT_STELLAR_CONTAMINANT": 31,
+    "REJECT_SUBTRACTION_OR_SATURATION_ARTIFACT": 4,
+    "CANDIDATE_FAILED_SN_FOLLOWUP": 2,
+    "CLASSIFY_DUST_ENSHROUDED_STAR": 2
+  }
+}

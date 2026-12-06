@@ -1,0 +1,48 @@
+{
+  "n_modeled_candidates": 39,
+  "mechanism_counts": {
+    "symmetric_eclipse_or_rebrightening": 28,
+    "periodic_pulsator_lpv": 9,
+    "chromatic_dust_obscuration": 2
+  },
+  "astrophysical_flag_counts": {
+    "REJECT_ECLIPSING": 19,
+    "REJECT_LPV_AGB": 11,
+    "AMBIGUOUS_GIANT": 5,
+    "REJECT_FOREGROUND": 4
+  },
+  "n_cards_rendered": 39,
+  "rate_limits_within_rubin_luminous_g155": {
+    "n_events": 0.0,
+    "n_monitored_supergiants": 2456.0,
+    "baseline_years": 1.1033,
+    "exposure_star_years": 2709.67,
+    "poisson_mu_99_upper": 4.6052,
+    "poisson_mu_99_lower": 0.0,
+    "poisson_mu_median": 0.6931,
+    "rate_per_star_yr_99_upper": 0.001699532377001554,
+    "rate_per_star_yr_99_lower": 0.0
+  },
+  "rate_limits_gaia_to_rubin_luminous_g155": {
+    "n_events": 0.0,
+    "n_monitored_supergiants": 2456.0,
+    "baseline_years": 6.8,
+    "exposure_star_years": 16700.8,
+    "poisson_mu_99_upper": 4.6052,
+    "poisson_mu_99_lower": 0.0,
+    "poisson_mu_median": 0.6931,
+    "rate_per_star_yr_99_upper": 0.0002757454844072195,
+    "rate_per_star_yr_99_lower": 0.0
+  },
+  "rate_limits_gaia_to_rubin_red_supergiant_locus": {
+    "n_events": 0.0,
+    "n_monitored_supergiants": 14484.0,
+    "baseline_years": 6.8,
+    "exposure_star_years": 98491.2,
+    "poisson_mu_99_upper": 4.6052,
+    "poisson_mu_99_lower": 0.0,
+    "poisson_mu_median": 0.6931,
+    "rate_per_star_yr_99_upper": 4.67571741027431e-05,
+    "rate_per_star_yr_99_lower": 0.0
+  }
+}

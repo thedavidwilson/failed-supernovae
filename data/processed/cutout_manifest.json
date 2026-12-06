@@ -1,0 +1,197 @@
+{
+  "170437591268065614": {
+    "science": "cutouts\\170437591268065614_science.fits",
+    "template": "cutouts\\170437591268065614_template.fits",
+    "difference": "cutouts\\170437591268065614_difference.fits"
+  },
+  "170591513725632657": {
+    "science": "cutouts\\170631095945004098_science.fits",
+    "template": "cutouts\\170631095945004098_template.fits",
+    "difference": "cutouts\\170631095945004098_difference.fits"
+  },
+  "170591522044510358": {
+    "science": "cutouts\\171180773057495259_science.fits",
+    "template": "cutouts\\171180773057495259_template.fits",
+    "difference": "cutouts\\171180773057495259_difference.fits"
+  },
+  "170450755214902620": {
+    "science": "cutouts\\170450755214902620_science.fits",
+    "template": "cutouts\\170450755214902620_template.fits",
+    "difference": "cutouts\\170450755214902620_difference.fits"
+  },
+  "170648660558741529": {
+    "science": "cutouts\\170648667679096914_science.fits",
+    "template": "cutouts\\170648667679096914_template.fits",
+    "difference": "cutouts\\170648667679096914_difference.fits"
+  },
+  "170587106595307841": {
+    "science": "cutouts\\170635518795581281_science.fits",
+    "template": "cutouts\\170635518795581281_template.fits",
+    "difference": "cutouts\\170635518795581281_difference.fits"
+  },
+  "170591519885492353": {
+    "science": "cutouts\\170631096928568385_science.fits",
+    "template": "cutouts\\170631096928568385_template.fits",
+    "difference": "cutouts\\170631096928568385_difference.fits"
+  },
+  "170437564135637050": {
+    "science": "cutouts\\170503521502757959_science.fits",
+    "template": "cutouts\\170503521502757959_template.fits",
+    "difference": "cutouts\\170503521502757959_difference.fits"
+  },
+  "170446321154524441": {
+    "science": "cutouts\\170631065447172060_science.fits",
+    "template": "cutouts\\170631065447172060_template.fits",
+    "difference": "cutouts\\170631065447172060_difference.fits"
+  },
+  "170455190843950218": {
+    "science": "cutouts\\170661869566035796_science.fits",
+    "template": "cutouts\\170661869566035796_template.fits",
+    "difference": "cutouts\\170661869566035796_difference.fits"
+  },
+  "170507922954519579": {
+    "science": "cutouts\\170560701508617628_science.fits",
+    "template": "cutouts\\170560701508617628_template.fits",
+    "difference": "cutouts\\170560701508617628_difference.fits"
+  },
+  "170635528705671439": {
+    "science": "cutouts\\171211560346714288_science.fits",
+    "template": "cutouts\\171211560346714288_template.fits",
+    "difference": "cutouts\\171211560346714288_difference.fits"
+  },
+  "170587114892165347": {
+    "science": "cutouts\\170653054104764554_science.fits",
+    "template": "cutouts\\170653054104764554_template.fits",
+    "difference": "cutouts\\170653054104764554_difference.fits"
+  },
+  "170525501727703948": {
+    "science": "cutouts\\170631089985947228_science.fits",
+    "template": "cutouts\\170631089985947228_template.fits",
+    "difference": "cutouts\\170631089985947228_difference.fits"
+  },
+  "170525508472670449": {
+    "science": "cutouts\\170653037416678540_science.fits",
+    "template": "cutouts\\170653037416678540_template.fits",
+    "difference": "cutouts\\170653037416678540_difference.fits"
+  },
+  "170604737949335709": {
+    "science": "cutouts\\171189569053524091_science.fits",
+    "template": "cutouts\\171189569053524091_template.fits",
+    "difference": "cutouts\\171189569053524091_difference.fits"
+  },
+  "170437563695235283": {
+    "science": "cutouts\\170631071382635113_science.fits",
+    "template": "cutouts\\170631071382635113_template.fits",
+    "difference": "cutouts\\170631071382635113_difference.fits"
+  },
+  "171145650175475762": {
+    "science": "cutouts\\171264332634521694_science.fits",
+    "template": "cutouts\\171264332634521694_template.fits",
+    "difference": "cutouts\\171264332634521694_difference.fits"
+  },
+  "170525501732946674": {
+    "science": "cutouts\\170644227862562670_science.fits",
+    "template": "cutouts\\170644227862562670_template.fits",
+    "difference": "cutouts\\170644227862562670_difference.fits"
+  },
+  "170587115467833723": {
+    "science": "cutouts\\170653054145659003_science.fits",
+    "template": "cutouts\\170653054145659003_template.fits",
+    "difference": "cutouts\\170653054145659003_difference.fits"
+  },
+  "170560739532603488": {
+    "science": "cutouts\\171189570906882138_science.fits",
+    "template": "cutouts\\171189570906882138_template.fits",
+    "difference": "cutouts\\171189570906882138_difference.fits"
+  },
+  "170644274291409100": {
+    "science": "cutouts\\171198381591363756_science.fits",
+    "template": "cutouts\\171198381591363756_template.fits",
+    "difference": "cutouts\\171198381591363756_difference.fits"
+  },
+  "170450755502213089": {
+    "science": "cutouts\\170661882127452245_science.fits",
+    "template": "cutouts\\170661882127452245_template.fits",
+    "difference": "cutouts\\170661882127452245_difference.fits"
+  },
+  "170648686113587486": {
+    "science": "cutouts\\170653052743188636_science.fits",
+    "template": "cutouts\\170653052743188636_template.fits",
+    "difference": "cutouts\\170653052743188636_difference.fits"
+  },
+  "170450755100083383": {
+    "science": "cutouts\\170631071467046219_science.fits",
+    "template": "cutouts\\170631071467046219_template.fits",
+    "difference": "cutouts\\170631071467046219_difference.fits"
+  },
+  "170455132882862382": {
+    "science": "cutouts\\170507921043489256_science.fits",
+    "template": "cutouts\\170507921043489256_template.fits",
+    "difference": "cutouts\\170507921043489256_difference.fits"
+  },
+  "170525501742907806": {
+    "science": "cutouts\\170644234751707123_science.fits",
+    "template": "cutouts\\170644234751707123_template.fits",
+    "difference": "cutouts\\170644234751707123_difference.fits"
+  },
+  "170525501830465148": {
+    "science": "cutouts\\170631083056432925_science.fits",
+    "template": "cutouts\\170631083056432925_template.fits",
+    "difference": "cutouts\\170631083056432925_difference.fits"
+  },
+  "170525508128737120": {
+    "science": "cutouts\\170644238224067487_science.fits",
+    "template": "cutouts\\170644238224067487_template.fits",
+    "difference": "cutouts\\170644238224067487_difference.fits"
+  },
+  "170437564008235458": {
+    "science": "cutouts\\170631071318148287_science.fits",
+    "template": "cutouts\\170631071318148287_template.fits",
+    "difference": "cutouts\\170631071318148287_difference.fits"
+  },
+  "170450755506933000": {
+    "science": "cutouts\\170450755547826886_science.fits",
+    "template": "cutouts\\170450755547826886_template.fits",
+    "difference": "cutouts\\170450755547826886_difference.fits"
+  },
+  "170525501757588352": {
+    "science": "cutouts\\170631092771489278_science.fits",
+    "template": "cutouts\\170631092771489278_template.fits",
+    "difference": "cutouts\\170631092771489278_difference.fits"
+  },
+  "170437563558920706": {
+    "science": "cutouts\\170437563558920706_science.fits",
+    "template": "cutouts\\170437563558920706_template.fits",
+    "difference": "cutouts\\170437563558920706_difference.fits"
+  },
+  "170441931901371033": {
+    "science": "cutouts\\170450754541715832_science.fits",
+    "template": "cutouts\\170450754541715832_template.fits",
+    "difference": "cutouts\\170450754541715832_difference.fits"
+  },
+  "170503520965362353": {
+    "science": "cutouts\\170631072274973780_science.fits",
+    "template": "cutouts\\170631072274973780_template.fits",
+    "difference": "cutouts\\170631072274973780_difference.fits"
+  },
+  "170472774712164629": {
+    "science": "cutouts\\170648659897090316_science.fits",
+    "template": "cutouts\\170648659897090316_template.fits",
+    "difference": "cutouts\\170648659897090316_difference.fits"
+  },
+  "170525501732422409": {
+    "science": "cutouts\\170529882570752732_science.fits",
+    "template": "cutouts\\170529882570752732_template.fits",
+    "difference": "cutouts\\170529882570752732_difference.fits"
+  },
+  "170437564688761333": {
+    "science": "cutouts\\170534285989118778_science.fits",
+    "template": "cutouts\\170534285989118778_template.fits",
+    "difference": "cutouts\\170534285989118778_difference.fits"
+  },
+  "170437563627602590": {
+    "science": "cutouts\\170437563627602590_science.fits",
+    "template": "cutouts\\170437563627602590_template.fits",
+    "difference": "cutouts\\170437563627602590_difference.fits"
+  }
+}

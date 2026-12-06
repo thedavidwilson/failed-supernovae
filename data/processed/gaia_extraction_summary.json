@@ -1,0 +1,12 @@
+{
+  "n_magellanic_supergiants": 6267,
+  "n_lmc_supergiants": 4746,
+  "n_smc_supergiants": 1521,
+  "n_magellanic_known_rcb": 0,
+  "n_magellanic_known_ecl": 75,
+  "n_sif_magellanic_bright": 5000,
+  "n_sif_magellanic_unmatched_new": 3,
+  "n_southern_disk_supergiants": 520,
+  "n_sif_bulge_bright": 6000,
+  "data_footprint_mb": 2.5761
+}
