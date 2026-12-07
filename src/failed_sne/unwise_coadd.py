@@ -47,6 +47,14 @@ UNWISE_RELEASES: list[tuple[str, float, str]] = [
 M31_UNWISE_TILES = ["0098p408", "0118p408", "0101p424", "0121p424"]
 M33_UNWISE_TILES = ["0226p302", "0243p302", "0229p318"]
 
+# Top 20 unWISE tiles covering 90.8% (5,691 / 6,267) of Gaia DR4 LMC & SMC supergiants
+MAGELLANIC_TOP20_UNWISE_TILES = [
+    "0816m667", "0830m682", "0853m667", "0751m682", "0145m727",
+    "0791m682", "0742m667", "0870m682", "0779m667", "0105m743",
+    "0753m697", "0803m652", "0097m727", "0768m652", "0158m743",
+    "0890m667", "0909m682", "0194m727", "0838m652", "0879m697",
+]
+
 # unWISE Vega zero point in nanomaggies (Lang 2014; Meisner et al. 2017)
 UNWISE_ZP_VEGA = 22.5
 
@@ -318,7 +326,10 @@ def audit_cohort_unwise_difference(
             dw1_mag = float(-2.5 * np.log10(fl / fe)) if (np.isfinite(fe) and np.isfinite(fl) and fe > 10.0 and fl > 10.0) else np.nan
             dw1_14_mag = float(-2.5 * np.log10(fl / fa)) if (np.isfinite(fa) and np.isfinite(fl) and fa > 10.0 and fl > 10.0) else np.nan
 
-            def _classify(snr_val: float, dw_val: float, f_ref: float) -> str:
+            def _classify(snr_val: float, dw_val: float, f_ref: float, f_late: float) -> str:
+                # Flag heavily saturated WISE W1 cores (> 5e5 nmgy, W1 < 8.25) separately
+                if (np.isfinite(f_ref) and f_ref >= 500000.0) or (np.isfinite(f_late) and f_late >= 500000.0):
+                    return "COADD_BRIGHT_SATURATED"
                 # Require genuine baseline flux (> 50 nmgy, W1 < 18.25) + <= -5 sigma drop + >= 50% loss
                 if np.isfinite(snr_val) and snr_val <= -5.0 and np.isfinite(f_ref) and f_ref >= 50.0 and (np.isnan(dw_val) or dw_val >= 0.75):
                     return "COADD_FADE_CANDIDATE"
@@ -328,8 +339,8 @@ def audit_cohort_unwise_difference(
                     return "COADD_BOLOMETRICALLY_STABLE"
                 return "COADD_EDGE_OR_MASKED"
 
-            status_10 = _classify(dsnr, dw1_mag, fe)
-            status_14 = _classify(dsnr14, dw1_14_mag, fa)
+            status_10 = _classify(dsnr, dw1_mag, fe, fl)
+            status_14 = _classify(dsnr14, dw1_14_mag, fa, fl)
 
             records.append(
                 {

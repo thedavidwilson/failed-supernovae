@@ -741,3 +741,98 @@ def plot_m31_m33_supergiant_audit(
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_magellanic_unwise_coadd_audit(
+    df_mc: pd.DataFrame,
+    df_surv: pd.DataFrame,
+    out_path: Path,
+) -> Path:
+    """3-panel 300 DPI figure: LMC/SMC Gaia DR4 CMD, 10-yr vs 14-yr Delta W1, and 14-yr survival."""
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.9), dpi=300)
+
+    ax0 = axes[0]
+    for gal, col, mk in [("LMC", "#2563eb", "o"), ("SMC", "#059669", "^")]:
+        sub = df_mc[df_mc["galaxy"] == gal]
+        if not sub.empty:
+            ax0.scatter(
+                sub["bp_rp"],
+                sub["absmag_g_est"],
+                s=9,
+                alpha=0.45,
+                color=col,
+                marker=mk,
+                label=f"{gal} Gaia DR4 (N={len(sub)})",
+            )
+    ax0.invert_yaxis()
+    ax0.set_xlabel(r"Gaia DR4 $G_{\mathrm{BP}} - G_{\mathrm{RP}}$ [mag]", fontsize=8.8)
+    ax0.set_ylabel(r"$M_{G,0}$ [mag] ($D_{\mathrm{LMC}}=49.6$, $D_{\mathrm{SMC}}=62.8$ kpc)", fontsize=8.4)
+    ax0.set_title("A. Gaia DR4 LMC & SMC Supergiants", fontsize=9.3, fontweight="bold")
+    ax0.grid(alpha=0.25)
+    ax0.legend(fontsize=7.2, loc="lower left")
+
+    ax1 = axes[1]
+    valid = df_surv[df_surv["delta_w1_coadd_mag"].notna() & df_surv["delta_w1_14yr_mag"].notna()].copy()
+    if not valid.empty:
+        stable = valid[
+            (valid["coadd_status"] != "COADD_FADE_CANDIDATE")
+            & (valid["coadd_status_14yr"] != "COADD_FADE_CANDIDATE")
+        ]
+        faders = valid[
+            (valid["coadd_status"] == "COADD_FADE_CANDIDATE")
+            | (valid["coadd_status_14yr"] == "COADD_FADE_CANDIDATE")
+        ]
+        ax1.scatter(
+            stable["delta_w1_coadd_mag"].clip(-1.5, 1.5),
+            stable["delta_w1_14yr_mag"].clip(-1.5, 1.5),
+            s=8,
+            alpha=0.35,
+            color="#3b82f6",
+            label=f"Stable / Variable (N={len(stable)})",
+        )
+        if not faders.empty:
+            ax1.scatter(
+                faders["delta_w1_coadd_mag"].clip(-1.5, 1.5),
+                faders["delta_w1_14yr_mag"].clip(-1.5, 1.5),
+                s=36,
+                color="#dc2626",
+                marker="D",
+                edgecolor="black",
+                lw=0.6,
+                zorder=5,
+                label=f"Raw Fade Flags (N={len(faders)})",
+            )
+    ax1.axvline(0.75, color="#dc2626", ls="--", lw=1.0, alpha=0.75)
+    ax1.axhline(0.75, color="#dc2626", ls="--", lw=1.0, alpha=0.75, label="Fader Trigger (+0.75 mag)")
+    ax1.set_xlim(-1.2, 1.4)
+    ax1.set_ylim(-1.2, 1.4)
+    ax1.set_xlabel(r"10-Yr $\Delta W1$ (2023-24 minus 2014-16) [mag]", fontsize=8.5)
+    ax1.set_ylabel(r"14-Yr $\Delta W1$ (2023-24 minus 2010 AllWISE) [mag]", fontsize=8.5)
+    ax1.set_title("B. Dual-Baseline unWISE Co-Add Stability", fontsize=9.3, fontweight="bold")
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=6.8, loc="upper left")
+
+    ax2 = axes[2]
+    dw14 = df_surv[
+        df_surv["delta_w1_14yr_mag"].notna()
+        & (df_surv["coadd_status_14yr"] != "COADD_BRIGHT_SATURATED")
+    ]
+    if not dw14.empty:
+        for gal, col in [("LMC", "#2563eb"), ("SMC", "#059669")]:
+            gvals = dw14.loc[dw14["galaxy"] == gal, "delta_w1_14yr_mag"].clip(-1.0, 1.2)
+            if not gvals.empty:
+                ax2.hist(gvals, bins=32, range=(-1.0, 1.2), alpha=0.55, color=col, edgecolor="black", lw=0.4, label=f"{gal} (N={len(gvals)})")
+        med = float(dw14["delta_w1_14yr_mag"].median())
+        ax2.axvline(med, color="black", ls="-", lw=1.3, label=rf"Median $\Delta W1_{{14}} = {med:+.3f}$ mag")
+        ax2.axvline(0.75, color="#dc2626", ls="--", lw=1.3, label="Fader Trigger (+0.75 mag)")
+    ax2.set_xlabel(r"14-Yr $\Delta W1$ (2023-24 minus 2010 AllWISE) [mag]", fontsize=8.5)
+    ax2.set_ylabel("Number of LMC / SMC Supergiants", fontsize=8.8)
+    ax2.set_title("C. 14-Yr LMC & SMC Bolometric Survival", fontsize=9.3, fontweight="bold")
+    ax2.grid(alpha=0.25)
+    ax2.legend(fontsize=6.8, loc="upper right")
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

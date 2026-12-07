@@ -57,6 +57,7 @@ from failed_sne.plotting import (
     plot_gaia_cmd_faders,
     plot_injection_recovery_completeness,
     plot_m31_m33_supergiant_audit,
+    plot_magellanic_unwise_coadd_audit,
     plot_pre_template_blindspot_audit,
     plot_sky_footprint_and_progenitors,
     plot_xp_molecular_diagnostics,
@@ -980,6 +981,74 @@ def cmd_audit_m31_m33(
         "data_footprint_mb": fp["total_mb"],
     }
     (cfg.outputs_dir / "m31_m33_supergiant_audit.json").write_text(
+        json.dumps(out_summary, indent=2), encoding="utf-8"
+    )
+    console.print_json(data=out_summary)
+
+
+@app.command("audit-magellanic-unwise")
+def cmd_audit_magellanic_unwise() -> None:
+    """Run 14-year (AllWISE->NEO11) and 10-year unWISE co-add difference photometry across LMC & SMC supergiants."""
+    import shutil
+
+    from failed_sne.unwise_coadd import (
+        MAGELLANIC_TOP20_UNWISE_TILES,
+        audit_cohort_unwise_difference,
+    )
+
+    cfg = load_config()
+    cfg.processed_dir.mkdir(parents=True, exist_ok=True)
+    cfg.figures_dir.mkdir(parents=True, exist_ok=True)
+
+    mc_path = cfg.raw_dir / "gaia_dr4_magellanic_supergiants.parquet"
+    df_mc = pd.read_parquet(mc_path).copy()
+    df_mc["galaxy"] = np.where(df_mc["probability_lmc"].fillna(0) >= 0.5, "LMC", "SMC")
+    df_mc["absmag_g_est"] = pd.to_numeric(df_mc["absmag_g_gspphot"], errors="coerce")
+
+    console.print(
+        f"[bold cyan]Auditing {len(df_mc)} LMC/SMC supergiants across {len(MAGELLANIC_TOP20_UNWISE_TILES)} unWISE tiles (14-yr + 10-yr)...[/bold cyan]"
+    )
+    df_diff = audit_cohort_unwise_difference(df_mc, tiles=MAGELLANIC_TOP20_UNWISE_TILES, band="w1")
+    df_diff.to_parquet(cfg.processed_dir / "magellanic_unwise_coadd_survival.parquet", index=False)
+
+    unsat_10 = df_diff[df_diff["coadd_status"] != "COADD_BRIGHT_SATURATED"]
+    unsat_14 = df_diff[df_diff["coadd_status_14yr"] != "COADD_BRIGHT_SATURATED"]
+    n_fade_10 = int((unsat_10["coadd_status"] == "COADD_FADE_CANDIDATE").sum())
+    n_fade_14 = int((unsat_14["coadd_status_14yr"] == "COADD_FADE_CANDIDATE").sum())
+    n_mon_10 = max(int(len(unsat_10)), 1)
+    n_mon_14 = max(int(len(unsat_14)), 1)
+
+    fig9 = plot_magellanic_unwise_coadd_audit(
+        df_mc,
+        df_diff,
+        cfg.figures_dir / "fig9_magellanic_unwise_coadd_audit.png",
+    )
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig9, top_fig_dir / fig9.name)
+
+    dw10 = unsat_10["delta_w1_coadd_mag"].dropna()
+    dw14 = unsat_14["delta_w1_14yr_mag"].dropna()
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    out_summary = {
+        "n_watchlist_total": int(len(df_mc)),
+        "n_audited_in_top20_tiles": int(len(df_diff)),
+        "n_lmc_audited": int((df_diff["galaxy"] == "LMC").sum()),
+        "n_smc_audited": int((df_diff["galaxy"] == "SMC").sum()),
+        "n_unsaturated_10yr": n_mon_10,
+        "n_unsaturated_14yr": n_mon_14,
+        "status_counts_10yr": {str(k): int(v) for k, v in df_diff["coadd_status"].value_counts().items()},
+        "status_counts_14yr": {str(k): int(v) for k, v in df_diff["coadd_status_14yr"].value_counts().items()},
+        "median_delta_w1_10yr_mag": round(float(dw10.median()), 4) if not dw10.empty else None,
+        "mad_delta_w1_10yr_mag": round(float(np.median(np.abs(dw10 - dw10.median()))), 4) if not dw10.empty else None,
+        "median_delta_w1_14yr_mag": round(float(dw14.median()), 4) if not dw14.empty else None,
+        "mad_delta_w1_14yr_mag": round(float(np.median(np.abs(dw14 - dw14.median()))), 4) if not dw14.empty else None,
+        "raw_9p8yr_rate_bound": compute_poisson_rate_limits(n_fade_10, n_mon_10, baseline_years=9.8, credibility=0.99),
+        "raw_13p3yr_rate_bound": compute_poisson_rate_limits(n_fade_14, n_mon_14, baseline_years=13.3, credibility=0.99),
+        "figure": fig9.name,
+        "data_footprint_mb": fp["total_mb"],
+    }
+    (cfg.outputs_dir / "magellanic_unwise_coadd_audit.json").write_text(
         json.dumps(out_summary, indent=2), encoding="utf-8"
     )
     console.print_json(data=out_summary)

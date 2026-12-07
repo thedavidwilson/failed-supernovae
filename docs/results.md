@@ -111,7 +111,13 @@ To establish the Northern Local Group companion study (planned as Paper 2 alongs
 
 ![Gaia DR4 M31 and M33 unWISE Co-Add Supergiant Audit and M31-2014-DS1 Recovery](../figures/fig8_m31_m33_supergiant_audit.png)
 
-## 8. Key Systematics Lesson & Future Magellanic Monitoring
+## 8. Magellanic Cloud 14-Year `unWISE` Co-Add Sweep (`failed-sne audit-magellanic-unwise`)
+
+Ahead of Rubin template commissioning south of $\delta = -51.14^\circ$, we ran the same dual-baseline incremental `unWISE` (`2010 AllWISE → 2023–24 NEO11` and `2014–16 → 2023–24`) forced difference pipeline across the top **20** LMC and SMC tiles covering **5,699** (`90.9%`) of our 6,267 *Gaia* DR4 Magellanic supergiants (`4,378` LMC + `1,321` SMC; full summary in [`magellanic_unwise_coadd_audit.json`](../outputs/magellanic_unwise_coadd_audit.json)). Excluding 65 heavily saturated cores ($W1 < 8.25\text{ mag}$), the **5,634** unsaturated stars (`74,932.2 star-yr`) show $\mathrm{median}\,\Delta W1 = +0.025\text{ mag}$ ($\mathrm{MAD} = 0.015\text{ mag}$) over 13.3 yr and $+0.010 \pm 0.011\text{ mag}$ over 9.8 yr. All **16 / 16** raw mid-IR fade flags are hot blue classical Be / $\gamma$~Cas stars ($G_{\mathrm{BP}}-G_{\mathrm{RP}} \in [-0.26, +0.04]$) exhibiting equatorial decretion-disk dissipation with residual photospheric flux (`500–2,100 nmgy`). Across all **2,811** unsaturated cool Magellanic supergiants ($G_{\mathrm{BP}}-G_{\mathrm{RP}} \ge 1.0$: `2,031` LMC + `780` SMC; `37,386.3 star-yr`), **0** vanished ($r_{99} < 1.23 \times 10^{-4}\text{ star}^{-1}\text{ yr}^{-1}$; $r_{99} < 6.15 \times 10^{-5}\text{ star}^{-1}\text{ yr}^{-1}$ across all 5,634 unsaturated supergiants).
+
+![Magellanic Cloud 14-Year unWISE Co-Add Bolometric Survival Audit](../figures/fig9_magellanic_unwise_coadd_audit.png)
+
+## 9. Key Systematics Lesson & Future Magellanic Monitoring
 
 * **Stroboscopic Reddened RRab False-Positive Channel (`diaObject 170446321154524441`):** Behind the Scorpius/Ophiuchus dust screen ($l = 353.23^\circ, b = +13.18^\circ$), foreground extinction ($E(B-V) \approx 0.55\text{ mag}$) reddened an uncataloged $P = 0.642418\text{ d}$ horizontal-branch RRab star into the apparent early-K giant locus ($G_{\mathrm{BP}}-G_{\mathrm{RP}} = 1.16$). Single-star Gaia FLAME modeling therefore overestimated its luminosity ($1,578\,L_\odot$). When early Rubin templates capture near maximum light and sparse alert visits sample minimum phase, the resulting $-218\sigma$ monopolar residual mimics a flat $-29\%$ disappearance until resolved by high-cadence archival photometry (`ZTF DR`, `DECam`, or multi-year Rubin forced light curves).
 * **Magellanic Cloud Template Activation:** Re-running `uv run failed-sne crossmatch-rubin` once Rubin commissions difference-image templates south of $\delta = -52^\circ$ will immediately evaluate all 6,267 Magellanic supergiants in `data/raw/gaia_dr4_magellanic_supergiants.parquet`.

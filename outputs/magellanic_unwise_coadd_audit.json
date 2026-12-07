@@ -1,0 +1,76 @@
+{
+  "n_watchlist_total": 6267,
+  "n_audited_in_top20_tiles": 5699,
+  "n_lmc_audited": 4378,
+  "n_smc_audited": 1321,
+  "n_unsaturated_10yr": 5638,
+  "n_unsaturated_14yr": 5634,
+  "status_counts_10yr": {
+    "COADD_BOLOMETRICALLY_STABLE": 5616,
+    "COADD_BRIGHT_SATURATED": 61,
+    "COADD_IR_BRIGHTENING": 13,
+    "COADD_FADE_CANDIDATE": 9
+  },
+  "status_counts_14yr": {
+    "COADD_BOLOMETRICALLY_STABLE": 5596,
+    "COADD_BRIGHT_SATURATED": 65,
+    "COADD_IR_BRIGHTENING": 25,
+    "COADD_FADE_CANDIDATE": 13
+  },
+  "median_delta_w1_10yr_mag": 0.0103,
+  "mad_delta_w1_10yr_mag": 0.0108,
+  "median_delta_w1_14yr_mag": 0.0252,
+  "mad_delta_w1_14yr_mag": 0.0153,
+  "raw_9p8yr_rate_bound": {
+    "n_events": 9.0,
+    "n_monitored_supergiants": 5638.0,
+    "baseline_years": 9.8,
+    "exposure_star_years": 55252.4,
+    "poisson_mu_99_upper": 19.9984,
+    "poisson_mu_99_lower": 3.1324,
+    "poisson_mu_median": 9.6687,
+    "rate_per_star_yr_99_upper": 0.0003619466875008022,
+    "rate_per_star_yr_99_lower": 5.669260235307845e-05
+  },
+  "raw_13p3yr_rate_bound": {
+    "n_events": 13.0,
+    "n_monitored_supergiants": 5634.0,
+    "baseline_years": 13.3,
+    "exposure_star_years": 74932.2,
+    "poisson_mu_99_upper": 25.4967,
+    "poisson_mu_99_lower": 5.5801,
+    "poisson_mu_median": 13.6681,
+    "rate_per_star_yr_99_upper": 0.0003402634399397018,
+    "rate_per_star_yr_99_lower": 7.446890259570752e-05
+  },
+  "figure": "fig9_magellanic_unwise_coadd_audit.png",
+  "data_footprint_mb": 14.3504,
+  "n_unique_raw_fade_flags_all_blue_be_stars": 16,
+  "n_cool_rsg_ysg_unsaturated_14yr": 2811,
+  "n_cool_rsg_ysg_lmc": 2031,
+  "n_cool_rsg_ysg_smc": 780,
+  "n_cool_rsg_ysg_fades_10yr": 0,
+  "n_cool_rsg_ysg_fades_14yr": 0,
+  "cool_rsg_ysg_13p3yr_rate_bound": {
+    "n_events": 0.0,
+    "n_monitored_supergiants": 2811.0,
+    "baseline_years": 13.3,
+    "exposure_star_years": 37386.3,
+    "poisson_mu_99_upper": 4.6052,
+    "poisson_mu_99_lower": 0.0,
+    "poisson_mu_median": 0.6931,
+    "rate_per_star_yr_99_upper": 0.00012317801403155943,
+    "rate_per_star_yr_99_lower": 0.0
+  },
+  "vetted_all_unsat_13p3yr_rate_bound_n0": {
+    "n_events": 0.0,
+    "n_monitored_supergiants": 5634.0,
+    "baseline_years": 13.3,
+    "exposure_star_years": 74932.2,
+    "poisson_mu_99_upper": 4.6052,
+    "poisson_mu_99_lower": 0.0,
+    "poisson_mu_median": 0.6931,
+    "rate_per_star_yr_99_upper": 6.145782702213589e-05,
+    "rate_per_star_yr_99_lower": 0.0
+  }
+}
