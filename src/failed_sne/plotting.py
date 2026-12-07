@@ -669,50 +669,58 @@ def plot_m31_m33_supergiant_audit(
     ax0.grid(alpha=0.25)
     ax0.legend(fontsize=7.0, loc="lower left")
 
-    # Panel B: M31-2014-DS1 Independent NEOWISE-R Recovery Benchmark
+    # Panel B: M31-2014-DS1 Independent 14-Yr unWISE Co-Add Difference Recovery
     ax1 = axes[1]
-    seasons = ds1_summary.get("w1_seasonal_curve", [])
-    if seasons:
-        yrs = [s["year"] for s in seasons]
-        w1s = [s["w1_median_vega"] for s in seasons]
-        ax1.plot(yrs, w1s, "-o", color="#dc2626", lw=1.8, ms=6.5, label=r"NEOWISE-R $W1$ (3.4 $\mu$m) Single-Exp.")
-    ax1.set_xlim(2013.5, 2025.0)
-    ax1.set_ylim(16.0, 12.6)
-    ax1.axhline(15.3, color="#9ca3af", ls=":", lw=1.1, label="NEOWISE Single-Exp. Limit (~15.3 mag)")
-    ax1.axvline(2016.02, color="#6b7280", ls="--", lw=1.0, label="Peak MIR Brightening (2016.02)")
-    if len(seasons) <= 2:
-        ax1.axvspan(2017.0, 2024.6, color="#fee2e2", alpha=0.35, label="No Single-Exp. W1 / ZTF Det. (2017-24)")
-    status_txt = (
-        "RECOVERED"
-        if ds1_summary.get("recovered_as_bolometric_disappearance")
-        else "BELOW SINGLE-EXP. LIMIT"
-    )
-    dw1_pk = ds1_summary.get("delta_w1_from_peak_mag")
-    annot = (
-        f"Benchmark: {status_txt}\n"
-        f"Peak det.: W1={ds1_summary.get('peak_w1_p10_vega', 0.0):.2f} (2016.02)\n"
-        f"2017-24 single-exp. W1: 0\n"
-        f"Post-2018 ZTF DR det.: {ds1_summary.get('n_ztf_post_2018_detections', 0)}"
-    )
-    if dw1_pk is not None:
-        annot += f"\nDelta W1 (peak->late)={dw1_pk:+.2f} mag"
+    w1_curve = ds1_summary.get("w1_curve", [])
+    w2_curve = ds1_summary.get("w2_curve", [])
+    if w1_curve:
+        yrs1 = [c["year"] for c in w1_curve]
+        flx1 = [c["flux_diff_vs_2024_nmgy"] for c in w1_curve]
+        err1 = [c["flux_diff_err_nmgy"] for c in w1_curve]
+        ax1.errorbar(yrs1, flx1, yerr=err1, fmt="-o", color="#dc2626", lw=1.8, ms=5.0, capsize=2.5, label=r"unWISE $W1$ (3.4 $\mu$m) $\Delta F$")
+    if w2_curve:
+        yrs2 = [c["year"] for c in w2_curve]
+        flx2 = [c["flux_diff_vs_2024_nmgy"] for c in w2_curve]
+        err2 = [c["flux_diff_err_nmgy"] for c in w2_curve]
+        ax1.errorbar(yrs2, flx2, yerr=err2, fmt="--s", color="#ea580c", lw=1.5, ms=4.5, capsize=2.5, alpha=0.88, label=r"unWISE $W2$ (4.6 $\mu$m) $\Delta F$")
+    ax1.axhline(0.0, color="black", ls=":", lw=1.0, label="2023-24 Zero-Flux Floor (NEO11)")
+    ax1.axvline(2017.5, color="#6b7280", ls="--", lw=1.0, label="Peak MIR Brightening (NEO4)")
+    ax1.set_xlim(2009.8, 2024.6)
+    status_txt = "RECOVERED" if ds1_summary.get("recovered_in_unwise_coadd") else "CHECK"
+    pk_snr = ds1_summary.get("peak_w1_snr", 0.0)
+    dw1_drop = ds1_summary.get("delta_w1_peak_to_2021_mag")
+    annot = f"Benchmark: {status_txt}\nPeak W1 SNR = {pk_snr:.1f} sigma"
+    if dw1_drop is not None:
+        annot += f"\nPeak -> 2021 drop = +{dw1_drop:.2f} mag"
+    annot += "\n2022-24 W1: < 3 sigma (vanished)"
     ax1.text(
         0.04,
-        0.05,
+        0.06,
         annot,
         transform=ax1.transAxes,
-        fontsize=7.1,
-        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#fef2f2", "edgecolor": "#dc2626", "alpha": 0.92},
+        fontsize=7.2,
+        bbox={"boxstyle": "round,pad=0.35", "facecolor": "#ecfdf5" if status_txt == "RECOVERED" else "#fef2f2", "edgecolor": "#059669" if status_txt == "RECOVERED" else "#dc2626", "alpha": 0.92},
     )
-    ax1.set_xlabel("Year (NEOWISE-R 2014-2024)", fontsize=8.8)
-    ax1.set_ylabel("WISE W1 Magnitude [Vega]", fontsize=8.8)
-    ax1.set_title("B. Independent Benchmark: M31-2014-DS1", fontsize=9.3, fontweight="bold")
+    ax1.set_xlabel("Year (AllWISE - NEO11 Co-Adds)", fontsize=8.8)
+    ax1.set_ylabel(r"Difference Flux vs. 2023-24 [nmgy]", fontsize=8.8)
+    ax1.set_title("B. M31-2014-DS1 unWISE Co-Add Recovery", fontsize=9.3, fontweight="bold")
     ax1.grid(alpha=0.25)
     ax1.legend(fontsize=6.5, loc="upper right")
 
-    # Panel C: 10-Yr NEOWISE-R Bolometric Survival across M31 & M33 Supergiants
+    # Panel C: 10-Yr unWISE Co-Add Difference SNR across M31 & M33 Supergiants
     ax2 = axes[2]
-    if not df_surv.empty and "delta_w1_mag" in df_surv.columns:
+    if not df_surv.empty and "delta_snr" in df_surv.columns:
+        valid = df_surv[df_surv["delta_snr"].notna()].copy()
+        if not valid.empty:
+            for gal, col in [("M31", "#2563eb"), ("M33", "#059669")]:
+                gvals = valid.loc[valid["galaxy"] == gal, "delta_snr"].clip(-12.0, 12.0)
+                if not gvals.empty:
+                    ax2.hist(gvals, bins=30, range=(-10.0, 10.0), alpha=0.55, color=col, edgecolor="black", lw=0.4, label=f"{gal} (N={len(gvals)})")
+            med = float(valid["delta_snr"].median())
+            ax2.axvline(med, color="black", ls="-", lw=1.3, label=rf"Median $\Delta$SNR = {med:+.2f}$\sigma$")
+            ax2.axvline(-5.0, color="#dc2626", ls="--", lw=1.3, label=r"Fader Trigger ($-5\sigma$)")
+        ax2.set_xlabel(r"unWISE $W1$ Difference SNR (2023-24 minus 2014-16) [$\sigma$]", fontsize=8.4)
+    elif not df_surv.empty and "delta_w1_mag" in df_surv.columns:
         valid = df_surv[df_surv["delta_w1_mag"].notna()].copy()
         if not valid.empty:
             for gal, col in [("M31", "#2563eb"), ("M33", "#059669")]:
@@ -722,9 +730,9 @@ def plot_m31_m33_supergiant_audit(
             med = float(valid["delta_w1_mag"].median())
             ax2.axvline(med, color="black", ls="-", lw=1.3, label=rf"Median $\Delta W1 = {med:+.3f}$ mag")
             ax2.axvline(0.80, color="#dc2626", ls="--", lw=1.3, label="Fader Trigger (+0.80 mag)")
-    ax2.set_xlabel(r"$\Delta W1$ (2023-24 minus 2014-17) [mag]", fontsize=8.8)
+        ax2.set_xlabel(r"$\Delta W1$ (2023-24 minus 2014-17) [mag]", fontsize=8.8)
     ax2.set_ylabel("Number of M31 / M33 Supergiants", fontsize=8.8)
-    ax2.set_title("C. 10-Yr NEOWISE-R Bolometric Survival", fontsize=9.3, fontweight="bold")
+    ax2.set_title("C. 10-Yr unWISE Co-Add Difference Survival", fontsize=9.3, fontweight="bold")
     ax2.grid(alpha=0.25)
     ax2.legend(fontsize=6.8, loc="upper right")
 

@@ -32,6 +32,12 @@ from failed_sne.archival_baseline import (
 from failed_sne.config import PipelineConfig
 from failed_sne.io_gaia import query_by_source_ids, tap_query_df
 from failed_sne.lightcurve_models import compute_poisson_rate_limits
+from failed_sne.unwise_coadd import (
+    M31_UNWISE_TILES,
+    M33_UNWISE_TILES,
+    audit_cohort_unwise_difference,
+    extract_target_unwise_coadd_lightcurve,
+)
 
 ARI_GAIA_TAP_URL = "https://gaia.ari.uni-heidelberg.de/tap/sync"
 
@@ -50,52 +56,53 @@ M31_2014_DS1 = {
 
 def extract_m31_m33_supergiants(
     cfg: PipelineConfig,
-    max_per_galaxy: int = 1200,
+    max_per_galaxy: int = 1500,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Extract Gaia DR4 M31 & M33 supergiant candidates with automatic ESA -> ARI TAP failover."""
+    """Extract Gaia DR4 M31 & M33 supergiant candidates with per-galaxy ESA -> ARI TAP failover."""
     esa_url = cfg.gaia_dr4.tap_sync_url
-    source_used = "esa_m31_m33_members"
-    df_all = pd.DataFrame()
+    parts: list[pd.DataFrame] = []
+    sources_used: dict[str, str] = {}
 
-    # 1. Try ESA `gaiadr4.m31_m33_members` first (fast timeout so 503 fails over immediately)
-    try:
-        adql_esa = f"""
-        SELECT TOP {max_per_galaxy * 2}
-            source_id, probability_m31, probability_m33,
-            teff_gspphot, logg_gspphot, av_gspphot, ag_gspphot, absmag_g_gspphot
-        FROM gaiadr4.m31_m33_members
-        WHERE (probability_m31 >= 0.5 OR probability_m33 >= 0.5)
-          AND absmag_g_gspphot <= -5.5
-        """
-        df_m = tap_query_df(adql_esa, tap_url=esa_url, timeout=20.0, min_delay=0.2)
-        if not df_m.empty:
-            ids = df_m["source_id"].astype("int64").tolist()
-            df_gs = query_by_source_ids(
-                ids,
-                """
-                SELECT source_id, ra, dec, parallax, parallax_error, pm, pmra, pmdec,
-                       ruwe, phot_g_mean_mag, bp_rp, phot_variable_flag, phot_variable_best_class
-                FROM gaiadr4.gaia_source
-                WHERE source_id IN ({id_list})
-                  AND phot_g_mean_mag BETWEEN 15.0 AND 19.2
-                """,
-                tap_url=esa_url,
-                batch_size=1200,
-                timeout=30.0,
-            )
-            df_all = df_m.merge(df_gs, on="source_id", how="inner")
-            df_all["galaxy"] = np.where(df_all["probability_m31"].fillna(0) >= 0.5, "M31", "M33")
-    except Exception:
-        df_all = pd.DataFrame()
+    for gal_name, prob_col, (ra0, dec0, _dist_kpc, mu0), rad_deg, ag_fg in [
+        ("M31", "probability_m31", M31_CENTER, 1.20, 0.17),
+        ("M33", "probability_m33", M33_CENTER, 0.55, 0.12),
+    ]:
+        df_g = pd.DataFrame()
+        # 1. Try ESA `gaiadr4.m31_m33_members` per galaxy so M31 is never starved by M33
+        try:
+            adql_esa = f"""
+            SELECT TOP {max_per_galaxy}
+                source_id, probability_m31, probability_m33,
+                teff_gspphot, logg_gspphot, av_gspphot, ag_gspphot, absmag_g_gspphot
+            FROM gaiadr4.m31_m33_members
+            WHERE {prob_col} >= 0.5
+              AND absmag_g_gspphot <= -5.5
+            """
+            df_m = tap_query_df(adql_esa, tap_url=esa_url, timeout=25.0, min_delay=0.3)
+            if not df_m.empty:
+                ids = df_m["source_id"].astype("int64").tolist()
+                df_gs = query_by_source_ids(
+                    ids,
+                    """
+                    SELECT source_id, ra, dec, parallax, parallax_error, pm, pmra, pmdec,
+                           ruwe, phot_g_mean_mag, bp_rp, phot_variable_flag, phot_variable_best_class
+                    FROM gaiadr4.gaia_source
+                    WHERE source_id IN ({id_list})
+                      AND phot_g_mean_mag BETWEEN 15.0 AND 19.2
+                    """,
+                    tap_url=esa_url,
+                    batch_size=1200,
+                    timeout=30.0,
+                )
+                df_g = df_m.merge(df_gs, on="source_id", how="inner")
+                if not df_g.empty:
+                    df_g["galaxy"] = gal_name
+                    sources_used[gal_name] = "esa_m31_m33_members"
+        except Exception:
+            df_g = pd.DataFrame()
 
-    # 2. Automatic failover to ARI Heidelberg live `gaiadr4.gaia_source` kinematic cones
-    if df_all.empty:
-        source_used = "ari_gaiadr4_kinematic_cones"
-        parts: list[pd.DataFrame] = []
-        for gal_name, (ra0, dec0, _dist_kpc, mu0), rad_deg in [
-            ("M31", M31_CENTER, 0.85),
-            ("M33", M33_CENTER, 0.55),
-        ]:
+        # 2. Automatic failover to ARI Heidelberg live `gaiadr4.gaia_source` kinematic cone
+        if df_g.empty:
             adql_ari = f"""
             SELECT TOP {max_per_galaxy}
                 source_id, ra, dec, parallax, parallax_error,
@@ -105,7 +112,7 @@ def extract_m31_m33_supergiants(
             FROM gaiadr4.gaia_source
             WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra0:.5f}, {dec0:.5f}, {rad_deg:.3f}))
               AND phot_g_mean_mag BETWEEN 15.5 AND 19.0
-              AND bp_rp >= 0.80
+              AND bp_rp >= 0.60
               AND (parallax IS NULL OR parallax < 0.25)
               AND (pm IS NULL OR pm < 1.2)
               AND (ruwe IS NULL OR ruwe < 1.4)
@@ -113,17 +120,18 @@ def extract_m31_m33_supergiants(
             df_g = tap_query_df(adql_ari, tap_url=ARI_GAIA_TAP_URL, timeout=90.0, min_delay=0.4)
             if not df_g.empty:
                 df_g["galaxy"] = gal_name
-                # Foreground extinction floor A_G ~ 0.17 (M31) / 0.12 (M33)
-                ag_fg = 0.17 if gal_name == "M31" else 0.12
-                df_g["absmag_g_est"] = pd.to_numeric(df_g["phot_g_mean_mag"], errors="coerce") - mu0 - ag_fg
-                parts.append(df_g)
-        if parts:
-            df_all = pd.concat(parts, ignore_index=True)
+                sources_used[gal_name] = "ari_gaiadr4_kinematic_cones"
 
-    if not df_all.empty and "absmag_g_est" not in df_all.columns:
-        mu_col = np.where(df_all["galaxy"] == "M31", M31_CENTER[3], M33_CENTER[3])
-        ag_col = np.where(df_all["galaxy"] == "M31", 0.17, 0.12)
-        df_all["absmag_g_est"] = pd.to_numeric(df_all["phot_g_mean_mag"], errors="coerce") - mu_col - ag_col
+        if not df_g.empty:
+            df_g["absmag_g_est"] = pd.to_numeric(df_g["phot_g_mean_mag"], errors="coerce") - mu0 - ag_fg
+            parts.append(df_g)
+
+    df_all = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    source_used = (
+        next(iter(set(sources_used.values())))
+        if len(set(sources_used.values())) == 1
+        else "hybrid_esa_ari"
+    )
 
     meta = {
         "catalog_source": source_used,
@@ -406,6 +414,87 @@ def audit_m31_m33_survival(
     return df_surv, summary
 
 
+def summarize_unwise_coadd_ds1_recovery(df_coadd: pd.DataFrame) -> dict[str, Any]:
+    """Summarize M31-2014-DS1 independent recovery from 14-year unWISE co-add difference photometry."""
+    w1 = df_coadd[df_coadd["band"] == "W1"].sort_values("year") if not df_coadd.empty else pd.DataFrame()
+    w2 = df_coadd[df_coadd["band"] == "W2"].sort_values("year") if not df_coadd.empty else pd.DataFrame()
+    if w1.empty:
+        return {"recovered_in_unwise_coadd": False}
+
+    pk_w1 = w1.loc[w1["flux_diff_vs_2024_nmgy"].idxmax()]
+    pk_w2 = w2.loc[w2["flux_diff_vs_2024_nmgy"].idxmax()] if not w2.empty else None
+    late_w1 = w1[w1["year"] >= 2022.0]
+    vanished_by_2022 = bool((late_w1["snr_diff_vs_2024"].fillna(0.0) < 3.0).all()) if not late_w1.empty else False
+
+    det_2021 = w1[w1["year"].between(2020.9, 2022.0)]
+    dw1_peak_to_2021 = (
+        round(float(det_2021["mag_diff_vega"].iloc[0] - pk_w1["mag_diff_vega"]), 3)
+        if (not det_2021.empty and pd.notna(det_2021["mag_diff_vega"].iloc[0]) and pd.notna(pk_w1["mag_diff_vega"]))
+        else None
+    )
+
+    recovered = bool(
+        float(pk_w1["snr_diff_vs_2024"]) >= 10.0
+        and vanished_by_2022
+        and (dw1_peak_to_2021 is None or dw1_peak_to_2021 >= 1.5)
+    )
+    return {
+        "target": M31_2014_DS1["name"],
+        "coadd_id": str(pk_w1["coadd_id"]),
+        "peak_w1_year": float(pk_w1["year"]),
+        "peak_w1_flux_diff_nmgy": float(pk_w1["flux_diff_vs_2024_nmgy"]),
+        "peak_w1_snr": float(pk_w1["snr_diff_vs_2024"]),
+        "peak_w1_mag_vega": float(pk_w1["mag_diff_vega"]),
+        "peak_w2_year": float(pk_w2["year"]) if pk_w2 is not None else None,
+        "peak_w2_flux_diff_nmgy": float(pk_w2["flux_diff_vs_2024_nmgy"]) if pk_w2 is not None else None,
+        "peak_w2_snr": float(pk_w2["snr_diff_vs_2024"]) if pk_w2 is not None else None,
+        "peak_w2_mag_vega": float(pk_w2["mag_diff_vega"]) if pk_w2 is not None else None,
+        "delta_w1_peak_to_2021_mag": dw1_peak_to_2021,
+        "vanished_below_3sigma_by_2022_2024": vanished_by_2022,
+        "recovered_in_unwise_coadd": recovered,
+        "w1_curve": w1[["year", "release", "flux_diff_vs_2024_nmgy", "flux_diff_err_nmgy", "snr_diff_vs_2024", "mag_diff_vega"]].to_dict(orient="records"),
+        "w2_curve": w2[["year", "release", "flux_diff_vs_2024_nmgy", "flux_diff_err_nmgy", "snr_diff_vs_2024", "mag_diff_vega"]].to_dict(orient="records") if not w2.empty else [],
+    }
+
+
+def audit_m31_2014_ds1_unwise_coadd() -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Run 14-year unWISE (AllWISE-NEO11) co-add forced difference photometry on M31-2014-DS1."""
+    df_coadd = extract_target_unwise_coadd_lightcurve(
+        M31_2014_DS1["ra_deg"],
+        M31_2014_DS1["dec_deg"],
+        coadd_id="0118p408",
+        bands=("w1", "w2"),
+    )
+    return df_coadd, summarize_unwise_coadd_ds1_recovery(df_coadd)
+
+
+def audit_m31_m33_unwise_coadd_survival(df_members: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Run 10-year unWISE co-add difference photometry (2023-24 minus 2014-16) across all M31/M33 supergiants."""
+    tiles = M31_UNWISE_TILES + M33_UNWISE_TILES
+    df_diff = audit_cohort_unwise_difference(df_members, tiles=tiles, band="w1")
+    if df_diff.empty:
+        return df_diff, {"n_audited_in_unwise_coadds": 0}
+
+    n_stable = int(df_diff["coadd_status"].isin({"COADD_BOLOMETRICALLY_STABLE", "COADD_IR_BRIGHTENING"}).sum())
+    n_faders = int((df_diff["coadd_status"] == "COADD_FADE_CANDIDATE").sum())
+    dw1 = df_diff["delta_w1_coadd_mag"].dropna()
+    dsnr = df_diff["delta_snr"].dropna()
+    rate_bounds = compute_poisson_rate_limits(n_faders, max(n_stable, 1), baseline_years=9.8, credibility=0.99)
+    summary = {
+        "n_audited_in_unwise_coadds": int(len(df_diff)),
+        "n_m31_audited": int((df_diff["galaxy"] == "M31").sum()),
+        "n_m33_audited": int((df_diff["galaxy"] == "M33").sum()),
+        "n_bolometrically_stable_or_brightening": n_stable,
+        "n_coadd_fade_candidates": n_faders,
+        "median_delta_w1_coadd_mag": round(float(dw1.median()), 4) if not dw1.empty else None,
+        "mad_delta_w1_coadd_mag": round(float(np.median(np.abs(dw1 - dw1.median()))), 4) if not dw1.empty else None,
+        "median_delta_snr": round(float(dsnr.median()), 3) if not dsnr.empty else None,
+        "status_counts": {str(k): int(v) for k, v in df_diff["coadd_status"].value_counts().items()},
+        "coadd_9p8yr_rate_bound": rate_bounds,
+    }
+    return df_diff, summary
+
+
 __all__ = [
     "ARI_GAIA_TAP_URL",
     "M31_2014_DS1",
@@ -413,7 +502,10 @@ __all__ = [
     "M33_CENTER",
     "ZTF_LC_URL",
     "audit_m31_2014_ds1_benchmark",
+    "audit_m31_2014_ds1_unwise_coadd",
     "audit_m31_m33_survival",
+    "audit_m31_m33_unwise_coadd_survival",
     "extract_m31_m33_supergiants",
     "summarize_m31_2014_ds1_recovery",
+    "summarize_unwise_coadd_ds1_recovery",
 ]

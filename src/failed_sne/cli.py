@@ -45,7 +45,9 @@ from failed_sne.lightcurve_models import (
 )
 from failed_sne.m31_m33 import (
     audit_m31_2014_ds1_benchmark,
+    audit_m31_2014_ds1_unwise_coadd,
     audit_m31_m33_survival,
+    audit_m31_m33_unwise_coadd_survival,
     extract_m31_m33_supergiants,
 )
 from failed_sne.model_router import ModelRouter
@@ -907,11 +909,14 @@ def cmd_audit_pretemplate(
 
 @app.command("audit-m31-m33")
 def cmd_audit_m31_m33(
-    n_m31: int = typer.Option(70, help="Number of luminous M31 supergiants to audit in NEOWISE-R."),
-    n_m33: int = typer.Option(50, help="Number of luminous M33 supergiants to audit in NEOWISE-R."),
+    n_m31: int = typer.Option(70, help="Number of luminous M31 supergiants for single-exposure NEOWISE-R check."),
+    n_m33: int = typer.Option(50, help="Number of luminous M33 supergiants for single-exposure NEOWISE-R check."),
     refresh_gaia: bool = typer.Option(False, help="Force re-querying Gaia DR4 TAP even if cached."),
+    skip_single_exp: bool = typer.Option(False, help="Skip single-exposure IRSA Gator NEOWISE-R query and reuse cached table."),
 ) -> None:
-    """Extend bolometric survival & ZTF vetting to Gaia DR4 M31 & M33 supergiants + M31-2014-DS1 benchmark."""
+    """Extend bolometric survival & unWISE co-add difference photometry to Gaia DR4 M31 & M33 supergiants."""
+    import shutil
+
     cfg = load_config()
     cfg.raw_dir.mkdir(parents=True, exist_ok=True)
     cfg.processed_dir.mkdir(parents=True, exist_ok=True)
@@ -922,32 +927,43 @@ def cmd_audit_m31_m33(
         console.print("[bold cyan]Stage 1: Loading cached Gaia DR4 M31 & M33 supergiants...[/bold cyan]")
         df_mem = pd.read_parquet(gaia_cache)
         mem_meta = {
-            "catalog_source": "ari_gaiadr4_kinematic_cones_cached",
+            "catalog_source": "cached_gaia_dr4_m31_m33",
             "n_total": int(len(df_mem)),
             "n_m31": int((df_mem["galaxy"] == "M31").sum()),
             "n_m33": int((df_mem["galaxy"] == "M33").sum()),
         }
     else:
-        console.print("[bold cyan]Stage 1: Extracting Gaia DR4 M31 & M33 luminous supergiants...[/bold cyan]")
+        console.print("[bold cyan]Stage 1: Extracting Gaia DR4 M31 & M33 luminous supergiants (per-galaxy ESA -> ARI)...[/bold cyan]")
         df_mem, mem_meta = extract_m31_m33_supergiants(cfg)
         df_mem.to_parquet(gaia_cache, index=False)
 
-    console.print("[bold cyan]Stage 2: Running independent M31-2014-DS1 benchmark recovery (NEOWISE-R + ZTF DR)...[/bold cyan]")
-    ds1_summary, df_ds1_wise, _ = audit_m31_2014_ds1_benchmark()
-    if not df_ds1_wise.empty:
-        df_ds1_wise.to_parquet(cfg.processed_dir / "m31_2014_ds1_neowise.parquet", index=False)
+    console.print("[bold cyan]Stage 2: Running 14-yr unWISE (AllWISE-NEO11) co-add forced difference recovery on M31-2014-DS1...[/bold cyan]")
+    df_ds1_coadd, ds1_coadd_summary = audit_m31_2014_ds1_unwise_coadd()
+    df_ds1_coadd.to_parquet(cfg.processed_dir / "m31_2014_ds1_unwise_coadd.parquet", index=False)
 
-    console.print(f"[bold cyan]Stage 3: Auditing 10-yr NEOWISE-R survival across {n_m31} M31 + {n_m33} M33 supergiants...[/bold cyan]")
-    df_surv, surv_summary = audit_m31_m33_survival(df_mem, n_m31=n_m31, n_m33=n_m33)
-    df_surv.to_parquet(cfg.processed_dir / "m31_m33_neowise_survival.parquet", index=False)
+    ds1_single_summary: dict[str, Any] = {}
+    if not skip_single_exp:
+        ds1_single_summary, df_ds1_wise, _ = audit_m31_2014_ds1_benchmark()
+        if not df_ds1_wise.empty:
+            df_ds1_wise.to_parquet(cfg.processed_dir / "m31_2014_ds1_neowise.parquet", index=False)
+
+    console.print("[bold cyan]Stage 3: Auditing 10-yr unWISE co-add difference survival across all M31 & M33 supergiants...[/bold cyan]")
+    df_coadd_surv, coadd_surv_summary = audit_m31_m33_unwise_coadd_survival(df_mem)
+    df_coadd_surv.to_parquet(cfg.processed_dir / "m31_m33_unwise_coadd_survival.parquet", index=False)
+
+    surv_cache = cfg.processed_dir / "m31_m33_neowise_survival.parquet"
+    surv_summary: dict[str, Any] = {}
+    if not skip_single_exp:
+        console.print(f"[bold cyan]Stage 4: Auditing single-exposure NEOWISE-R ({n_m31} M31 + {n_m33} M33)...[/bold cyan]")
+        df_surv, surv_summary = audit_m31_m33_survival(df_mem, n_m31=n_m31, n_m33=n_m33)
+        df_surv.to_parquet(surv_cache, index=False)
 
     fig8 = plot_m31_m33_supergiant_audit(
         df_mem,
-        ds1_summary,
-        df_surv,
+        ds1_coadd_summary,
+        df_coadd_surv,
         cfg.figures_dir / "fig8_m31_m33_supergiant_audit.png",
     )
-    import shutil
 
     top_fig_dir = cfg.outputs_dir.parent / "figures"
     top_fig_dir.mkdir(parents=True, exist_ok=True)
@@ -956,8 +972,10 @@ def cmd_audit_m31_m33(
     fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
     out_summary = {
         "gaia_extraction": mem_meta,
-        "m31_2014_ds1_benchmark": ds1_summary,
-        "m31_m33_survival": surv_summary,
+        "m31_2014_ds1_unwise_coadd_benchmark": ds1_coadd_summary,
+        "m31_2014_ds1_single_exp_benchmark": ds1_single_summary,
+        "m31_m33_unwise_coadd_survival": coadd_surv_summary,
+        "m31_m33_single_exp_survival": surv_summary,
         "figure": fig8.name,
         "data_footprint_mb": fp["total_mb"],
     }

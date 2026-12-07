@@ -6,7 +6,7 @@
 
 ## 1. Data Sources & Server-Side Queries (`< 50 MB` Budget)
 
-To keep local disk usage at **11.79 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:
+To keep local disk usage at **11.88 MB** (`data/`), all heavy filtering runs server-side before any rows are downloaded:
 
 * **ESA Gaia DR4 TAP (`src/failed_sne/io_gaia.py`):**
   * Extracts Magellanic Cloud supergiants ($M_{G,0} \le -4.5$) from `gaiadr4.lmc_smc_members` (`probability_lmc >= 0.5 OR probability_smc >= 0.5`) and Q3C-indexed crowded-bar sources from `gaiadr4.crowded_field_source` (`SIF`).
@@ -27,7 +27,7 @@ To keep local disk usage at **11.79 MB** (`data/`), all heavy filtering runs ser
 6. **Monte Carlo Injection-Recovery & Rate Completeness (`src/failed_sne/completeness.py`):** Injects synthetic Murakawa piecewise collapses using Common Random Numbers across $(G_0, f_{\mathrm{drop}}, \Delta t)$ into empirical Rubin Year-1 `(mjd, band, psfFluxErr)` cadences. Each trial propagates bright-star saturation survival, SQL dipole/persistence gates, and multi-band achromaticity before routing the summary through `systematics_audit` (`deep_audit`).
 7. **Incremental Magellanic & Southern Fader Watcher (`src/failed_sne/watcher.py`):** Auto-discovers newly added `pitt-alert-broker.lsst.alerts_v*` tables and runs a `healpix9`-pruned delta query (`watch-delta`) tracking Magellanic template activation across 2,389 LMC/SMC pixels plus newly arrived (`midpointMjdTai > watermark_mjd`) deep Southern stellar faders.
 8. **Pre-Template Blind-Spot Audit (`src/failed_sne/pre_template_audit.py`):** Compares 2025 Rubin `templateFlux` against calibrated Gaia DR4 AB magnitudes across 47,355 alert-emitting distant Southern stars in BigQuery (`>= 3` visits, `templateFlux > 50 nJy`, constraining partial/residual-flux pre-template fades) and audits unconditioned 2014–2024 NEOWISE-R bolometric survival across 200 massive LMC/SMC and Southern Disk supergiants with zero alert-selection bias (`audit-pretemplate`).
-9. **Northern Local Group M31 & M33 Extension (`src/failed_sne/m31_m33.py`):** Queries ESA `gaiadr4.m31_m33_members` (with automatic failover to ARI Heidelberg's live `gaiadr4.gaia_source` TAP mirror) for luminous M31 and M33 supergiants, runs an independent single-exposure `NEOWISE-R` + ZTF DR benchmark on M31-2014-DS1, and evaluates 10-year `NEOWISE-R` bolometric survival across the brightest cool supergiants (`audit-m31-m33`).
+9. **Northern Local Group M31 & M33 `unWISE` Co-Add Difference Extension (`src/failed_sne/m31_m33.py`, `src/failed_sne/unwise_coadd.py`):** Queries per-galaxy ESA `gaiadr4.m31_m33_members` (with automatic failover to ARI Heidelberg's live `gaiadr4.gaia_source` TAP mirror) for luminous M31 and M33 supergiants, streams NERSC `unWISE` cumulative co-add FITS tiles (`AllWISE` through `NEO11`, `2010–2024`) into a temporary cache outside `data/`, reconstructs exact incremental annual co-add images $I_{\mathrm{inc},k} = (N_k I_k - N_{k-1} I_{k-1})/(N_k - N_{k-1})$, and performs WCS-aligned forced difference photometry across all 1,945 M31/M33 supergiants plus the independent 14-year M31-2014-DS1 benchmark (`audit-m31-m33`).
 
 ## 3. Automated AI Model Routing (`src/model_router.py` & `configs/pipeline.yaml`)
 
