@@ -1,0 +1,167 @@
+\documentclass[twocolumn,tighten,times]{aastex631}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\graphicspath{{./}{../figures/}}
+
+\shorttitle{unWISE and Gaia DR4 Failed SNe in M31 and M33}
+\shortauthors{Wilson}
+
+\begin{document}
+
+\title{A 10-Year Time-Resolved unWISE and Gaia DR4 Census of Disappearing Massive Stars in M31 and M33: Blind Recovery of M31-2014-DS1}
+
+\correspondingauthor{David Wilson}
+\author{David Wilson}
+\affiliation{Independent Researcher; reproducible code and catalogs: \url{https://github.com/thedavidwilson/failed-supernovae}}
+
+\begin{abstract}
+Failed core-collapse supernovae (FccSNe) that form black holes without an optical explosion leave a luminous evolved star missing across optical and infrared bands. In Paper~I, we searched the Southern Milky Way and Magellanic watchlist using \textit{Gaia} Data Release~4 (\textit{Gaia}~DR4) and Year-1 Vera C.\ Rubin Observatory LSST alerts. Here we present the Northern Local Group companion census across M31 ($D = 785\,\mathrm{kpc}$) and M33 ($D = 840\,\mathrm{kpc}$) by pairing \textit{Gaia}~DR4 luminous supergiant candidates ($N = 2,384$; $1,500$ in M31 and $884$ in M33) with 14-year time-resolved \texttt{unWISE} cumulative co-add releases (\texttt{AllWISE} through \texttt{NEO11}, $2010$--$2024$). Reconstructing exact frame-weighted incremental co-add images cancels static crowded-disk neighbors and pushes mid-infrared disappearance sensitivity roughly $1.8$--$2.0\,\mathrm{mag}$ deeper than single-exposure \texttt{NEOWISE-R} point-source catalogs. Auditing $1,945$ supergiants ($1,080$ in M31 and $865$ in M33; $19,051.2\,\mathrm{star\text{-}yr}$ over $9.8\,\mathrm{yr}$) in $2023$--$2024$ minus $2014$--$2016$ $W1$ ($3.4\,\mu\mathrm{m}$) difference images yields $1,943$ bolometrically stable stars ($\mathrm{median}\,\Delta W1 = -0.001\,\mathrm{mag}$, $\mathrm{MAD} = 0.036\,\mathrm{mag}$, $\mathrm{median}\,\Delta\mathrm{SNR} = +0.01\sigma$), one mid-infrared brightening hypergiant (\textit{Gaia}~DR4~\texttt{369120145234465024}, $M_{G,0} = -7.98\,\mathrm{mag}$, $\Delta W1 = -0.661\,\mathrm{mag}$, $+616\sigma$), and exactly one fading candidate across the entire catalog: \textit{Gaia}~DR4~\texttt{369287369785313152}, located $0.05''$ from the confirmed failed supernova M31-2014-DS1 ($\Delta F_{W1} = -2,386 \pm 27\,\mathrm{nmgy}$, $-88.0\sigma$, $\Delta W1 = +0.978\,\mathrm{mag}$). Full 11-epoch incremental \texttt{unWISE} forced difference photometry independently recovers M31-2014-DS1's $2017$ mid-infrared brightening peak at $96.6\sigma$ ($W1 = 13.73\,\mathrm{mag}$) and $53.1\sigma$ ($W2 = 13.37\,\mathrm{mag}$), its monotonic dust-shell cooling from $W1 - W2 = +0.36$ to $+2.14\,\mathrm{mag}$ by $2021$, and its disappearance below $3\sigma$ in $2022$--$2024$. Finding one confirmed collapse and zero additional uncataloged disappearances sets an empirical $99\%$ Poisson rate interval of $r_{99} \in [2.63 \times 10^{-7},\; 3.90 \times 10^{-4}]\,\mathrm{star^{-1}\,yr^{-1}}$ across luminous M31 and M33 supergiants.
+\end{abstract}
+
+\keywords{Core-collapse supernovae (304); Stellar-mass black holes (1611); Red supergiant stars (1375); Andromeda Galaxy (39); Triangulum Galaxy (1712); Infrared photometry (792)}
+
+\section{Introduction}\label{sec:intro}
+Observational limits on Type~IIP supernova progenitors show a shortage of exploding red supergiants (RSGs) above $M_{\mathrm{ZAMS}} \approx 16.5$--$18\,M_\odot$ \citep{Smartt2015}. Core-collapse models indicate that stars with compact inner cores fail to revive the stalled neutrino-driven shock and implode into stellar-mass black holes \citep{OConnor2011,Sukhbold2016}. When neutrino mass loss unbinds the loosely bound hydrogen envelope, recombination produces at most a faint, cool, year-scale infrared transient before the star disappears \citep{Lovegrove2013}.
+
+Direct monitoring of nearby galaxies for vanishing massive stars tests this black hole formation channel without relying on bright supernova triggers \citep{Kochanek2008}. Using 11~years of Large Binocular Telescope (LBT) imaging across $27$ galaxies, \citet{Adams2017} and \citet{Neustadt2021} identified the candidate N6946-BH1 and inferred a failed core-collapse supernova (FccSN) fraction $f_{\mathrm{FccSN}} = 0.16^{+0.23}_{-0.12}$, although late-time \textit{JWST} mid-infrared emission leaves dust-enshrouded survival versus fallback accretion under debate \citep{Beasor2024,Kochanek2024}. Most recently, \citet{De2026a,De2026b} reported the optical and mid-infrared disappearance of the supergiant M31-2014-DS1 in Andromeda ($D = 785\,\mathrm{kpc}$), marked by a $2014$--$2017$ dusty infrared brightening followed by multi-magnitude bolometric fading.
+
+In Paper~I \citep{Wilson2026a}, we searched the Southern Milky Way and prepared a Magellanic Cloud watchlist using \textit{Gaia} Data Release~4 (\textit{Gaia}~DR4; \citealt{GaiaDR4MC2026}) and Year-1 Rubin LSST difference alerts, complementing Northern ZTF optical searches \citep{Murakawa2026}. Because Rubin does not observe M31 ($\delta = +41.27^\circ$) or M33 ($\delta = +30.66^\circ$), a Northern Local Group counterpart requires wide-field mid-infrared monitoring capable of penetrating circumstellar dust shells and resolving crowded spiral disks.
+
+While the \textit{Wide-field Infrared Survey Explorer} (WISE; \citealt{Wright2010}) and its 10-year reactivation mission (\texttt{NEOWISE-R}; \citealt{Mainzer2014}) provide all-sky $3.4\,\mu\mathrm{m}$ ($W1$) and $4.6\,\mu\mathrm{m}$ ($W2$) coverage from $2010$ through July~$2024$, single-exposure point-source catalogs (\texttt{neowiser\_p1bs\_psd}) suffer severe completeness losses below $W1 \approx 15.3\,\mathrm{mag}$ inside M31's crowded spiral arms. By contrast, the unblurred \texttt{unWISE} co-add series \citep{Lang2014,Meisner2017} and its time-domain extensions \citep{Meisner2023} stack dozens of frames per year onto fixed astrometric grids, and cumulative releases through \texttt{NEO11} ($2024$) allow exact linear reconstruction of annual incremental images and crowded-field difference imaging.
+
+In this Paper~II, we combine \textit{Gaia}~DR4 M31 and M33 supergiant catalogs with 14-year incremental \texttt{unWISE} forced difference photometry. Section~\ref{sec:sample} defines the \textit{Gaia}~DR4 M31 and M33 supergiant sample. Section~\ref{sec:method} derives the incremental \texttt{unWISE} co-add difference pipeline and contrasts its depth against single-exposure \texttt{NEOWISE-R} catalogs. Section~\ref{sec:results} presents the blind recovery of M31-2014-DS1 with zero false positives across $1,945$ audited supergiants and characterizes the sole mid-infrared brightening outlier. Section~\ref{sec:rates} derives empirical Local Group disappearance rate bounds, and Section~\ref{sec:conclusions} summarizes our conclusions.
+
+\section{Gaia DR4 M31 and M33 Supergiant Sample}\label{sec:sample}
+We adopt the Local Group distances and distance moduli from \citet{GaiaDR4MC2026}: $D_{\mathrm{M31}} = 785\,\mathrm{kpc}$ ($\mu_0 = 24.474$, foreground floor $A_G = 0.17\,\mathrm{mag}$) and $D_{\mathrm{M33}} = 840\,\mathrm{kpc}$ ($\mu_0 = 24.621$, $A_G = 0.12\,\mathrm{mag}$). Our extraction routine (\texttt{src/failed\_sne/m31\_m33.py}) queries ESA's \texttt{gaiadr4.m31\_m33\_members} table separately for M31 ($P_{\mathrm{M31}} \ge 0.5$) and M33 ($P_{\mathrm{M33}} \ge 0.5$) and fails over automatically to ARI Heidelberg's live \texttt{gaiadr4.gaia\_source} TAP mirror when ESA's synchronous queue reaches capacity.
+
+During the extraction run reported here, ARI Heidelberg supplied $2,384$ kinematic supergiant candidates ($1,500$ in M31 within $1.20^\circ$ of $(\alpha,\delta)=(10.6847^\circ,+41.2687^\circ)$ and $884$ in M33 within $0.55^\circ$ of $(23.4621^\circ,+30.6602^\circ)$) satisfying $15.5 \le G \le 19.0\,\mathrm{mag}$, $G_{\mathrm{BP}} - G_{\mathrm{RP}} \ge 0.60\,\mathrm{mag}$, $\varpi < 0.25\,\mathrm{mas}$, $\mu < 1.2\,\mathrm{mas\,yr^{-1}}$, and $\mathrm{RUWE} < 1.4$. These cuts isolate luminous evolved stars spanning $-9.2 \lesssim M_{G,0} \lesssim -5.5\,\mathrm{mag}$ while suppressing foreground Galactic dwarfs (Figure~\ref{fig:audit}, Panel~A; Table~\ref{tab:sample}).
+
+\begin{table}[t]
+\centering
+\caption{\textit{Gaia}~DR4 M31 and M33 supergiant sample and \texttt{unWISE} tile coverage.}
+\label{tab:sample}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Property & M31 & M33 & Total \\
+\midrule
+Adopted distance $D$ [kpc] & 785 & 840 & \dots \\
+Distance modulus $\mu_0$ [mag] & 24.474 & 24.621 & \dots \\
+\textit{Gaia}~DR4 candidates extracted & 1,500 & 884 & 2,384 \\
+Audited in \texttt{unWISE} tiles & 1,080 & 865 & 1,945 \\
+\texttt{unWISE} tiles ($1.56^\circ \times 1.56^\circ$) & \texttt{0098p408}, \texttt{0118p408} & \texttt{0226p302}, \texttt{0243p302} & 4 \\
+Bolometrically stable ($9.8\,\mathrm{yr}$) & 1,078 & 865 & 1,943 \\
+Mid-IR brightening ($\ge +5\sigma$) & 1 & 0 & 1 \\
+Mid-IR fade candidates ($\le -5\sigma$) & 1 & 0 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Time-Resolved unWISE Co-Add Difference Photometry}\label{sec:method}
+\subsection{Limitations of Single-Exposure NEOWISE-R in M31}
+We first tested standard IRSA single-exposure \texttt{NEOWISE-R} catalog queries (\texttt{neowiser\_p1bs\_psd}) and ZTF Data Release optical light curves \citep{Bellm2019} on M31-2014-DS1 ($\alpha = 11.306125^\circ$, $\delta = +41.542539^\circ$). Only one quality-filtered single-exposure $W1$ detection appeared near peak brightening ($W1 = 13.48\,\mathrm{mag}$ at epoch $2016.02$), followed by zero single-exposure $W1$ detections during $2017$--$2024$ and zero post-$2018$ ZTF optical detections. Across the brightest $85$ cool M31 and M33 supergiants queried in \texttt{neowiser\_p1bs\_psd}, $62/85$ yielded multi-season single-exposure light curves ($\mathrm{median}\,\Delta W1 = +0.026 \pm 0.015\,\mathrm{mag}$, zero vanishings), while $23/85$ fell below single-frame detection limits in M31's crowded inner disk. Recovering $12$--$15\,M_\odot$ collapses at $D \approx 0.8\,\mathrm{Mpc}$ therefore requires co-added difference imaging.
+
+\subsection{Exact Incremental Co-Add Reconstruction}
+NERSC hosts the public cumulative \texttt{unWISE} co-add releases (\texttt{allwise}, \texttt{neo1} through \texttt{neo9}, and the final \texttt{neo11} release spanning through July~$2024$) on identical $2048 \times 2048$ tangent-plane grids ($2.75''\,\mathrm{pixel}^{-1}$, $1.56^\circ$ per tile). Each release provides the frame-weighted coadded intensity $I_k$ (in Vega nanomaggies, zero point $\mathrm{ZP} = 22.5\,\mathrm{mag}$), the per-pixel frame count $N_k$, and the inverse-variance map $V_k^{-1}$. For any two cumulative releases $k-1$ and $k$ with $\Delta N = N_k - N_{k-1} > 0.5$, we reconstruct the exact incremental epoch image as
+\begin{equation}\label{eq:inc}
+I_{\mathrm{inc},k} = \frac{N_k I_k - N_{k-1} I_{k-1}}{N_k - N_{k-1}}, \qquad
+\sigma_{\mathrm{inc},k}^2 = \frac{1}{\max(V_k^{-1} - V_{k-1}^{-1},\; \epsilon)},
+\end{equation}
+and stream full FITS tiles into a temporary cache outside the repository \texttt{data/} folder so the local scientific archive stays at $11.88\,\mathrm{MB}$ ($< 50\,\mathrm{MB}$).
+
+For our cohort-wide 10-year survival screen, we form a deep $2014$--$2016$ early co-add from \texttt{neo3} minus \texttt{allwise} and a deep $2023$--$2024$ late co-add from \texttt{neo11} minus \texttt{neo9}, then take the pixel-by-pixel difference $\Delta I = I_{\mathrm{late}} - I_{\mathrm{early}}$. Because static disk stars within the $6.1''$ WISE PSF cancel identically in $\Delta I$, forced aperture photometry ($r_{\mathrm{ap}} = 2.0\,\mathrm{px} = 5.5''$, local median sky annulus $r \in [4.5, 7.5]\,\mathrm{px}$) isolates true temporal flux changes. Flux uncertainties combine propagated formal pixel variance with the empirical median absolute deviation of the local background annulus to capture residual crowding noise. We flag a star as a \texttt{COADD\_FADE\_CANDIDATE} if $\Delta\mathrm{SNR} \le -5.0$ and its fractional $W1$ flux drops by $\ge 50\%$ ($\Delta W1 \ge +0.75\,\mathrm{mag}$), and as \texttt{COADD\_IR\_BRIGHTENING} if $\Delta\mathrm{SNR} \ge +5.0$ and $\Delta W1 \le -0.50\,\mathrm{mag}$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig1_m31_m33_supergiant_audit.png}
+  \caption{Northern Local Group \textit{Gaia}~DR4 and \texttt{unWISE} co-add supergiant audit. \textbf{Panel~A:} \textit{Gaia}~DR4 color--magnitude diagram of $1,500$ M31 and $884$ M33 supergiant candidates ($D_{\mathrm{M31}} = 785\,\mathrm{kpc}$, $D_{\mathrm{M33}} = 840\,\mathrm{kpc}$). \textbf{Panel~B:} Independent 14-year incremental \texttt{unWISE} (\texttt{AllWISE}--\texttt{NEO11}) forced difference flux light curve of M31-2014-DS1 in $W1$ (red circles) and $W2$ (orange squares) relative to the $2023$--$2024$ floor, recovering the $2017$ \texttt{NEO4} peak at $96.6\sigma$ ($W1$) and $53.1\sigma$ ($W2$) followed by disappearance below $3\sigma$ in $2022$--$2024$. \textbf{Panel~C:} Distribution of 10-year \texttt{unWISE} $W1$ difference SNR ($2023$--$2024$ minus $2014$--$2016$) across all $1,945$ audited M31 and M33 supergiants ($\mathrm{median}\,\Delta\mathrm{SNR} = +0.01\sigma$).}
+  \label{fig:audit}
+\end{figure*}
+
+\section{Results}\label{sec:results}
+\subsection{Blind Recovery of M31-2014-DS1 with Zero False Positives}
+Across the four \texttt{unWISE} disk tiles (\texttt{0098p408} and \texttt{0118p408} in M31; \texttt{0226p302} and \texttt{0243p302} in M33), $1,945$ of the $2,384$ \textit{Gaia}~DR4 candidates fall cleanly inside tile interiors ($1,080$ in M31 and $865$ in M33). Figure~\ref{fig:audit} (Panel~C) shows the resulting 10-year difference SNR distribution: $1,943$ stars are bolometrically stable with $\mathrm{median}\,\Delta W1 = -0.001\,\mathrm{mag}$, $\mathrm{MAD} = 0.036\,\mathrm{mag}$, and $\mathrm{median}\,\Delta\mathrm{SNR} = +0.01\sigma$, confirming negligible zero-point drift between \texttt{NEO1}--\texttt{NEO3} and \texttt{NEO10}--\texttt{NEO11}.
+
+Only two stars out of $1,945$ cross our significance and amplitude triggers (Table~\ref{tab:outliers}; Figure~\ref{fig:cutouts}). The sole \texttt{COADD\_FADE\_CANDIDATE} across the entire M31 and M33 catalog is \textit{Gaia}~DR4~\texttt{369287369785313152} ($\alpha = 11.306145^\circ$, $\delta = +41.542540^\circ$, $G = 18.940\,\mathrm{mag}$, $G_{\mathrm{BP}} - G_{\mathrm{RP}} = 3.031\,\mathrm{mag}$, $M_{G,0} = -5.70\,\mathrm{mag}$, \texttt{RUWE}~$= 1.024$). Its position matches M31-2014-DS1 \citep{De2026a,De2026b} to $0.05''$, with a 10-year difference flux of $\Delta F_{W1} = -2,386.3 \pm 27.1\,\mathrm{nmgy}$ ($-88.0\sigma$, $\Delta W1 = +0.978\,\mathrm{mag}$). Remarkably, \textit{Gaia}~DR4 independently flagged this star as \texttt{VARIABLE} (\texttt{LPV}) from its multi-year optical fade during the $2014$--$2020$ mission. Zero false-positive fade candidates appear among the remaining $1,944$ supergiants.
+
+\begin{table*}[t]
+\centering
+\caption{Both significant 10-year \texttt{unWISE} co-add difference outliers recovered among $1,945$ \textit{Gaia}~DR4 M31 and M33 supergiants.}
+\label{tab:outliers}
+\small
+\begin{tabular}{llrrrrrrr}
+\toprule
+\textit{Gaia}~DR4 \texttt{source\_id} & Identification & $G$ & $G_{\mathrm{BP}}-G_{\mathrm{RP}}$ & $M_{G,0}$ & $F_{\mathrm{early}}$ [nmgy] & $F_{\mathrm{late}}$ [nmgy] & $\Delta\mathrm{SNR}$ & $\Delta W1$ [mag] \\
+\midrule
+\texttt{369287369785313152} & M31-2014-DS1 (FccSN) & 18.940 & 3.031 & $-5.70$ & 4,005.0 & 1,627.7 & $-88.0$ & $+0.978$ \\
+\texttt{369120145234465024} & M31 Brightening Hypergiant & 16.666 & 1.025 & $-7.98$ & 10,549.9 & 19,386.0 & $+616.3$ & $-0.661$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{14-Year unWISE Light Curve and Dust Cooling of M31-2014-DS1}
+To trace the full mid-infrared evolution of M31-2014-DS1, we reconstructed all $11$ incremental \texttt{unWISE} epochs from \texttt{allwise} ($2010.5$) through \texttt{neo11} ($2023.8$) in both $W1$ and $W2$ on tile \texttt{0118p408} and subtracted the $2023$--$2024$ floor (Table~\ref{tab:ds1}; Figure~\ref{fig:audit}, Panel~B). Prior to collapse ($2010$--$2014$), the progenitor emits a steady difference flux near $W1 \approx 14.25$--$14.30\,\mathrm{mag}$ and $W2 \approx 13.72$--$13.84\,\mathrm{mag}$. Between $2015$ and $2017$ (\texttt{neo4}), mid-infrared emission rises to a sharp peak at $+3,217 \pm 33\,\mathrm{nmgy}$ ($96.6\sigma$, $W1 = 13.73\,\mathrm{mag}$) and $+4,475 \pm 84\,\mathrm{nmgy}$ ($53.1\sigma$, $W2 = 13.37\,\mathrm{mag}$).
+
+After $2017$, $W1$ fades monotonically by $+3.48\,\mathrm{mag}$ to $W1 = 17.21\,\mathrm{mag}$ ($4.2\sigma$) in $2021$ (\texttt{neo8}) and drops below $3\sigma$ ($-57 \pm 33\,\mathrm{nmgy}$) by $2022$ (\texttt{neo9}), remaining consistent with zero through $2024$. Concurrently, $W2$ fades more slowly ($+2.49\,\mathrm{mag}$ from $2017$ to $2022$), driving a pronounced reddening in difference color from $W1 - W2 = +0.36\,\mathrm{mag}$ at the $2017$ peak to $+2.14\,\mathrm{mag}$ in $2021$ (Figure~\ref{fig:cutouts}, top right). This cooling behavior matches the expanding, low-velocity dusty ejecta shell modeled by \citet{De2026a,De2026b}. Figure~\ref{fig:cutouts} (top row) shows why difference imaging is essential: M31-2014-DS1 sits immediately adjacent to two persistent mid-infrared neighbors that blend into single-frame photometry yet subtract to zero in $\Delta I$, exposing a clean, monopolar negative PSF core at the star's exact \textit{Gaia} position.
+
+\begin{table}[t]
+\centering
+\caption{14-year incremental \texttt{unWISE} forced difference photometry of M31-2014-DS1 relative to the $2023$--$2024$ (\texttt{NEO11}) floor.}
+\label{tab:ds1}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+Epoch & Release & $\Delta F_{W1}$ [nmgy] & $W1$ & $\Delta F_{W2}$ [nmgy] & $W2$ \\
+\midrule
+2010.5 & \texttt{allwise} & $1911 \pm 33$ & 14.30 & $3258 \pm 64$ & 13.72 \\
+2014.5 & \texttt{neo1} & $2004 \pm 41$ & 14.25 & $2901 \pm 75$ & 13.84 \\
+2015.5 & \texttt{neo2} & $2220 \pm 30$ & 14.13 & $3439 \pm 91$ & 13.66 \\
+2016.5 & \texttt{neo3} & $2605 \pm 39$ & 13.96 & $3974 \pm 74$ & 13.50 \\
+2017.5 & \texttt{neo4} & $3217 \pm 33$ & 13.73 & $4475 \pm 84$ & 13.37 \\
+2018.5 & \texttt{neo5} & $1484 \pm 27$ & 14.57 & $2010 \pm 79$ & 14.24 \\
+2019.5 & \texttt{neo6} & $828 \pm 32$ & 15.21 & $1636 \pm 73$ & 14.47 \\
+2020.5 & \texttt{neo7} & $502 \pm 30$ & 15.75 & $1155 \pm 79$ & 14.84 \\
+2021.5 & \texttt{neo8} & $131 \pm 31$ & 17.21 & $940 \pm 82$ & 15.07 \\
+2022.5 & \texttt{neo9} & $-57 \pm 33$ & $>17.5$ & $451 \pm 73$ & 15.87 \\
+2023.8 & \texttt{neo11} & $0 \pm 21$ & Ref. & $0 \pm 72$ & Ref. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig2_outliers_cutouts_and_curves.png}
+  \caption{\texttt{unWISE} $W1$ ($3.4\,\mu\mathrm{m}$) co-add cutouts ($85'' \times 85''$, green cross at the \textit{Gaia}~DR4 coordinate) and diagnostic curves for both significant M31 outliers. \textbf{Top row:} M31-2014-DS1 (\textit{Gaia}~DR4~\texttt{369287369785313152}) disappears completely between $2014$--$2016$ and $2023$--$2024$ while its two southwest spiral-arm neighbors cancel out in the difference image (blue negative PSF core, $-88.0\sigma$); the right panel traces the $W1 - W2$ dust-shell cooling from $+0.36$ to $+2.14\,\mathrm{mag}$. \textbf{Bottom row:} The luminous M31 hypergiant \textit{Gaia}~DR4~\texttt{369120145234465024} ($M_{G,0} = -7.98\,\mathrm{mag}$) exhibits a clean positive difference core ($+616.3\sigma$), nearly doubling in $W1$ flux from $9,879\,\mathrm{nmgy}$ in $2010$ to $19,386\,\mathrm{nmgy}$ in $2023$--$2024$.}
+  \label{fig:cutouts}
+\end{figure*}
+
+\subsection{The Brightening Hypergiant Gaia DR4 369120145234465024}
+The single positive outlier in our census, \textit{Gaia}~DR4~\texttt{369120145234465024} ($\alpha = 10.567168^\circ$, $\delta = +40.326635^\circ$), has $\varpi = 0.003 \pm 0.041\,\mathrm{mas}$, $\mu = 0.055\,\mathrm{mas\,yr^{-1}}$, and $\mathrm{RUWE} = 1.091$, placing it securely in M31's southern disk at $M_{G,0} = -7.98\,\mathrm{mag}$ ($G = 16.666\,\mathrm{mag}$, $G_{\mathrm{BP}} - G_{\mathrm{RP}} = 1.025\,\mathrm{mag}$, flagged \texttt{VARIABLE} in \textit{Gaia}~DR4). Its $W1$ aperture flux rises smoothly from $9,879 \pm 22\,\mathrm{nmgy}$ in $2010$ and $10,550 \pm 22\,\mathrm{nmgy}$ in $2014$--$2016$ to $19,386 \pm 27\,\mathrm{nmgy}$ in $2023$--$2024$ ($\Delta F = +8,832 \pm 14\,\mathrm{nmgy}$, $+616.3\sigma$, $\Delta W1 = -0.661\,\mathrm{mag}$; Figure~\ref{fig:cutouts}, bottom row). Rather than a collapse, this decade-scale mid-infrared brightening in an $M_{G,0} \approx -8$ warm hypergiant is characteristic of episodic circumstellar dust condensation in a luminous blue variable or yellow hypergiant, warranting optical and near-infrared spectroscopic monitoring to distinguish ongoing mass loss from a pre-collapse dust-forming phase.
+
+\section{Rate Bounds and Discussion}\label{sec:rates}
+Over the $9.8\,\mathrm{yr}$ baseline spanning \texttt{NEO1}--\texttt{NEO11} across $1,944$ surviving plus $1$ collapsed supergiant ($\mathcal{E} = 19,051.2\,\mathrm{star\text{-}yr}$), detecting $N = 1$ confirmed disappearance (M31-2014-DS1) sets a two-sided $99\%$ Poisson credibility interval on the empirical per-star disappearance rate of
+\begin{equation}
+r_{99} \in [2.63 \times 10^{-7},\; 3.90 \times 10^{-4}]\,\mathrm{star^{-1}\,yr^{-1}},
+\end{equation}
+with a median rate of $8.81 \times 10^{-5}\,\mathrm{star^{-1}\,yr^{-1}}$. Zero additional uncataloged collapses among the remaining $1,944$ supergiants set a $99\%$ upper limit on missed M31/M33 disappearances of $r_{99,\mathrm{missed}} < 2.42 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$.
+
+For a representative red supergiant evolutionary lifetime $\tau_{\mathrm{RSG}} \approx 0.7\,\mathrm{Myr}$, an LBT-like failed-supernova fraction $f_{\mathrm{FccSN}} \approx 0.16$ \citep{Neustadt2021} predicts a per-star collapse rate $r_{\mathrm{FccSN}} \approx f_{\mathrm{FccSN}} / \tau_{\mathrm{RSG}} \approx 2.3 \times 10^{-7}\,\mathrm{star^{-1}\,yr^{-1}}$, or $\sim 0.004$--$0.04$ expected events per $2 \times 10^4\,\mathrm{star\text{-}yr}$ depending on the lower mass cut and RSG lifetime. Recovering one event in M31 is therefore statistically compatible with $f_{\mathrm{FccSN}} \sim 0.1$--$0.3$ and sits within an order of magnitude of Paper~I's Southern Rubin Year-1 distant-star upper limit ($r_{99,\mathrm{corr}} < 1.80 \times 10^{-4}\,\mathrm{star^{-1}\,yr^{-1}}$; \citealt{Wilson2026a}).
+
+Two caveats apply to this first \texttt{unWISE} co-add census. First, our current \textit{Gaia}~DR4 extraction ($G \le 19.0\,\mathrm{mag}$, $M_{G,0} \lesssim -5.5$) selects the upper luminosity tail of M31 and M33 supergiants; extending the catalog to $G \approx 20.5\,\mathrm{mag}$ via ESA's full \texttt{gaiadr4.m31\_m33\_members} table and adding outer-disk \texttt{unWISE} tiles will expand the monitored sample by roughly an order of magnitude. Second, difference imaging between $2014$--$2016$ and $2023$--$2024$ is maximally sensitive to stars that faded after $2016$; stars that brightened and vanished entirely before $2014$ require comparing \texttt{allwise} ($2010$) directly against \texttt{neo11} ($2023$--$2024$), which our incremental pipeline already supports.
+
+\section{Conclusions}\label{sec:conclusions}
+We have extended our Local Group search for failed core-collapse supernovae from the Southern Rubin footprint (Paper~I) to M31 and M33 using \textit{Gaia}~DR4 and 14-year incremental \texttt{unWISE} co-add forced difference photometry:
+\begin{enumerate}
+  \item Reconstructing frame-weighted incremental \texttt{unWISE} images from NERSC cumulative releases (\texttt{AllWISE} through \texttt{NEO11}) eliminates static crowded-disk contamination in M31 and M33, recovering mid-infrared disappearances roughly $1.8$--$2.0\,\mathrm{mag}$ deeper than single-exposure \texttt{NEOWISE-R} catalogs while keeping local repository data to $11.88\,\mathrm{MB}$.
+  \item Across $1,945$ blindly audited \textit{Gaia}~DR4 M31 ($1,080$) and M33 ($865$) supergiants ($19,051.2\,\mathrm{star\text{-}yr}$), $1,943$ stars remain bolometrically stable ($\mathrm{median}\,\Delta W1 = -0.001 \pm 0.036\,\mathrm{mag}$), one $M_{G,0} = -7.98$ M31 hypergiant (\textit{Gaia}~DR4~\texttt{369120145234465024}) brightens by $-0.661\,\mathrm{mag}$ ($+616\sigma$), and the single fading candidate recovered with zero false positives is \textit{Gaia}~DR4~\texttt{369287369785313152} = M31-2014-DS1 ($-88.0\sigma$, $\Delta W1 = +0.978\,\mathrm{mag}$).
+  \item Full 11-epoch incremental \texttt{unWISE} difference photometry independently recovers M31-2014-DS1's $2017$ mid-infrared brightening peak ($96.6\sigma$ in $W1$, $53.1\sigma$ in $W2$), its $+3.48\,\mathrm{mag}$ $W1$ decline and $W1 - W2$ dust-shell cooling ($+0.36 \to +2.14\,\mathrm{mag}$), and its disappearance below $3\sigma$ in $2022$--$2024$, yielding an empirical Local Group rate interval $r_{99} \in [2.63 \times 10^{-7},\; 3.90 \times 10^{-4}]\,\mathrm{star^{-1}\,yr^{-1}}$.
+\end{enumerate}
+
+\begin{acknowledgments}
+\textbf{Note on the Use of AI:} This work was conducted with the use of AI across pipeline development, incremental \texttt{unWISE} difference-photometry implementation, archival data analysis, and manuscript drafting. All queries, photometry tables, statistical bounds, and figures are reproducibly generated from public astronomical survey archives via \url{https://github.com/thedavidwilson/failed-supernovae}. This work makes use of data from the European Space Agency (ESA) mission \textit{Gaia} (\url{https://www.cosmos.esa.int/gaia}) and the ARI Heidelberg \textit{Gaia} TAP mirror, as well as data products from the Wide-field Infrared Survey Explorer (WISE), NEOWISE, and the \texttt{unWISE} co-adds hosted at NERSC.
+\end{acknowledgments}
+
+\bibliography{references}
+\bibliographystyle{aasjournal}
+
+\end{document}

@@ -1,0 +1,39 @@
+{
+  "n_citations": 20,
+  "n_bbl_entries": 20,
+  "missing_citations": [],
+  "brace_and_env_check": {
+    "brace_depth_end": 0,
+    "environments_matched": 14
+  },
+  "figures": {
+    "fig1_m31_m33_supergiant_audit.png": {
+      "size": [
+        4710,
+        1440
+      ],
+      "dpi": [
+        300.0,
+        300.0
+      ]
+    },
+    "fig2_outliers_cutouts_and_curves.png": {
+      "size": [
+        4547,
+        2130
+      ],
+      "dpi": [
+        300.0,
+        300.0
+      ]
+    }
+  },
+  "tarball_bytes": 1078875,
+  "members": [
+    "main.tex",
+    "main.bbl",
+    "00README.XXX",
+    "fig1_m31_m33_supergiant_audit.png",
+    "fig2_outliers_cutouts_and_curves.png"
+  ]
+}

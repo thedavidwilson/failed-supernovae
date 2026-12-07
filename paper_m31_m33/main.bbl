@@ -1,0 +1,67 @@
+\begin{thebibliography}{20}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\dodoi}[1]{doi:~\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\providecommand{\doeprint}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+
+\bibitem[{Adams {et~al.}}(2017){Adams, Kochanek, Gerke, Stanek, \& Dai}]{Adams2017}
+Adams, S.~M., Kochanek, C.~S., Gerke, J.~R., Stanek, K.~Z., \& Dai, X. 2017, \mnras, 468, 4968--4981, \dodoi{10.1093/mnras/stx816}.
+
+\bibitem[{Beasor {et~al.}}(2024){Beasor, Hosseinzadeh, Smith, {et~al.}}]{Beasor2024}
+Beasor, E.~R., Hosseinzadeh, G., Smith, N., Davies, B., Jencson, J.~E., {et~al.} 2024, \apj, 964, 171, \dodoi{10.3847/1538-4357/ad21fa}.
+
+\bibitem[{Bellm {et~al.}}(2019){Bellm, Kulkarni, Graham, {et~al.}}]{Bellm2019}
+Bellm, E.~C., Kulkarni, S.~R., Graham, M.~J., Dekany, R., Smith, R.~M., {et~al.} 2019, \pasp, 131, 018002, \dodoi{10.1088/1538-3873/aaecbe}.
+
+\bibitem[{De {et~al.}}(2026a){De, MacLeod, Jencson, {et~al.}}]{De2026a}
+De, K., MacLeod, M., Jencson, J.~E., Lovegrove, E., Antoni, A., {et~al.} 2026a, Science, 391, 689--693, \dodoi{10.1126/science.adt4853}.
+
+\bibitem[{De {et~al.}}(2026b){De, MacLeod, Jencson, {et~al.}}]{De2026b}
+De, K., MacLeod, M., Jencson, J.~E., Lau, R.~M., Antoni, A., {et~al.} 2026b, \apjl, 999, L25, \dodoi{10.3847/2041-8213/ae468d}.
+
+\bibitem[{{Gaia Collaboration} {et~al.}}(2026){{Gaia Collaboration}, Jim{\'e}nez-Arranz, Fouesneau, {et~al.}}]{GaiaDR4MC2026}
+{Gaia Collaboration}, Jim{\'e}nez-Arranz, {\'O}., Fouesneau, M., McMillan, P.~J., Chemin, L., {et~al.} 2026, \aap, \dodoi{10.1051/0004-6361/202662982}.
+
+\bibitem[{Kochanek {et~al.}}(2008){Kochanek, Beacom, Kistler, {et~al.}}]{Kochanek2008}
+Kochanek, C.~S., Beacom, J.~F., Kistler, M.~D., Prieto, J.~L., Stanek, K.~Z., {et~al.} 2008, \apj, 684, 1336--1342, \dodoi{10.1086/590053}.
+
+\bibitem[{Kochanek {et~al.}}(2024){Kochanek, Neustadt, \& Stanek}]{Kochanek2024}
+Kochanek, C.~S., Neustadt, J.~M.~M., \& Stanek, K.~Z. 2024, \apj, 962, 145, \dodoi{10.3847/1538-4357/ad18d7}.
+
+\bibitem[{Lang}(2014){Lang}]{Lang2014}
+Lang, D. 2014, \aj, 147, 108, \dodoi{10.1088/0004-6256/147/5/108}.
+
+\bibitem[{Lovegrove \& Woosley}(2013){Lovegrove \& Woosley}]{Lovegrove2013}
+Lovegrove, E., \& Woosley, S.~E. 2013, \apj, 769, 109, \dodoi{10.1088/0004-637X/769/2/109}.
+
+\bibitem[{Mainzer {et~al.}}(2014){Mainzer, Bauer, Cutri, {et~al.}}]{Mainzer2014}
+Mainzer, A., Bauer, J., Cutri, R.~M., Grav, T., Masiero, J., {et~al.} 2014, \apj, 792, 30, \dodoi{10.1088/0004-637X/792/1/30}.
+
+\bibitem[{Meisner {et~al.}}(2017){Meisner, Lang, \& Schlegel}]{Meisner2017}
+Meisner, A.~M., Lang, D., \& Schlegel, D.~J. 2017, \aj, 154, 161, \dodoi{10.3847/1538-3881/aa894e}.
+
+\bibitem[{Meisner {et~al.}}(2023){Meisner, Caselden, Schlafly, \& Kiwy}]{Meisner2023}
+Meisner, A.~M., Caselden, D., Schlafly, E.~F., \& Kiwy, F. 2023, \aj, 165, 36, \dodoi{10.3847/1538-3881/aca2ab}.
+
+\bibitem[{Murakawa {et~al.}}(2026){Murakawa, {et~al.}}]{Murakawa2026}
+Murakawa, T., {et~al.} 2026, arXiv e-prints, arXiv:2610.30276, \doeprint{2610.30276}.
+
+\bibitem[{Neustadt {et~al.}}(2021){Neustadt, Kochanek, Stanek, {et~al.}}]{Neustadt2021}
+Neustadt, J.~M.~M., Kochanek, C.~S., Stanek, K.~Z., Basinger, C., Jayasinghe, T., {et~al.} 2021, \mnras, 508, 516--528, \dodoi{10.1093/mnras/stab2605}.
+
+\bibitem[{O'Connor \& Ott}(2011){O'Connor \& Ott}]{OConnor2011}
+O'Connor, E., \& Ott, C.~D. 2011, \apj, 730, 70, \dodoi{10.1088/0004-637X/730/2/70}.
+
+\bibitem[{Smartt}(2015){Smartt}]{Smartt2015}
+Smartt, S.~J. 2015, \pasa, 32, e016, \dodoi{10.1017/pasa.2015.17}.
+
+\bibitem[{Sukhbold {et~al.}}(2016){Sukhbold, Ertl, Woosley, Brown, \& Janka}]{Sukhbold2016}
+Sukhbold, T., Ertl, T., Woosley, S.~E., Brown, J.~M., \& Janka, H.-T. 2016, \apj, 821, 38, \dodoi{10.3847/0004-637X/821/1/38}.
+
+\bibitem[{Wilson}(2026){Wilson}]{Wilson2026a}
+Wilson, D. 2026.
+
+\bibitem[{Wright {et~al.}}(2010){Wright, Eisenhardt, Mainzer, {et~al.}}]{Wright2010}
+Wright, E.~L., Eisenhardt, P.~R.~M., Mainzer, A.~K., Ressler, M.~E., Cutri, R.~M., {et~al.} 2010, \aj, 140, 1868--1881, \dodoi{10.1088/0004-6256/140/6/1868}.
+
+\end{thebibliography}
