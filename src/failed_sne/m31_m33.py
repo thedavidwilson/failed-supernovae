@@ -477,9 +477,10 @@ def audit_m31_m33_unwise_coadd_survival(df_members: pd.DataFrame) -> tuple[pd.Da
 
     n_stable = int(df_diff["coadd_status"].isin({"COADD_BOLOMETRICALLY_STABLE", "COADD_IR_BRIGHTENING"}).sum())
     n_faders = int((df_diff["coadd_status"] == "COADD_FADE_CANDIDATE").sum())
+    n_monitored = max(n_stable + n_faders, 1)
     dw1 = df_diff["delta_w1_coadd_mag"].dropna()
     dsnr = df_diff["delta_snr"].dropna()
-    rate_bounds = compute_poisson_rate_limits(n_faders, max(n_stable, 1), baseline_years=9.8, credibility=0.99)
+    rate_bounds = compute_poisson_rate_limits(n_faders, n_monitored, baseline_years=9.8, credibility=0.99)
     summary = {
         "n_audited_in_unwise_coadds": int(len(df_diff)),
         "n_m31_audited": int((df_diff["galaxy"] == "M31").sum()),

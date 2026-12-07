@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, catalog, or manuscript in your research, please cite it using the metadata below."
 type: software
 title: "Searching for Failed Core-Collapse Supernovae in Gaia DR4 and Year-1 Rubin LSST Alerts"
-version: "1.0.1"
+version: "1.1.0"
 date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/thedavidwilson/failed-supernovae"
@@ -16,8 +16,11 @@ abstract: >-
   Year-1 Vera C. Rubin Observatory Legacy Survey of Space and Time (LSST)
   difference-image alerts in Pitt-Google BigQuery, archival ZTF and NEOWISE-R
   light curves, Monte Carlo injection-recovery completeness bounds, and
-  pre-template blind-spot closure. Conducted with the use of AI across pipeline
-  development, query construction, multimodal vetting, and documentation.
+  pre-template blind-spot closure, plus a Northern Local Group companion census
+  across M31 and M33 using 14-year incremental unWISE (AllWISE-NEO11) forced
+  difference photometry (blindly recovering M31-2014-DS1). Conducted with the use
+  of AI across pipeline development, query construction, multimodal vetting, and
+  documentation.
 keywords:
   - failed supernovae
   - core-collapse supernovae

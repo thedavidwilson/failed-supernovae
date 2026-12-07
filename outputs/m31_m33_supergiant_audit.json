@@ -217,14 +217,14 @@
     },
     "coadd_9p8yr_rate_bound": {
       "n_events": 1.0,
-      "n_monitored_supergiants": 1944.0,
+      "n_monitored_supergiants": 1945.0,
       "baseline_years": 9.8,
-      "exposure_star_years": 19051.2,
+      "exposure_star_years": 19061.0,
       "poisson_mu_99_upper": 7.4301,
       "poisson_mu_99_lower": 0.005,
       "poisson_mu_median": 1.6783,
-      "rate_per_star_yr_99_upper": 0.0003900084771709982,
-      "rate_per_star_yr_99_lower": 2.631089812476005e-07
+      "rate_per_star_yr_99_upper": 0.0003898079586737381,
+      "rate_per_star_yr_99_lower": 2.629737067071133e-07
     }
   },
   "m31_m33_single_exp_survival": {},
