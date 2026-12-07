@@ -43,9 +43,9 @@ UNWISE_RELEASES: list[tuple[str, float, str]] = [
     ("neo11", 2023.8, "2023-24 (NEO11)"),
 ]
 
-# Verified unWISE coadd_id tiles covering M31 and M33 disks (each 1.56 deg x 1.56 deg)
-M31_UNWISE_TILES = ["0098p408", "0118p408"]
-M33_UNWISE_TILES = ["0226p302", "0243p302"]
+# Verified unWISE coadd_id tiles covering full M31 and M33 disks (each 1.56 deg x 1.56 deg)
+M31_UNWISE_TILES = ["0098p408", "0118p408", "0101p424", "0121p424"]
+M33_UNWISE_TILES = ["0226p302", "0243p302", "0229p318"]
 
 # unWISE Vega zero point in nanomaggies (Lang 2014; Meisner et al. 2017)
 UNWISE_ZP_VEGA = 22.5
@@ -275,12 +275,19 @@ def audit_cohort_unwise_difference(
         except Exception:
             continue
 
+        allw_img, allw_var = compute_incremental_coadd(img_e0, n_e0, iv_e0, None, None, None)
         early_img, early_var = compute_incremental_coadd(img_e1, n_e1, iv_e1, img_e0, n_e0, iv_e0)
         late_img, late_var = compute_incremental_coadd(img_l1, n_l1, iv_l1, img_l0, n_l0, iv_l0)
         diff_img = late_img - early_img
         diff_var = np.where(
             np.isfinite(early_var) & np.isfinite(late_var),
             early_var + late_var,
+            np.nan,
+        )
+        diff14_img = late_img - allw_img
+        diff14_var = np.where(
+            np.isfinite(allw_var) & np.isfinite(late_var),
+            allw_var + late_var,
             np.nan,
         )
 
@@ -298,27 +305,31 @@ def audit_cohort_unwise_difference(
                 continue
 
             assigned.add(sid)
+            ap_a = forced_aperture_photometry(allw_img, allw_var, xf, yf)
             ap_e = forced_aperture_photometry(early_img, early_var, xf, yf)
             ap_l = forced_aperture_photometry(late_img, late_var, xf, yf)
             ap_d = forced_aperture_photometry(diff_img, diff_var, xf, yf)
+            ap_d14 = forced_aperture_photometry(diff14_img, diff14_var, xf, yf)
 
-            fe, fl = ap_e["flux_nmgy"], ap_l["flux_nmgy"]
+            fa, fe, fl = ap_a["flux_nmgy"], ap_e["flux_nmgy"], ap_l["flux_nmgy"]
             df_nmgy, df_err, dsnr = ap_d["flux_nmgy"], ap_d["flux_err_nmgy"], ap_d["snr"]
+            df14_nmgy, df14_err, dsnr14 = ap_d14["flux_nmgy"], ap_d14["flux_err_nmgy"], ap_d14["snr"]
 
-            if np.isfinite(fe) and np.isfinite(fl) and fe > 10.0 and fl > 10.0:
-                dw1_mag = float(-2.5 * np.log10(fl / fe))
-            else:
-                dw1_mag = np.nan
+            dw1_mag = float(-2.5 * np.log10(fl / fe)) if (np.isfinite(fe) and np.isfinite(fl) and fe > 10.0 and fl > 10.0) else np.nan
+            dw1_14_mag = float(-2.5 * np.log10(fl / fa)) if (np.isfinite(fa) and np.isfinite(fl) and fa > 10.0 and fl > 10.0) else np.nan
 
-            # Significant disappearance: negative difference flux at <= -5 sigma AND >= 50% flux drop
-            if np.isfinite(dsnr) and dsnr <= -5.0 and (np.isnan(dw1_mag) or dw1_mag >= 0.75):
-                status = "COADD_FADE_CANDIDATE"
-            elif np.isfinite(dsnr) and dsnr >= 5.0 and (np.isfinite(dw1_mag) and dw1_mag <= -0.50):
-                status = "COADD_IR_BRIGHTENING"
-            elif np.isfinite(dsnr):
-                status = "COADD_BOLOMETRICALLY_STABLE"
-            else:
-                status = "COADD_EDGE_OR_MASKED"
+            def _classify(snr_val: float, dw_val: float, f_ref: float) -> str:
+                # Require genuine baseline flux (> 50 nmgy, W1 < 18.25) + <= -5 sigma drop + >= 50% loss
+                if np.isfinite(snr_val) and snr_val <= -5.0 and np.isfinite(f_ref) and f_ref >= 50.0 and (np.isnan(dw_val) or dw_val >= 0.75):
+                    return "COADD_FADE_CANDIDATE"
+                if np.isfinite(snr_val) and snr_val >= 5.0 and np.isfinite(dw_val) and dw_val <= -0.50:
+                    return "COADD_IR_BRIGHTENING"
+                if np.isfinite(snr_val):
+                    return "COADD_BOLOMETRICALLY_STABLE"
+                return "COADD_EDGE_OR_MASKED"
+
+            status_10 = _classify(dsnr, dw1_mag, fe)
+            status_14 = _classify(dsnr14, dw1_14_mag, fa)
 
             records.append(
                 {
@@ -330,13 +341,19 @@ def audit_cohort_unwise_difference(
                     "bp_rp": float(row.get("bp_rp", np.nan)),
                     "absmag_g_est": float(row.get("absmag_g_est", np.nan)),
                     "coadd_id": coadd_id,
+                    "flux_allwise_nmgy": round(fa, 2) if np.isfinite(fa) else np.nan,
                     "flux_early_nmgy": round(fe, 2) if np.isfinite(fe) else np.nan,
                     "flux_late_nmgy": round(fl, 2) if np.isfinite(fl) else np.nan,
                     "delta_flux_nmgy": round(df_nmgy, 2) if np.isfinite(df_nmgy) else np.nan,
                     "delta_flux_err_nmgy": round(df_err, 2) if np.isfinite(df_err) else np.nan,
                     "delta_snr": round(dsnr, 2) if np.isfinite(dsnr) else np.nan,
                     "delta_w1_coadd_mag": round(dw1_mag, 4) if np.isfinite(dw1_mag) else np.nan,
-                    "coadd_status": status,
+                    "coadd_status": status_10,
+                    "delta_flux_14yr_nmgy": round(df14_nmgy, 2) if np.isfinite(df14_nmgy) else np.nan,
+                    "delta_flux_14yr_err_nmgy": round(df14_err, 2) if np.isfinite(df14_err) else np.nan,
+                    "delta_snr_14yr": round(dsnr14, 2) if np.isfinite(dsnr14) else np.nan,
+                    "delta_w1_14yr_mag": round(dw1_14_mag, 4) if np.isfinite(dw1_14_mag) else np.nan,
+                    "coadd_status_14yr": status_14,
                 }
             )
 

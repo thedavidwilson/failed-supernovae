@@ -56,19 +56,33 @@ M31_2014_DS1 = {
 
 def extract_m31_m33_supergiants(
     cfg: PipelineConfig,
-    max_per_galaxy: int = 1500,
+    max_per_galaxy: int = 12000,
+    g_max: float = 20.3,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Extract Gaia DR4 M31 & M33 supergiant candidates with per-galaxy ESA -> ARI TAP failover."""
+    """Extract Gaia DR4 M31 & M33 supergiant candidates (10,000+ deep disk sweep) with ESA -> ARI failover."""
     esa_url = cfg.gaia_dr4.tap_sync_url
     parts: list[pd.DataFrame] = []
     sources_used: dict[str, str] = {}
 
-    for gal_name, prob_col, (ra0, dec0, _dist_kpc, mu0), rad_deg, ag_fg in [
-        ("M31", "probability_m31", M31_CENTER, 1.20, 0.17),
-        ("M33", "probability_m33", M33_CENTER, 0.55, 0.12),
+    # Split M31 into 4 clean sub-cones covering the 4 unWISE disk tiles so ARI never times out
+    ari_subcones: dict[str, list[tuple[float, float, float, int]]] = {
+        "M31": [
+            (9.95, 40.65, 0.78, 3500),
+            (11.35, 40.85, 0.78, 3500),
+            (10.15, 41.95, 0.78, 3500),
+            (11.55, 42.05, 0.78, 3500),
+        ],
+        "M33": [
+            (23.4621, 30.6602, 0.75, 4500),
+        ],
+    }
+
+    for gal_name, prob_col, (_ra0, _dec0, _dist_kpc, mu0), ag_fg in [
+        ("M31", "probability_m31", M31_CENTER, 0.17),
+        ("M33", "probability_m33", M33_CENTER, 0.12),
     ]:
         df_g = pd.DataFrame()
-        # 1. Try ESA `gaiadr4.m31_m33_members` per galaxy so M31 is never starved by M33
+        # 1. Try ESA `gaiadr4.m31_m33_members` per galaxy
         try:
             adql_esa = f"""
             SELECT TOP {max_per_galaxy}
@@ -76,19 +90,19 @@ def extract_m31_m33_supergiants(
                 teff_gspphot, logg_gspphot, av_gspphot, ag_gspphot, absmag_g_gspphot
             FROM gaiadr4.m31_m33_members
             WHERE {prob_col} >= 0.5
-              AND absmag_g_gspphot <= -5.5
+              AND absmag_g_gspphot <= -4.3
             """
-            df_m = tap_query_df(adql_esa, tap_url=esa_url, timeout=25.0, min_delay=0.3)
+            df_m = tap_query_df(adql_esa, tap_url=esa_url, timeout=15.0, min_delay=0.3, max_attempts=1)
             if not df_m.empty:
                 ids = df_m["source_id"].astype("int64").tolist()
                 df_gs = query_by_source_ids(
                     ids,
-                    """
+                    f"""
                     SELECT source_id, ra, dec, parallax, parallax_error, pm, pmra, pmdec,
                            ruwe, phot_g_mean_mag, bp_rp, phot_variable_flag, phot_variable_best_class
                     FROM gaiadr4.gaia_source
-                    WHERE source_id IN ({id_list})
-                      AND phot_g_mean_mag BETWEEN 15.0 AND 19.2
+                    WHERE source_id IN ({{id_list}})
+                      AND phot_g_mean_mag BETWEEN 15.0 AND {g_max:.2f}
                     """,
                     tap_url=esa_url,
                     batch_size=1200,
@@ -101,24 +115,33 @@ def extract_m31_m33_supergiants(
         except Exception:
             df_g = pd.DataFrame()
 
-        # 2. Automatic failover to ARI Heidelberg live `gaiadr4.gaia_source` kinematic cone
+        # 2. Automatic failover to ARI Heidelberg live `gaiadr4.gaia_source` tiled kinematic cones
         if df_g.empty:
-            adql_ari = f"""
-            SELECT TOP {max_per_galaxy}
-                source_id, ra, dec, parallax, parallax_error,
-                pm, pmra, pmdec, ruwe,
-                phot_g_mean_mag, bp_rp,
-                phot_variable_flag, phot_variable_best_class
-            FROM gaiadr4.gaia_source
-            WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra0:.5f}, {dec0:.5f}, {rad_deg:.3f}))
-              AND phot_g_mean_mag BETWEEN 15.5 AND 19.0
-              AND bp_rp >= 0.60
-              AND (parallax IS NULL OR parallax < 0.25)
-              AND (pm IS NULL OR pm < 1.2)
-              AND (ruwe IS NULL OR ruwe < 1.4)
-            """
-            df_g = tap_query_df(adql_ari, tap_url=ARI_GAIA_TAP_URL, timeout=90.0, min_delay=0.4)
-            if not df_g.empty:
+            sub_dfs: list[pd.DataFrame] = []
+            for idx_c, (ra_c, dec_c, rad_c, top_n) in enumerate(ari_subcones[gal_name], 1):
+                adql_ari = f"""
+                SELECT TOP {top_n}
+                    source_id, ra, dec, parallax, parallax_error,
+                    pm, pmra, pmdec, ruwe,
+                    phot_g_mean_mag, bp_rp,
+                    phot_variable_flag, phot_variable_best_class
+                FROM gaiadr4.gaia_source
+                WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', {ra_c:.5f}, {dec_c:.5f}, {rad_c:.3f}))
+                  AND phot_g_mean_mag BETWEEN 15.5 AND {g_max:.2f}
+                  AND bp_rp >= 0.60
+                  AND (parallax IS NULL OR parallax < 0.25)
+                  AND (pm IS NULL OR pm < 1.2)
+                  AND (ruwe IS NULL OR ruwe < 1.4)
+                """
+                try:
+                    sub = tap_query_df(adql_ari, tap_url=ARI_GAIA_TAP_URL, timeout=60.0, min_delay=0.5)
+                    print(f"  [ARI {gal_name} cone {idx_c}/{len(ari_subcones[gal_name])}] rows={len(sub)}", flush=True)
+                    if not sub.empty:
+                        sub_dfs.append(sub)
+                except Exception as exc:
+                    print(f"  [ARI {gal_name} cone {idx_c}] skipped ({exc})", flush=True)
+            if sub_dfs:
+                df_g = pd.concat(sub_dfs, ignore_index=True).drop_duplicates(subset=["source_id"]).reset_index(drop=True)
                 df_g["galaxy"] = gal_name
                 sources_used[gal_name] = "ari_gaiadr4_kinematic_cones"
 
@@ -126,7 +149,7 @@ def extract_m31_m33_supergiants(
             df_g["absmag_g_est"] = pd.to_numeric(df_g["phot_g_mean_mag"], errors="coerce") - mu0 - ag_fg
             parts.append(df_g)
 
-    df_all = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    df_all = pd.concat(parts, ignore_index=True).drop_duplicates(subset=["source_id"]).reset_index(drop=True) if parts else pd.DataFrame()
     source_used = (
         next(iter(set(sources_used.values())))
         if len(set(sources_used.values())) == 1
@@ -469,7 +492,7 @@ def audit_m31_2014_ds1_unwise_coadd() -> tuple[pd.DataFrame, dict[str, Any]]:
 
 
 def audit_m31_m33_unwise_coadd_survival(df_members: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Run 10-year unWISE co-add difference photometry (2023-24 minus 2014-16) across all M31/M33 supergiants."""
+    """Run dual-baseline 10-yr (2014-16->2023-24) and 14-yr (2010 AllWISE->2023-24) unWISE co-add sweep."""
     tiles = M31_UNWISE_TILES + M33_UNWISE_TILES
     df_diff = audit_cohort_unwise_difference(df_members, tiles=tiles, band="w1")
     if df_diff.empty:
@@ -478,20 +501,42 @@ def audit_m31_m33_unwise_coadd_survival(df_members: pd.DataFrame) -> tuple[pd.Da
     n_stable = int(df_diff["coadd_status"].isin({"COADD_BOLOMETRICALLY_STABLE", "COADD_IR_BRIGHTENING"}).sum())
     n_faders = int((df_diff["coadd_status"] == "COADD_FADE_CANDIDATE").sum())
     n_monitored = max(n_stable + n_faders, 1)
+
+    n_stable_14 = int(df_diff["coadd_status_14yr"].isin({"COADD_BOLOMETRICALLY_STABLE", "COADD_IR_BRIGHTENING"}).sum())
+    n_faders_14 = int((df_diff["coadd_status_14yr"] == "COADD_FADE_CANDIDATE").sum())
+    n_monitored_14 = max(n_stable_14 + n_faders_14, 1)
+
     dw1 = df_diff["delta_w1_coadd_mag"].dropna()
     dsnr = df_diff["delta_snr"].dropna()
-    rate_bounds = compute_poisson_rate_limits(n_faders, n_monitored, baseline_years=9.8, credibility=0.99)
+    dw1_14 = df_diff["delta_w1_14yr_mag"].dropna()
+    dsnr_14 = df_diff["delta_snr_14yr"].dropna()
+
+    rate_bounds_10 = compute_poisson_rate_limits(n_faders, n_monitored, baseline_years=9.8, credibility=0.99)
+    rate_bounds_14 = compute_poisson_rate_limits(n_faders_14, n_monitored_14, baseline_years=13.3, credibility=0.99)
+
+    fader_rows = df_diff[
+        (df_diff["coadd_status"] == "COADD_FADE_CANDIDATE")
+        | (df_diff["coadd_status_14yr"] == "COADD_FADE_CANDIDATE")
+    ]
     summary = {
         "n_audited_in_unwise_coadds": int(len(df_diff)),
         "n_m31_audited": int((df_diff["galaxy"] == "M31").sum()),
         "n_m33_audited": int((df_diff["galaxy"] == "M33").sum()),
+        "tiles_audited": sorted(df_diff["coadd_id"].unique().tolist()),
         "n_bolometrically_stable_or_brightening": n_stable,
         "n_coadd_fade_candidates": n_faders,
+        "n_coadd_fade_candidates_14yr": n_faders_14,
+        "n_unique_fade_candidates_either_baseline": int(len(fader_rows)),
         "median_delta_w1_coadd_mag": round(float(dw1.median()), 4) if not dw1.empty else None,
         "mad_delta_w1_coadd_mag": round(float(np.median(np.abs(dw1 - dw1.median()))), 4) if not dw1.empty else None,
         "median_delta_snr": round(float(dsnr.median()), 3) if not dsnr.empty else None,
+        "median_delta_w1_14yr_mag": round(float(dw1_14.median()), 4) if not dw1_14.empty else None,
+        "mad_delta_w1_14yr_mag": round(float(np.median(np.abs(dw1_14 - dw1_14.median()))), 4) if not dw1_14.empty else None,
+        "median_delta_snr_14yr": round(float(dsnr_14.median()), 3) if not dsnr_14.empty else None,
         "status_counts": {str(k): int(v) for k, v in df_diff["coadd_status"].value_counts().items()},
-        "coadd_9p8yr_rate_bound": rate_bounds,
+        "status_counts_14yr": {str(k): int(v) for k, v in df_diff["coadd_status_14yr"].value_counts().items()},
+        "coadd_9p8yr_rate_bound": rate_bounds_10,
+        "coadd_13p3yr_rate_bound": rate_bounds_14,
     }
     return df_diff, summary
 

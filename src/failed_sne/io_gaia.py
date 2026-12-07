@@ -26,11 +26,12 @@ def tap_query_df(
     tap_url: str = "https://gea.esac.esa.int/tap-server/tap/sync",
     timeout: float = 120.0,
     min_delay: float = 0.55,
+    max_attempts: int = 5,
 ) -> pd.DataFrame:
     """Execute a synchronous ADQL query against ESA Gaia DR4 TAP with polite throttling & retry."""
     global _LAST_GAIA_REQ
     last_err: Exception | None = None
-    for attempt in range(5):
+    for attempt in range(max_attempts):
         elapsed = time.monotonic() - _LAST_GAIA_REQ
         if elapsed < min_delay:
             time.sleep(min_delay - elapsed)

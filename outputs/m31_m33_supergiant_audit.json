@@ -1,9 +1,9 @@
 {
   "gaia_extraction": {
     "catalog_source": "ari_gaiadr4_kinematic_cones",
-    "n_total": 2384,
-    "n_m31": 1500,
-    "n_m33": 884
+    "n_total": 10821,
+    "n_m31": 7211,
+    "n_m33": 3610
   },
   "m31_2014_ds1_unwise_coadd_benchmark": {
     "target": "M31-2014-DS1",
@@ -202,32 +202,97 @@
   },
   "m31_2014_ds1_single_exp_benchmark": {},
   "m31_m33_unwise_coadd_survival": {
-    "n_audited_in_unwise_coadds": 1945,
-    "n_m31_audited": 1080,
-    "n_m33_audited": 865,
-    "n_bolometrically_stable_or_brightening": 1944,
-    "n_coadd_fade_candidates": 1,
-    "median_delta_w1_coadd_mag": -0.001,
-    "mad_delta_w1_coadd_mag": 0.036,
-    "median_delta_snr": 0.01,
+    "n_audited_in_unwise_coadds": 10722,
+    "n_m31_audited": 7120,
+    "n_m33_audited": 3602,
+    "tiles_audited": [
+      "0098p408",
+      "0101p424",
+      "0118p408",
+      "0121p424",
+      "0226p302",
+      "0229p318",
+      "0243p302"
+    ],
+    "n_bolometrically_stable_or_brightening": 10717,
+    "n_coadd_fade_candidates": 5,
+    "n_coadd_fade_candidates_14yr": 12,
+    "n_unique_fade_candidates_either_baseline": 15,
+    "median_delta_w1_coadd_mag": 0.0031,
+    "mad_delta_w1_coadd_mag": 0.0594,
+    "median_delta_snr": -0.045,
+    "median_delta_w1_14yr_mag": 0.0519,
+    "mad_delta_w1_14yr_mag": 0.0706,
+    "median_delta_snr_14yr": -0.77,
     "status_counts": {
-      "COADD_BOLOMETRICALLY_STABLE": 1943,
-      "COADD_IR_BRIGHTENING": 1,
-      "COADD_FADE_CANDIDATE": 1
+      "COADD_BOLOMETRICALLY_STABLE": 10707,
+      "COADD_IR_BRIGHTENING": 10,
+      "COADD_FADE_CANDIDATE": 5
+    },
+    "status_counts_14yr": {
+      "COADD_BOLOMETRICALLY_STABLE": 10694,
+      "COADD_IR_BRIGHTENING": 16,
+      "COADD_FADE_CANDIDATE": 12
     },
     "coadd_9p8yr_rate_bound": {
-      "n_events": 1.0,
-      "n_monitored_supergiants": 1945.0,
+      "n_events": 5.0,
+      "n_monitored_supergiants": 10722.0,
       "baseline_years": 9.8,
-      "exposure_star_years": 19061.0,
+      "exposure_star_years": 105075.6,
+      "poisson_mu_99_upper": 14.1498,
+      "poisson_mu_99_lower": 1.0779,
+      "poisson_mu_median": 5.6702,
+      "rate_per_star_yr_99_upper": 0.00013466265632575985,
+      "rate_per_star_yr_99_lower": 1.0258597054428616e-05
+    },
+    "coadd_13p3yr_rate_bound": {
+      "n_events": 12.0,
+      "n_monitored_supergiants": 10722.0,
+      "baseline_years": 13.3,
+      "exposure_star_years": 142602.6,
+      "poisson_mu_99_upper": 24.1449,
+      "poisson_mu_99_lower": 4.9431,
+      "poisson_mu_median": 12.6682,
+      "rate_per_star_yr_99_upper": 0.00016931627590400462,
+      "rate_per_star_yr_99_lower": 3.4663580826161205e-05
+    },
+    "ztf_vetted_confirmed_fccsne": 1,
+    "ztf_vetted_unresolved_candidates": 0,
+    "vetted_13p3yr_rate_bound_n1": {
+      "n_events": 1.0,
+      "n_monitored_supergiants": 10722.0,
+      "baseline_years": 13.3,
+      "exposure_star_years": 142602.6,
       "poisson_mu_99_upper": 7.4301,
       "poisson_mu_99_lower": 0.005,
       "poisson_mu_median": 1.6783,
-      "rate_per_star_yr_99_upper": 0.0003898079586737381,
-      "rate_per_star_yr_99_lower": 2.629737067071133e-07
+      "rate_per_star_yr_99_upper": 5.2103744954721166e-05,
+      "rate_per_star_yr_99_lower": 3.515042378991888e-08
+    },
+    "vetted_13p3yr_missed_upper_n0": {
+      "n_events": 0.0,
+      "n_monitored_supergiants": 10721.0,
+      "baseline_years": 13.3,
+      "exposure_star_years": 142589.3,
+      "poisson_mu_99_upper": 4.6052,
+      "poisson_mu_99_lower": 0.0,
+      "poisson_mu_median": 0.6931,
+      "rate_per_star_yr_99_upper": 3.229674446811991e-05,
+      "rate_per_star_yr_99_lower": 0.0
+    },
+    "vetted_9p8yr_rate_bound_n1": {
+      "n_events": 1.0,
+      "n_monitored_supergiants": 10722.0,
+      "baseline_years": 9.8,
+      "exposure_star_years": 105075.6,
+      "poisson_mu_99_upper": 7.4301,
+      "poisson_mu_99_lower": 0.005,
+      "poisson_mu_median": 1.6783,
+      "rate_per_star_yr_99_upper": 7.071222529569301e-05,
+      "rate_per_star_yr_99_lower": 4.7704146572032764e-08
     }
   },
   "m31_m33_single_exp_survival": {},
   "figure": "fig8_m31_m33_supergiant_audit.png",
-  "data_footprint_mb": 11.879
+  "data_footprint_mb": 13.7138
 }
