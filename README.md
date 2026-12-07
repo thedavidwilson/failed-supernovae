@@ -29,6 +29,8 @@ Catching a star in the act of disappearing is hard because you are looking for a
 
 ## Explore the Project
 
+* **[Interactive Web Explorer (GitHub Pages)](https://thedavidwilson.github.io/failed-supernovae/)**: Searchable, sortable browser catalog of all 39 Southern Rubin faders, 15 M31/M33 fade candidates, and 16 Magellanic Be-disk faders, plus zoomable 300 DPI figures.
+
 * **[Paper 1: Southern Sky & Rubin LSST (`paper/main.pdf`, `v1.0.1`)](paper/main.pdf)** ([AASTeX `main.tex`](paper/main.tex) · [Precompiled `main.bbl`](paper/main.bbl) · [BibTeX](paper/references.bib) · [CDS MRT Catalog](paper/tab3_vetted_fader_candidates.mrt) · **[arXiv Submission Tarball (`paper/arxiv_submission.tar.gz`)](paper/arxiv_submission.tar.gz)** · [Submission Checklist](paper/SUBMISSION_CHECKLIST.md)): Full two-column Southern-sky paper, machine-readable candidate table, and turnkey arXiv/AAS upload archive.
 * **[Paper 2: 4-Galaxy Local Group 14-Year `unWISE` + Gaia DR4 Census (`paper_m31_m33/main.pdf`)](paper_m31_m33/main.pdf)** ([AASTeX `main.tex`](paper_m31_m33/main.tex) · [Precompiled `main.bbl`](paper_m31_m33/main.bbl) · [BibTeX](paper_m31_m33/references.bib) · **[arXiv Tarball (`paper_m31_m33/arxiv_submission_paper2.tar.gz`)](paper_m31_m33/arxiv_submission_paper2.tar.gz)**): Companion 4-galaxy Local Group manuscript (`16,356` unsaturated supergiants across M31, M33, LMC, and SMC; `217,534.8 star-yr`), ZTF vetting, Be-disk channel, and blind recovery of M31-2014-DS1 ($r_{99,\mathrm{missed}} < 2.12 \times 10^{-5}\text{ star}^{-1}\text{ yr}^{-1}$).
 * **[Detailed Results & Candidate Catalog](docs/results.md)**: Selection funnel, candidate tables, diagnostic plots, and follow-up priorities.

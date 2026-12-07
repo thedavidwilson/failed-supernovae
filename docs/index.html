@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Failed Supernovae Explorer | Gaia DR4 × Rubin LSST &amp; 14-Yr unWISE Local Group Census</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-card: #101726;
+      --bg-card-hover: #162035;
+      --border: #22304a;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 18% 8%, #132240 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1220px; margin: 0 auto; padding: 28px 20px 64px; }
+    header.hero {
+      padding: 36px 28px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(18, 29, 52, 0.92), rgba(10, 15, 28, 0.96));
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      margin-bottom: 24px;
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(56, 189, 248, 0.09); color: var(--accent);
+    }
+    .pill.purple { background: rgba(129, 140, 248, 0.12); color: #a5b4fc; }
+    .pill.green { background: rgba(52, 211, 153, 0.12); color: var(--green); }
+    h1 { margin: 0 0 10px; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 20px; color: var(--muted); max-width: 900px; font-size: 0.98rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 16px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
+      text-decoration: none; transition: all 0.16s ease; border: 1px solid var(--border);
+      color: var(--text); background: #162035;
+    }
+    .btn.primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .ai-note {
+      margin-top: 16px; padding: 10px 14px; border-left: 3px solid var(--accent-2);
+      background: rgba(129, 140, 248, 0.08); border-radius: 0 8px 8px 0;
+      font-size: 0.83rem; color: #c7d2fe;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px; margin-bottom: 28px;
+    }
+    .kpi {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-val { font-size: 1.48rem; font-weight: 700; margin: 4px 0 2px; color: #fff; }
+    .kpi-sub { font-size: 0.78rem; color: var(--accent); }
+    section.panel {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; margin-bottom: 26px;
+    }
+    section.panel h2 { margin: 0 0 6px; font-size: 1.25rem; }
+    .panel-desc { margin: 0 0 16px; color: var(--muted); font-size: 0.9rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: #0c1322; color: var(--muted); font-weight: 600; font-size: 0.86rem; cursor: pointer;
+    }
+    .tab-btn.active { background: #1d2d4a; color: #fff; border-color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .controls input, .controls select {
+      background: #0a101d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.86rem;
+    }
+    .controls input { flex: 1 1 240px; }
+    .count-pill { font-size: 0.82rem; color: var(--muted); margin-left: auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid #1a253a; text-align: left; white-space: nowrap; }
+    th {
+      background: #0d1526; color: #cbd5e1; font-weight: 600; cursor: pointer; user-select: none;
+      position: sticky; top: 0;
+    }
+    th:hover { color: var(--accent); }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    }
+    .tag.confirmed { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .tag.dust { background: rgba(251, 191, 36, 0.16); color: #fcd34d; }
+    .tag.reject { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; }
+    .tag.followup { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .tag.be { background: rgba(129, 140, 248, 0.18); color: #c7d2fe; }
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px;
+    }
+    .fig-card {
+      background: #0b1120; border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; cursor: zoom-in; transition: border-color 0.15s ease;
+    }
+    .fig-card:hover { border-color: var(--accent); }
+    .fig-card img { width: 100%; height: 210px; object-fit: contain; background: #fff; display: block; }
+    .fig-card .fig-body { padding: 12px 14px; }
+    .fig-card h3 { margin: 0 0 4px; font-size: 0.92rem; color: #fff; }
+    .fig-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+    .lightbox {
+      display: none; position: fixed; inset: 0; background: rgba(3, 6, 14, 0.92);
+      z-index: 999; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; flex-direction: column; gap: 10px; }
+    .lightbox img { max-width: 96vw; max-height: 84vh; border-radius: 8px; background: #fff; }
+    .lightbox-cap { color: #cbd5e1; font-size: 0.88rem; max-width: 900px; text-align: center; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 28px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge-row">
+        <span class="pill">Release v1.3.0</span>
+        <span class="pill purple">Paper 1: Gaia DR4 × Rubin LSST Year-1</span>
+        <span class="pill green">Paper 2: 4-Galaxy 14-Yr unWISE Census (16,356 Stars)</span>
+      </div>
+      <h1>Hunting Disappearing Massive Stars (Failed Supernovae) Across the Local Group</h1>
+      <p class="subtitle">
+        Interactive catalog and figure explorer for two reproducible companion studies: a Southern-sky <b>Gaia DR4 × Rubin LSST</b> Year-1 alert search (17.56M alerts screened; 39 vetted faders) and a unified 4-galaxy <b>14-year incremental unWISE</b> census across M31, M33, the LMC, and the SMC (16,356 unsaturated supergiants; 217,534.8 star-yr; blind recovery of <b>M31-2014-DS1</b> at &minus;88.0&sigma;).
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/thedavidwilson/failed-supernovae/blob/main/paper/main.pdf" target="_blank">Paper 1 PDF (Southern Rubin)</a>
+        <a class="btn primary" href="https://github.com/thedavidwilson/failed-supernovae/blob/main/paper_m31_m33/main.pdf" target="_blank">Paper 2 PDF (4-Galaxy Local Group)</a>
+        <a class="btn" href="https://github.com/thedavidwilson/failed-supernovae/releases/tag/v1.3.0" target="_blank">Release v1.3.0 &amp; arXiv Bundles</a>
+        <a class="btn" href="https://github.com/thedavidwilson/failed-supernovae" target="_blank">GitHub Repository</a>
+      </div>
+      <div class="ai-note">
+        <b>Note on the Use of AI:</b> This research was conducted with the use of AI across pipeline development, server-side ADQL/SQL query design, multimodal cutout vetting, archival analysis, and manuscript drafting. All catalogs, statistics, and 300 DPI figures are reproducibly generated from public astronomical survey archives.
+      </div>
+    </header>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <section class="panel">
+      <h2>Interactive Candidate Catalog Explorer</h2>
+      <p class="panel-desc">Switch between the three vetted survey cohorts, filter by disposition or galaxy, search by Gaia DR4 / Rubin ID, and click any column header to sort.</p>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="m31_m33">M31 &amp; M33 unWISE (15 Vetted)</button>
+        <button class="tab-btn" data-tab="rubin">Southern Rubin LSST (39 Vetted)</button>
+        <button class="tab-btn" data-tab="magellanic">LMC &amp; SMC Be-Disk Faders (16)</button>
+      </div>
+      <div class="controls">
+        <input id="search-input" type="search" placeholder="Search by source_id, diaObjectId, galaxy, or verdict..." />
+        <select id="filter-select"><option value="ALL">All Dispositions / Verdicts</option></select>
+        <span class="count-pill" id="row-count">Loading...</span>
+      </div>
+      <div class="table-wrap">
+        <table id="data-table">
+          <thead><tr id="table-head"></tr></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Publication Diagnostic Figures (300 DPI — Click to Zoom)</h2>
+      <p class="panel-desc">Key figures from Paper 1 (Southern Rubin LSST Year-1) and Paper 2 (4-Galaxy Local Group 14-Year unWISE Census).</p>
+      <div class="gallery" id="fig-gallery"></div>
+    </section>
+
+    <footer>
+      David Wilson (2026) · MIT License · Reproducible code &amp; archival catalogs at
+      <a href="https://github.com/thedavidwilson/failed-supernovae" target="_blank">github.com/thedavidwilson/failed-supernovae</a>
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lb-img" src="" alt="Zoomed figure" />
+    <div class="lightbox-cap" id="lb-cap"></div>
+  </div>
+
+  <script>
+    const FIGURES = [
+      {
+        src: "assets/p2_fig1_m31_m33_audit.png",
+        title: "Paper 2 Fig. 1 — M31 & M33 10,722-Star unWISE Audit",
+        cap: "Gaia DR4 CMD (7,211 M31 + 3,610 M33), 14-year incremental unWISE recovery of M31-2014-DS1 (96.6 sigma W1 peak), and 10,722-star 10-year difference SNR distribution."
+      },
+      {
+        src: "assets/p2_fig2_ds1_cutouts.png",
+        title: "Paper 2 Fig. 2 — M31-2014-DS1 & Brightening Hypergiant Cutouts",
+        cap: "unWISE W1 co-add difference cutouts (-88.0 sigma negative core on M31-2014-DS1 with W1-W2 cooling from +0.36 to +2.14 mag; +616.3 sigma positive core on M31 hypergiant Gaia DR4 369120145234465024)."
+      },
+      {
+        src: "assets/p2_fig3_magellanic_audit.png",
+        title: "Paper 2 Fig. 3 — LMC & SMC 14-Year unWISE Audit (5,699 Stars)",
+        cap: "Dual-baseline stability across 5,699 LMC & SMC supergiants (74,932.2 star-yr). All 16 raw fade flags are hot blue Be/gamma Cas disk-dissipation variables; 0 cool supergiants vanished."
+      },
+      {
+        src: "assets/fig1_sky_footprint.png",
+        title: "Paper 1 Fig. 1 — Southern Rubin Year-1 Footprint & Watchlists",
+        cap: "123,158 active Rubin HEALPix-9 pixels (1,615.09 deg^2, dec in [-51.14, +10.17] deg) versus the 6,267-star Magellanic supergiant watchlist."
+      },
+      {
+        src: "assets/fig5_archival_baselines.png",
+        title: "Paper 1 Fig. 5 — 12.5-Year ZTF + NEOWISE-R Outlier Resolution",
+        cap: "4-harmonic Fourier fits resolving all 4 surviving Southern Rubin outliers into 1 dusty supergiant/AGB (P=288.8 d) and 3 stroboscopically aliased RRab pulsators."
+      },
+      {
+        src: "assets/fig6_completeness.png",
+        title: "Paper 1 Fig. 6 — 35,000-Trial Injection-Recovery Completeness",
+        cap: "Single-visit Rubin sensitivity window (15.9 <= G <= 21.8 mag), Year-1 rate bounds, and Year-10 f_FccSN < 0.27 forecast."
+      },
+      {
+        src: "assets/fig7_pretemplate.png",
+        title: "Paper 1 Fig. 7 — 2017–2025 Pre-Template Blind-Spot Closure",
+        cap: "47,355 Rubin reference templates vs. Gaia DR4 AB predictions plus 200 massive supergiants in NEOWISE-R (0 pre-template vanishings)."
+      }
+    ];
+
+    const SCHEMAS = {
+      m31_m33: {
+        filterKey: "verdict",
+        cols: [
+          { key: "source_id", label: "Gaia DR4 source_id" },
+          { key: "galaxy", label: "Gal." },
+          { key: "g_mag", label: "G [mag]", num: true },
+          { key: "m_g0", label: "M_G0", num: true },
+          { key: "snr_10yr", label: "10-yr SNR", num: true },
+          { key: "snr_14yr", label: "14-yr SNR", num: true },
+          { key: "diff_peak_off_arcsec", label: "PSF Off [\"]", num: true },
+          { key: "n_ztf_2023_25", label: "ZTF 23-25", num: true },
+          { key: "verdict", label: "Resolution", tag: true }
+        ]
+      },
+      rubin: {
+        filterKey: "disposition",
+        cols: [
+          { key: "diaObjectId", label: "Rubin diaObjectId" },
+          { key: "source_id", label: "Gaia DR4 source_id" },
+          { key: "cohort", label: "Cohort" },
+          { key: "g_mag", label: "G [mag]", num: true },
+          { key: "bp_rp", label: "BP-RP", num: true },
+          { key: "f_drop", label: "Frac Drop", num: true },
+          { key: "p_artifact", label: "P(art)", num: true },
+          { key: "p_clean", label: "P(clean)", num: true },
+          { key: "disposition", label: "Disposition", tag: true }
+        ]
+      },
+      magellanic: {
+        filterKey: "galaxy",
+        cols: [
+          { key: "source_id", label: "Gaia DR4 source_id" },
+          { key: "galaxy", label: "Gal." },
+          { key: "g_mag", label: "G [mag]", num: true },
+          { key: "bp_rp", label: "BP-RP", num: true },
+          { key: "m_g0", label: "M_G0", num: true },
+          { key: "delta_w1_10yr", label: "10-yr dW1", num: true },
+          { key: "delta_w1_14yr", label: "14-yr dW1", num: true },
+          { key: "gaia_class", label: "Gaia Class" },
+          { key: "verdict", label: "Resolution", tag: true }
+        ]
+      }
+    };
+
+    let DATA = null;
+    let activeTab = "m31_m33";
+    let sortCol = null;
+    let sortAsc = true;
+
+    function tagClass(val) {
+      const s = String(val || "");
+      if (s.includes("CONFIRMED_FCCSN")) return "confirmed";
+      if (s.includes("DUST")) return "dust";
+      if (s.includes("FOLLOWUP")) return "followup";
+      if (s.includes("BE_DISK")) return "be";
+      return "reject";
+    }
+
+    function openLightbox(src, cap) {
+      document.getElementById("lb-img").src = src;
+      document.getElementById("lb-cap").textContent = cap;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function getRows() {
+      if (!DATA) return [];
+      if (activeTab === "rubin") return DATA.rubin_candidates;
+      if (activeTab === "magellanic") return DATA.magellanic_candidates;
+      return DATA.m31_m33_candidates;
+    }
+
+    function populateFilter() {
+      const sel = document.getElementById("filter-select");
+      const fk = SCHEMAS[activeTab].filterKey;
+      const vals = [...new Set(getRows().map(r => r[fk]).filter(Boolean))].sort();
+      sel.innerHTML = `<option value="ALL">All (${vals.length} groups)</option>` +
+        vals.map(v => `<option value="${v}">${v}</option>`).join("");
+    }
+
+    function renderTable() {
+      const schema = SCHEMAS[activeTab];
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const fv = document.getElementById("filter-select").value;
+      let rows = getRows().filter(r => {
+        if (fv !== "ALL" && String(r[schema.filterKey]) !== fv) return false;
+        if (!q) return true;
+        return Object.values(r).some(v => String(v ?? "").toLowerCase().includes(q));
+      });
+
+      if (sortCol) {
+        rows = [...rows].sort((a, b) => {
+          const av = a[sortCol], bv = b[sortCol];
+          if (av == null && bv == null) return 0;
+          if (av == null) return 1;
+          if (bv == null) return -1;
+          const cmp = (typeof av === "number" && typeof bv === "number")
+            ? av - bv
+            : String(av).localeCompare(String(bv));
+          return sortAsc ? cmp : -cmp;
+        });
+      }
+
+      document.getElementById("row-count").textContent = `Showing ${rows.length} of ${getRows().length} targets`;
+      const head = document.getElementById("table-head");
+      head.innerHTML = schema.cols.map(c => {
+        const arrow = sortCol === c.key ? (sortAsc ? " ▲" : " ▼") : "";
+        return `<th class="${c.num ? "num" : ""}" data-col="${c.key}">${c.label}${arrow}</th>`;
+      }).join("");
+
+      head.querySelectorAll("th").forEach(th => {
+        th.onclick = () => {
+          const k = th.dataset.col;
+          if (sortCol === k) sortAsc = !sortAsc;
+          else { sortCol = k; sortAsc = true; }
+          renderTable();
+        };
+      });
+
+      const body = document.getElementById("table-body");
+      body.innerHTML = rows.map(r => {
+        return "<tr>" + schema.cols.map(c => {
+          const v = r[c.key];
+          if (v === null || v === undefined || v === "") return `<td class="${c.num ? "num" : ""}">—</td>`;
+          if (c.tag) return `<td><span class="tag ${tagClass(v)}">${v}</span></td>`;
+          return `<td class="${c.num ? "num" : ""}">${v}</td>`;
+        }).join("") + "</tr>";
+      }).join("");
+    }
+
+    async function init() {
+      const resp = await fetch("data/explorer_data.json");
+      DATA = await resp.json();
+      const k = DATA.kpis;
+      const cards = [
+        { label: "Rubin Year-1 Alerts", val: k.rubin_alerts_screened, sub: "39 deep faders vetted" },
+        { label: "Local Group 14-Yr Census", val: k.local_group_supergiants_14yr, sub: "M31 + M33 + LMC + SMC" },
+        { label: "Combined 14-Yr Exposure", val: k.local_group_exposure_star_yr, sub: "star-years (27 unWISE tiles)" },
+        { label: "Blind FccSN Recoveries", val: "1 (M31-2014-DS1)", sub: "-88.0σ drop · 0 false positives" },
+        { label: "LG Uncataloged Limit (99%)", val: k.lg_r99_missed, sub: "0 missed collapses" },
+        { label: "Southern Rubin Y1 Limit", val: k.rubin_y1_r99_corr, sub: "35,000 injection trials" }
+      ];
+      document.getElementById("kpi-grid").innerHTML = cards.map(c =>
+        `<div class="kpi"><div class="kpi-label">${c.label}</div><div class="kpi-val">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`
+      ).join("");
+
+      document.getElementById("fig-gallery").innerHTML = FIGURES.map(f => `
+        <div class="fig-card" onclick="openLightbox('${f.src}', ${JSON.stringify(f.title + ' — ' + f.cap)})">
+          <img src="${f.src}" alt="${f.title}" loading="lazy" />
+          <div class="fig-body"><h3>${f.title}</h3><p>${f.cap}</p></div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeTab = btn.dataset.tab;
+          sortCol = null;
+          document.getElementById("search-input").value = "";
+          populateFilter();
+          renderTable();
+        };
+      });
+
+      document.getElementById("search-input").addEventListener("input", renderTable);
+      document.getElementById("filter-select").addEventListener("change", renderTable);
+      populateFilter();
+      renderTable();
+    }
+    init();
+  </script>
+</body>
+</html>
