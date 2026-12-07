@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, catalog, or manuscript in your research, please cite it using the metadata below."
 type: software
 title: "Searching for Failed Core-Collapse Supernovae in Gaia DR4 and Year-1 Rubin LSST Alerts"
-version: "1.2.0"
+version: "1.3.0"
 date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/thedavidwilson/failed-supernovae"

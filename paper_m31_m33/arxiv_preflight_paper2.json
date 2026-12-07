@@ -4,7 +4,7 @@
   "missing_citations": [],
   "brace_and_env_check": {
     "brace_depth_end": 0,
-    "environments_matched": 14
+    "environments_matched": 15
   },
   "figures": {
     "fig1_m31_m33_supergiant_audit.png": {
@@ -26,14 +26,25 @@
         300.0,
         300.0
       ]
+    },
+    "fig3_magellanic_unwise_coadd_audit.png": {
+      "size": [
+        4710,
+        1440
+      ],
+      "dpi": [
+        300.0,
+        300.0
+      ]
     }
   },
-  "tarball_bytes": 1237670,
+  "tarball_bytes": 2324268,
   "members": [
     "main.tex",
     "main.bbl",
     "00README.XXX",
     "fig1_m31_m33_supergiant_audit.png",
-    "fig2_outliers_cutouts_and_curves.png"
+    "fig2_outliers_cutouts_and_curves.png",
+    "fig3_magellanic_unwise_coadd_audit.png"
   ]
 }
