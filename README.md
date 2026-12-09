@@ -4,7 +4,7 @@ A Southern-sky astronomy project cross-matching **ESA Gaia DR4** luminous superg
 
 <!-- WATCHLIST_DELTA_STATUS:START -->
 > **Weekly Watchlist Delta Monitor (`failed-sne watch-delta`):** Each week, an automated Pitt-Google BigQuery delta monitor scans the Rubin LSST alert stream for new `alerts_v*` tables, checks 2,389 Magellanic HEALPix-9 pixels for difference-imaging template activation south of Dec = -51.14°, and flags newly arrived deep persistent Southern stellar faders (≥25% flux drop).
-> - **Last run (`2026-12-09T04:52:10Z`, watermark MJD `61382.34238`, 0.85 GB scanned):** 1 new deep persistent Southern fader(s): `diaObjectId 170587116616548513` (RA 9.7233°, Dec -43.0183°, G=18.76, drop=26%).
+> - **Last run (`2026-12-09T04:52:10Z`, watermark MJD `61382.34238`, 0.85 GB scanned):** 1 new deep persistent Southern fader(s): `diaObjectId 170587116616548513` (RA 9.7233°, Dec -43.0183°, G=18.76, drop=26%, vetted: rejected as Gaia DR4 QSO/AGN).
 > - **Past findings:** None to date (prior runs with no findings omitted).
 <!-- WATCHLIST_DELTA_STATUS:END -->
 

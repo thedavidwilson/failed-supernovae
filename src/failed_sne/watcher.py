@@ -67,6 +67,9 @@ def _format_candidate_brief(cand: dict[str, Any]) -> str:
         details.append(f"G={float(g_mag):.2f}")
     if drop is not None:
         details.append(f"drop={float(drop) * 100:.0f}%")
+    vetting_note = str(cand.get("vetting_note") or "").strip()
+    if vetting_note:
+        details.append(vetting_note)
     if details:
         parts.append(f"({', '.join(details)})")
     return " ".join(parts)

@@ -797,10 +797,10 @@ def cmd_inject_recover(n_trials: int = 400, run_ai_audit: bool = True) -> None:
 
 
 @app.command("watch-delta")
-def cmd_watch_delta(dry_check_only: bool = False) -> None:
+def cmd_watch_delta(dry_check_only: bool = False, auto_git_sync: bool = True) -> None:
     """Run an incremental BigQuery delta check for LMC/SMC template activation & new Southern faders."""
     cfg = load_config()
-    report = run_watchlist_delta(cfg, dry_check_only=dry_check_only)
+    report = run_watchlist_delta(cfg, dry_check_only=dry_check_only, auto_git_sync=auto_git_sync)
     fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
     report["data_footprint_mb"] = fp["total_mb"]
     console.print_json(data=report)
