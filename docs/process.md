@@ -1,6 +1,6 @@
 # Process & Pipeline
 
-[← Back to Project Overview](../README.md) · [Results & Candidate Catalog](results.md) · [The Science](science.md)
+[← Back to Project Overview](../README.md) · [Results & Candidate Catalog](results.md) · [The Science](science.md) · [Acronyms](acronyms.md)
 
 > **Note on the Use of AI:** This work was conducted with the use of AI across pipeline engineering, server-side query construction, `ModelRouter` multimodal vetting, and documentation.
 

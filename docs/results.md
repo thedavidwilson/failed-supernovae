@@ -1,6 +1,6 @@
 # Results & Candidate Catalog
 
-[← Back to Project Overview](../README.md) · [Process & Pipeline](process.md) · [The Science](science.md)
+[← Back to Project Overview](../README.md) · [Process & Pipeline](process.md) · [The Science](science.md) · [Acronyms](acronyms.md)
 
 > **Note on the Use of AI:** This work was conducted with the use of AI across pipeline development, multimodal candidate triage, data analysis, and documentation. All catalog statistics and figures below are reproducibly generated from public survey data.
 

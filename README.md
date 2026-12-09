@@ -42,6 +42,7 @@ Catching a star in the act of disappearing is hard because you are looking for a
 * **[Detailed Results & Candidate Catalog](docs/results.md)**: Selection funnel, candidate tables, diagnostic plots, and follow-up priorities.
 * **[Process, Queries & Model Router](docs/process.md)**: Server-side Gaia ADQL & BigQuery SQL filters, light-curve/XP modeling, and how [`src/model_router.py`](src/model_router.py) routes each stage to the right Gemini tier without burning frontier quota on routine steps.
 * **[The Science](docs/science.md)**: Core-collapse black hole formation, piecewise fading vs. selective dust extinction, Gaia DR4 crowded-field (`SIF`) deblending, and selection biases.
+* **[Acronyms & Glossary](docs/acronyms.md)**: Plain-English alphabetical reference of every astronomy, survey, statistical, and software acronym used across the repository and papers.
 
 ## Quickstart
 
