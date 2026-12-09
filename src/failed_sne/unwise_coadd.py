@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 from astropy.io import fits
 from astropy.wcs import WCS
+from photutils.aperture import ApertureStats, CircularAnnulus, CircularAperture, aperture_photometry
 
 NERSC_UNWISE_BASE = "https://portal.nersc.gov/project/cosmo/data/unwise"
 
@@ -154,7 +155,7 @@ def forced_aperture_photometry(
     r_in: float = 4.5,
     r_out: float = 7.5,
 ) -> dict[str, float]:
-    """Measure local-annulus background-subtracted forced aperture flux and SNR at pixel `(x, y)`."""
+    """Measure local-annulus background-subtracted forced aperture flux and SNR via `photutils.aperture`."""
     ny, nx = img.shape
     ix, iy = int(round(x)), int(round(y))
     pad = int(np.ceil(r_out)) + 2
@@ -163,24 +164,30 @@ def forced_aperture_photometry(
 
     sub_img = img[iy - pad : iy + pad + 1, ix - pad : ix + pad + 1]
     sub_var = var[iy - pad : iy + pad + 1, ix - pad : ix + pad + 1]
+    pos = (x - (ix - pad), y - (iy - pad))
+    nan_mask = ~np.isfinite(sub_img)
 
-    yy, xx = np.mgrid[iy - pad : iy + pad + 1, ix - pad : ix + pad + 1]
-    rr = np.hypot(xx - x, yy - y)
+    ap = CircularAperture(pos, r=r_ap)
+    ann = CircularAnnulus(pos, r_in=r_in, r_out=r_out)
+    ap_stats = ApertureStats(sub_img, ap, mask=nan_mask)
+    ann_stats = ApertureStats(sub_img, ann, mask=nan_mask)
 
-    ap_mask = (rr <= r_ap) & np.isfinite(sub_img)
-    ann_mask = (rr >= r_in) & (rr <= r_out) & np.isfinite(sub_img)
-    if ap_mask.sum() < 5 or ann_mask.sum() < 12:
+    n_ap = float(ap_stats.sum_aper_area.value)
+    n_ann = float(ann_stats.sum_aper_area.value)
+    if n_ap < 5.0 or n_ann < 12.0 or not np.isfinite(ann_stats.median):
         return {"flux_nmgy": np.nan, "flux_err_nmgy": np.nan, "snr": np.nan, "bkg_per_pix": np.nan}
 
-    bkg = float(np.median(sub_img[ann_mask]))
-    bkg_mad = float(1.4826 * np.median(np.abs(sub_img[ann_mask] - bkg)))
-    n_ap = float(ap_mask.sum())
-    flux = float(np.sum(sub_img[ap_mask] - bkg))
+    bkg = float(ann_stats.median)
+    bkg_mad = float(ann_stats.mad_std) if np.isfinite(ann_stats.mad_std) else 0.0
+
+    err_img = np.where(np.isfinite(sub_var) & (sub_var > 0), np.sqrt(sub_var), 0.0)
+    phot = aperture_photometry(sub_img - bkg, ap, error=err_img, mask=nan_mask, method="center")
+    flux = float(phot["aperture_sum"][0])
+    formal_err = float(phot["aperture_sum_err"][0]) if np.isfinite(phot["aperture_sum_err"][0]) else 0.0
 
     # Combine formal pixel variance with local empirical annulus scatter (captures crowding noise)
-    formal_var = float(np.nansum(sub_var[ap_mask])) if np.isfinite(sub_var[ap_mask]).any() else 0.0
-    empirical_var = (bkg_mad**2) * (n_ap + (n_ap**2) / float(ann_mask.sum()))
-    flux_err = float(np.sqrt(max(formal_var, empirical_var, 1e-6)))
+    empirical_var = (bkg_mad**2) * (n_ap + (n_ap**2) / n_ann)
+    flux_err = float(np.sqrt(max(formal_err**2, empirical_var, 1e-6)))
     snr = flux / flux_err if flux_err > 0 else np.nan
     return {
         "flux_nmgy": flux,

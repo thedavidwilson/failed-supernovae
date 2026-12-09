@@ -17,9 +17,12 @@ import io
 import time
 from typing import Any
 
+import astropy.units as u
 import httpx
 import numpy as np
 import pandas as pd
+from astropy.coordinates import SkyCoord
+from astropy.io import ascii as astropy_ascii
 from astropy.io.votable import parse as parse_votable
 from scipy.signal import lombscargle
 
@@ -32,31 +35,21 @@ WISE_VEGA_TO_AB = {"W1": 2.699, "W2": 3.339}
 
 
 def angular_sep_arcsec(ra1: np.ndarray | float, dec1: np.ndarray | float, ra0: float, dec0: float) -> np.ndarray:
-    """Small-angle tangent-plane angular separation in arcseconds."""
-    dra = (np.asarray(ra1, dtype=np.float64) - float(ra0)) * np.cos(np.deg2rad(float(dec0))) * 3600.0
-    ddec = (np.asarray(dec1, dtype=np.float64) - float(dec0)) * 3600.0
-    return np.hypot(dra, ddec)
+    """Exact spherical angular separation in arcseconds via `astropy.coordinates.SkyCoord`."""
+    c1 = SkyCoord(ra=np.asarray(ra1, dtype=np.float64) * u.deg, dec=np.asarray(dec1, dtype=np.float64) * u.deg)
+    c0 = SkyCoord(ra=float(ra0) * u.deg, dec=float(dec0) * u.deg)
+    return np.asarray(c1.separation(c0).arcsec, dtype=np.float64)
 
 
 def parse_ipac_ascii_table(text: str) -> pd.DataFrame:
-    """Parse an IPAC ASCII table (`outfmt=1` from IRSA Gator) into a DataFrame."""
-    col_names: list[str] = []
-    data_rows: list[list[str]] = []
-    for raw_ln in text.splitlines():
-        ln = raw_ln.strip()
-        if not ln or ln.startswith("\\"):
-            continue
-        if ln.startswith("|"):
-            if not col_names:
-                col_names = [tok.strip() for tok in ln.strip("|").split("|")]
-            continue
-        if col_names:
-            toks = ln.split()
-            if len(toks) == len(col_names):
-                data_rows.append(toks)
-    if not col_names or not data_rows:
-        return pd.DataFrame(columns=col_names)
-    df = pd.DataFrame(data_rows, columns=col_names)
+    """Parse an IPAC ASCII table (`outfmt=1` from IRSA Gator) via `astropy.io.ascii`."""
+    if not text or not text.strip():
+        return pd.DataFrame()
+    try:
+        tbl = astropy_ascii.read(text, format="ipac")
+        df = tbl.to_pandas()
+    except Exception:
+        return pd.DataFrame()
     for col in df.columns:
         if col not in {"moon_masked", "cc_flags", "ph_qual", "clon", "clat"}:
             cleaned = df[col].replace({"null": np.nan, "NULL": np.nan})

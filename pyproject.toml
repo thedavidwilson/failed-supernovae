@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "failed-supernovae"
-version = "1.0.1"
+version = "1.3.1"
 description = "Hunting Disappearing Massive Stars (Failed Supernovae) in the Magellanic Clouds & Southern Sky with Gaia DR4, Pitt-Google BigQuery Rubin Alerts, Piecewise vs. Dust Light-Curve Modeling, and Gemini Multimodal Stamp Vetting."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -14,13 +14,16 @@ authors = [
 ]
 dependencies = [
     "astropy>=6.1.0",
+    "astroquery>=0.4.7",
     "db-dtypes>=1.3.0",
+    "dust-extinction>=1.5",
     "google-cloud-bigquery>=3.25.0",
     "google-genai>=3.5.0",
     "httpx>=0.27.0",
     "matplotlib>=3.9.0",
     "numpy>=1.26.0",
     "pandas>=2.2.0",
+    "photutils>=1.13.0",
     "pillow>=10.4.0",
     "pyarrow>=17.0.0",
     "pydantic>=2.9.0",

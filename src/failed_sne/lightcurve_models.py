@@ -15,7 +15,9 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
+import astropy.units as u
 import numpy as np
+from dust_extinction.parameter_averages import O94
 from scipy.optimize import least_squares
 from scipy.stats import chi2 as chi2_dist
 
@@ -44,40 +46,11 @@ def njy_to_mag(flux_njy: float | np.ndarray, floor_njy: float = 1.0) -> float | 
 
 
 def ccm89_odonnell_k_lambda(wavelength_um: float, r_v: float = 3.1) -> float:
-    """Return A(lambda)/A(V) using Cardelli+89 with O'Donnell (1994) optical coefficients."""
-    x = 1.0 / wavelength_um  # inverse microns
-    if 0.3 <= x < 1.1:
-        a = 0.574 * (x**1.61)
-        b = -0.527 * (x**1.61)
-    elif 1.1 <= x <= 3.3:
-        y = x - 1.82
-        a = (
-            1.0
-            + 0.104 * y
-            - 0.609 * (y**2)
-            + 0.701 * (y**3)
-            + 1.137 * (y**4)
-            - 1.718 * (y**5)
-            - 0.827 * (y**6)
-            + 1.647 * (y**7)
-            - 0.505 * (y**8)
-        )
-        b = (
-            1.952 * y
-            + 2.908 * (y**2)
-            - 3.989 * (y**3)
-            - 7.985 * (y**4)
-            + 11.102 * (y**5)
-            + 5.491 * (y**6)
-            - 10.805 * (y**7)
-            + 3.347 * (y**8)
-        )
-    else:
-        # Near-UV fallback (3.3 < x <= 8)
-        y = x
-        a = 1.752 - 0.316 * y - 0.104 / ((y - 4.67) ** 2 + 0.341)
-        b = -3.090 + 1.825 * y + 1.206 / ((y - 4.62) ** 2 + 0.263)
-    return max(0.05, float(a + b / r_v))
+    """Return A(lambda)/A(V) using `dust_extinction.parameter_averages.O94` (Cardelli+89 / O'Donnell 1994)."""
+    rv_clamped = float(np.clip(r_v, 2.0, 6.0))
+    model = O94(Rv=rv_clamped)
+    val = float(model(float(wavelength_um) * u.um))
+    return max(0.05, val)
 
 
 def piecewise_fader_profile(t: np.ndarray, t0: float, dt: float) -> np.ndarray:
