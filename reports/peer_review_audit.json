@@ -7,25 +7,67 @@
     "uncited_bib_entries": [],
     "missing_bib_entries": []
   },
+  "library_reuse_checks": {
+    "pyproject_found": true,
+    "n_declared_dependencies": 23,
+    "pinned_astro_libraries": {
+      "archive_io": [
+        "astropy",
+        "astroquery"
+      ],
+      "orbital_solar": [],
+      "stats_diff": []
+    },
+    "unpinned_declared_astro_libraries": [],
+    "missing_from_pyproject_imports": [],
+    "reinvented_wheel_flags": [
+      {
+        "rule": "hand_rolled_spherical_sep",
+        "file": "src\\failed_sne\\archival_baseline.py",
+        "line": 37,
+        "snippet": "def angular_sep_arcsec(",
+        "recommended_library": "astropy.coordinates.SkyCoord.separation",
+        "description": "Custom flat-sky angular separation helper detected; prefer `astropy.coordinates.SkyCoord.separation` / `spherical_offsets_to`."
+      },
+      {
+        "rule": "hand_rolled_spherical_sep",
+        "file": "scripts\\check_prior_discovery.py",
+        "line": 48,
+        "snippet": "def angular_sep_arcsec(",
+        "recommended_library": "astropy.coordinates.SkyCoord.separation",
+        "description": "Custom flat-sky angular separation helper detected; prefer `astropy.coordinates.SkyCoord.separation` / `spherical_offsets_to`."
+      }
+    ]
+  },
   "static_code_flags": [],
   "prose_results": [
     {
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 0,
-      "sentence_count": 32,
-      "mean_sentence_words": 30.1,
-      "stdev_sentence_words": 20.8,
+      "sentence_count": 38,
+      "mean_sentence_words": 35.1,
+      "stdev_sentence_words": 27.8,
       "duplicate_sentences": [],
       "file_path": "README.md"
     },
     {
       "flagged_words": [],
       "flagged_phrases": [],
+      "em_dashes": 4,
+      "sentence_count": 98,
+      "mean_sentence_words": 23.8,
+      "stdev_sentence_words": 6.3,
+      "duplicate_sentences": [],
+      "file_path": "docs\\acronyms.md"
+    },
+    {
+      "flagged_words": [],
+      "flagged_phrases": [],
       "em_dashes": 5,
-      "sentence_count": 22,
-      "mean_sentence_words": 39.2,
-      "stdev_sentence_words": 35.3,
+      "sentence_count": 23,
+      "mean_sentence_words": 42.0,
+      "stdev_sentence_words": 35.9,
       "duplicate_sentences": [],
       "file_path": "docs\\process.md"
     },
@@ -33,9 +75,9 @@
       "flagged_words": [],
       "flagged_phrases": [],
       "em_dashes": 34,
-      "sentence_count": 47,
-      "mean_sentence_words": 39.4,
-      "stdev_sentence_words": 46.2,
+      "sentence_count": 55,
+      "mean_sentence_words": 40.1,
+      "stdev_sentence_words": 43.5,
       "duplicate_sentences": [],
       "file_path": "docs\\results.md"
     },
@@ -44,8 +86,8 @@
       "flagged_phrases": [],
       "em_dashes": 0,
       "sentence_count": 24,
-      "mean_sentence_words": 28.0,
-      "stdev_sentence_words": 18.2,
+      "mean_sentence_words": 28.1,
+      "stdev_sentence_words": 18.3,
       "duplicate_sentences": [],
       "file_path": "docs\\science.md"
     },

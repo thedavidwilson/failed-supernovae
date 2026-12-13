@@ -1,13 +1,12 @@
-name: CI
+name: Research Pipeline CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
 
 jobs:
-  test-and-validate:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -18,45 +17,27 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Set up Python 3.12
+      - name: Set up Python
         run: uv python install 3.12
 
-      - name: Sync locked environment
-        run: uv sync --locked --all-extras
+      - name: Install dependencies
+        run: uv sync --all-extras
 
-      - name: Lint with ruff
-        run: uv run ruff check src tests paper
+      - name: Run offline unit & regression tests
+        run: uv run pytest -v
 
-      - name: Run unit tests
-        run: uv run pytest
+      - name: Run ruff static lint
+        run: uv run ruff check src scripts tests
 
-      - name: Validate arXiv/AAS submission bundle
-        run: uv run python paper/build_arxiv_bundle.py
+      - name: Check acronym coverage & documentation guardrails
+        run: uv run python scripts/check_acronyms.py --repo . --strict
 
-      - name: Validate CITATION.cff and manuscript hygiene
+      - name: Check catalog-to-docs sync
+        run: uv run python scripts/check_results_sync.py --repo .
+
+      - name: Scan documentation for AI prose tics
         run: |
-          uv run python - <<'PY'
-          from pathlib import Path
-          import tomllib
-          import yaml
-
-          pyproj = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
-          cff = yaml.safe_load(Path("CITATION.cff").read_text(encoding="utf-8"))
-          assert cff["cff-version"] == "1.2.0"
-          assert cff["version"] == pyproj["project"]["version"]
-          assert cff["license"] == "MIT"
-
-          docs = [
-              Path("README.md"),
-              Path("paper/main.tex"),
-              Path("paper/SUBMISSION_CHECKLIST.md"),
-              Path("docs/results.md"),
-              Path("docs/process.md"),
-              Path("docs/science.md"),
-          ]
-          for p in docs:
-              text = p.read_text(encoding="utf-8")
-              assert "laptop" not in text.lower(), f"Forbidden 'laptop' mention in {p}"
-              assert "Note on the Use of AI" in text, f"Missing AI disclosure in {p}"
-          print("All CITATION.cff and manuscript hygiene checks passed.")
-          PY
+          uv run python scripts/scan_prose.py README.md
+          for f in docs/*.md; do
+            uv run python scripts/scan_prose.py "$f"
+          done

@@ -1,0 +1,1302 @@
+#ASDF 1.0.0
+#ASDF_STANDARD 1.6.0
+%YAML 1.1
+%TAG ! tag:stsci.edu:asdf/
+--- !core/asdf-1.1.0
+asdf_library: !core/software-1.0.0 {author: The ASDF Developers, homepage: 'http://github.com/asdf-format/asdf',
+  name: asdf, version: 6.0.0}
+history:
+  extensions:
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://astropy.org/astropy/extensions/units-1.3.0
+    software: !core/software-1.0.0 {name: asdf-astropy, version: 0.11.0}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://asdf-format.org/astronomy/gwcs/extensions/gwcs-1.4.0
+    manifest_software: !core/software-1.0.0 {name: asdf_wcs_schemas, version: 0.5.0}
+    software: !core/software-1.0.0 {name: gwcs, version: 1.0.3}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://asdf-format.org/transform/extensions/transform-1.7.0
+    manifest_software: !core/software-1.0.0 {name: asdf_transform_schemas, version: 0.6.0}
+    software: !core/software-1.0.0 {name: asdf-astropy, version: 0.11.0}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://asdf-format.org/core/extensions/core-1.6.0
+    manifest_software: !core/software-1.0.0 {name: asdf_standard, version: 1.5.0}
+    software: !core/software-1.0.0 {name: asdf, version: 6.0.0}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://stsci.edu/datamodels/roman/extensions/datamodels-2.2.0
+    manifest_software: !core/software-1.0.0 {name: rad, version: 1.2.1}
+    software: !core/software-1.0.0 {name: roman_datamodels, version: 1.2.0}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://asdf-format.org/astronomy/extensions/astronomy-1.2.0
+    manifest_software: !core/software-1.0.0 {name: asdf_standard, version: 1.5.0}
+    software: !core/software-1.0.0 {name: asdf-astropy, version: 0.11.0}
+  - !core/extension_metadata-1.0.0
+    extension_class: asdf.extension._manifest.ManifestExtension
+    extension_uri: asdf://asdf-format.org/astronomy/coordinates/extensions/coordinates-1.0.0
+    manifest_software: !core/software-1.0.0 {name: asdf_coordinates_schemas, version: 0.5.1}
+    software: !core/software-1.0.0 {name: asdf-astropy, version: 0.11.0}
+roman: !<asdf://stsci.edu/datamodels/roman/tags/wfi_wcs-2.2.0>
+  meta:
+    calibration_software_name: ''
+    calibration_software_version: 1.2.0
+    coordinates: {reference_frame: ICRS}
+    ephemeris: {ephemeris_reference_frame: ICRS/BCRS, spatial_x: 102753013.96686915,
+      spatial_y: 98635058.60048407, spatial_z: 42799919.43674156, time: 61353.498611111114,
+      type: DEFINITIVE, velocity_x: -22.3777572624308, velocity_y: 18.930204604861252,
+      velocity_z: 8.295323897705398}
+    exposure:
+      data_problem: '?'
+      effective_exposure_time: 66.41188
+      end_time: !time/time-1.4.0 2026-11-09T11:59:10.091
+      engineering_quality: OK
+      exposure_time: 66.41188
+      frame_time: 3.16247
+      hga_move: false
+      ma_table_id: SCI1049
+      ma_table_name: IM_66_6_V2
+      ma_table_number: 1049
+      nresultants: 6
+      read_pattern:
+      - [1]
+      - [2, 3]
+      - [4, 5, 6, 7, 8, 9]
+      - [17, 18, 19, 20]
+      - [21]
+      start_time: !time/time-1.4.0 2026-11-09T11:58:00.517
+      truncated: false
+      type: WFI_IMAGE
+    file_date: !time/time-1.4.0 {base_format: datetime, value: '2026-12-05T14:02:12.576'}
+    filename: r0100601001001001001_0001_wfi01_f213_wcs.asdf
+    instrument: {data_encoding_offset: 4000, detector: WFI01, l1_data_encoding_offset_removed: true,
+      l1_reference_read_added: true, name: WFI, optical_element: F213}
+    model_type: ImageModel
+    observation: {execution_plan: 1, exposure: 1, observation: 1, observation_id: '0100601001001001001031010001',
+      pass: 1, program: 1006, segment: 1, visit: 1, visit_file_activity: '01', visit_file_group: 3,
+      visit_file_sequence: 1, visit_id: '0100601001001001001', wfi_parallel: false}
+    origin: STSCI/SOC
+    pointing:
+      bam_quaternion: [-0.18541749359303772, 0.6841636922799866, -0.17893482160935997,
+        0.6822922576514541]
+      dec_v1: -69.37849205302872
+      pa_aperture: 82.04019757887139
+      pa_v3: 140.73699123728025
+      pointing_engineering_source: CALCULATED
+      quaternion: [0.7103946802087066, 0.36287537392841945, -0.5859934597736661, 0.14238162251376457]
+      ra_v1: 81.8480556304998
+      target_aperture: WFI_CEN
+      target_dec: -69.4499448165414
+      target_ra: 80.30641737997631
+    prd_version: PRDOPSRSOC-017-003
+    product_type: l2
+    program: {category: COM, investigator_name: 'Bellini, Andrea', science_category: None,
+      subcategory: WFI, title: 'CAR-138: WFI photometric and astrometric performance'}
+    sdf_software_version: 2026.4.2
+    telescope: ROMAN
+    velocity_aberration: {dec_reference: -69.37449172157089, ra_reference: 80.39305009666927,
+      scale_factor: 0.9999916412900008}
+    visit:
+      dither:
+        executed_pattern: []
+        primary_name: NONE
+        subpixel_name: NONE
+      internal_target: false
+      nexposures: 1
+      start_time: !time/time-1.4.0 2026-11-09T11:02:45.183
+      type: PRIME_TARGETED_FIXED
+      wfi_acm_z_defocus_size: 0
+    wcs_fit_results:
+      <rot>: 0.0021743855918433946
+      <scale>: 0.9999541422751814
+      center: [-0.0243125570673404, -1.2393524521843247]
+      fitgeom: general
+      mae: 0.012705540961308793
+      matrix:
+      - [0.9999486295503465, 2.096986564988377e-05]
+      - [-5.492684213120545e-05, 0.9999596538785402]
+      n_detector: 1
+      nmatches: 11627
+      proper: true
+      proper_rot: 0.0021743855918433946
+      rmse: 0.015420004480441991
+      rot: [0.003147237907960736, 0.0012015332757260536]
+      scale: [0.999948631058903, 0.9999596540984168]
+      shift: [0.030417702140093154, -0.020963300583662976]
+      skew: -0.0019457046322346877
+      status: SUCCESS
+    wcsinfo: {aperture_name: WFI01_FULL, dec_ref: -69.37772015887145, ra_ref: 80.37936325323666,
+      roll_ref: 142.11269581064693, s_region: POLYGON ICRS  80.231085950 -69.448096760
+        80.577363293 -69.431175820 80.528321367 -69.306901192 80.184511058 -69.324375211,
+      v2_ref: 1454.084, v3_ref: -1163.304, v3yangle: -60.17427689758176, vparity: -1}
+  wcs_l2: !<tag:stsci.edu:gwcs/wcs-1.4.0>
+    name: FIT-LVL2-GAIADR3_S3
+    pixel_shape: null
+    steps:
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [x, y]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:x', 'custom:y']
+        name: detector
+        unit: [!unit/unit-1.0.0 pixel, !unit/unit-1.0.0 pixel]
+      transform: !transform/compose-1.4.0
+        bounding_box: !transform/property/bounding_box-1.2.0
+          ignore: []
+          intervals:
+            x: [-0.5, 4087.5]
+            y: [-0.5, 4087.5]
+          order: F
+        forward:
+        - !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/concatenate-1.4.0
+              forward:
+              - &id001 !transform/shift-1.4.0
+                inputs: [x]
+                offset: 1.0
+                outputs: [y]
+              - *id001
+              inputs: [x0, x1]
+              outputs: [y0, y1]
+            - !transform/concatenate-1.4.0
+              forward:
+              - !transform/shift-1.4.0
+                inputs: [x]
+                offset: -2044.5
+                outputs: [y]
+              - !transform/shift-1.4.0
+                inputs: [x]
+                offset: -2044.5
+                outputs: [y]
+              inputs: [x0, x1]
+              outputs: [y0, y1]
+            inputs: [x0, x1]
+            outputs: [y0, y1]
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/remap_axes-1.5.0
+                inputs: [x0, x1]
+                mapping: [0, 1, 0, 1]
+                outputs: [x0, x1, x2, x3]
+              - !transform/concatenate-1.4.0
+                forward:
+                - !transform/polynomial-1.3.0
+                  coefficients: !core/ndarray-1.1.0
+                    data:
+                    - [0.0, 0.000329679259, -5.88163704e-09, -4.13462138e-12, -3.1193014e-16,
+                      4.99708856e-19]
+                    - [0.110242573, 1.42208487e-07, -3.1498263e-12, 1.82362627e-16,
+                      -1.58793621e-19, 0.0]
+                    - [-3.09458235e-08, -5.08804706e-13, 1.81748047e-16, 1.66276369e-19,
+                      0.0, 0.0]
+                    - [-7.99210271e-12, 1.63488493e-16, -1.08522729e-19, 0.0, 0.0,
+                      0.0]
+                    - [-8.58587501e-17, -4.57945147e-20, 0.0, 0.0, 0.0, 0.0]
+                    - [7.06914739e-19, 0.0, 0.0, 0.0, 0.0, 0.0]
+                    datatype: float64
+                    shape: [6, 6]
+                  domain:
+                  - &id013 [-1, 1]
+                  - &id014 [-1, 1]
+                  inputs: [x, y]
+                  outputs: [z]
+                  window:
+                  - &id015 [-1, 1]
+                  - &id016 [-1, 1]
+                - !transform/polynomial-1.3.0
+                  coefficients: !core/ndarray-1.1.0
+                    data:
+                    - [0.0, 0.108143968, 2.06210608e-07, -7.09441512e-12, 9.24708098e-16,
+                      1.75261041e-19]
+                    - [0.000296848126, -1.7777199e-08, -1.66509343e-12, -2.43315804e-16,
+                      1.49544865e-19, 0.0]
+                    - [7.12658368e-08, -4.94975842e-12, -4.66292813e-16, -1.89606177e-19,
+                      0.0, 0.0]
+                    - [1.68211159e-13, -2.36004516e-16, 4.30834149e-19, 0.0, 0.0,
+                      0.0]
+                    - [3.43354661e-16, -5.89599185e-20, 0.0, 0.0, 0.0, 0.0]
+                    - [-2.59342043e-19, 0.0, 0.0, 0.0, 0.0, 0.0]
+                    datatype: float64
+                    shape: [6, 6]
+                  domain:
+                  - &id017 [-1, 1]
+                  - &id018 [-1, 1]
+                  inputs: [x, y]
+                  outputs: [z]
+                  window:
+                  - &id019 [-1, 1]
+                  - &id020 [-1, 1]
+                inputs: [x0, y0, x1, y1]
+                outputs: [z0, z1]
+              inputs: [x0, x1]
+              inverse: !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 1, 0, 1]
+                  outputs: [x0, x1, x2, x3]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, -0.0276539941, 5.33068729e-06, 2.92311246e-08, 2.14944166e-11,
+                        -3.09125122e-13]
+                      - [9.07098089, -0.000108412781, 2.50767352e-08, -1.48137756e-11,
+                        1.0381216e-13, 0.0]
+                      - [2.35556103e-05, 1.70573488e-09, -1.08711827e-11, -9.98542558e-14,
+                        0.0, 0.0]
+                      - [5.48937791e-08, -1.23809924e-11, 6.57310878e-14, 0.0, 0.0,
+                        0.0]
+                      - [5.49969289e-12, 3.12027208e-14, 0.0, 0.0, 0.0, 0.0]
+                      - [-3.94614341e-13, 0.0, 0.0, 0.0, 0.0, 0.0]
+                      datatype: float64
+                      shape: [6, 6]
+                    domain:
+                    - &id021 [-1, 1]
+                    - &id022 [-1, 1]
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - &id023 [-1, 1]
+                    - &id024 [-1, 1]
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, 9.24700866, -0.000163103184, 5.75790171e-08, -6.69439926e-11,
+                        -1.02399745e-13]
+                      - [-0.0249014921, 1.52652304e-05, 1.03460443e-08, 1.76298005e-11,
+                        -9.54286108e-14, 0.0]
+                      - [-5.43255226e-05, 3.80212357e-08, 2.51733435e-11, 1.18400426e-13,
+                        0.0, 0.0]
+                      - [-1.71691912e-09, 1.58788399e-11, -2.59124803e-13, 0.0, 0.0,
+                        0.0]
+                      - [-2.21230681e-11, 3.59228053e-14, 0.0, 0.0, 0.0, 0.0]
+                      - [1.47511356e-13, 0.0, 0.0, 0.0, 0.0, 0.0]
+                      datatype: float64
+                      shape: [6, 6]
+                    domain:
+                    - &id025 [-1, 1]
+                    - &id026 [-1, 1]
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - &id027 [-1, 1]
+                    - &id028 [-1, 1]
+                  inputs: [x0, y0, x1, y1]
+                  outputs: [z0, z1]
+                inputs: [x0, x1]
+                outputs: [z0, z1]
+              outputs: [z0, z1]
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/remap_axes-1.5.0
+                inputs: [x0, x1]
+                mapping: [0, 1, 0, 1]
+                outputs: [x0, x1, x2, x3]
+              - !transform/concatenate-1.4.0
+                forward:
+                - !transform/polynomial-1.3.0
+                  coefficients: !core/ndarray-1.1.0
+                    data:
+                    - [0.0, -0.8660220003723347]
+                    - [-0.5000058948363508, 0.0]
+                    datatype: float64
+                    shape: [2, 2]
+                  domain:
+                  - &id029 [-1, 1]
+                  - &id030 [-1, 1]
+                  inputs: [x, y]
+                  outputs: [z]
+                  window:
+                  - &id031 [-1, 1]
+                  - &id032 [-1, 1]
+                - !transform/polynomial-1.3.0
+                  coefficients: !core/ndarray-1.1.0
+                    data:
+                    - [0.0, 0.5000058948363508]
+                    - [-0.8660220003723347, 0.0]
+                    datatype: float64
+                    shape: [2, 2]
+                  domain:
+                  - &id033 [-1, 1]
+                  - &id034 [-1, 1]
+                  inputs: [x, y]
+                  outputs: [z]
+                  window:
+                  - &id035 [-1, 1]
+                  - &id036 [-1, 1]
+                inputs: [x0, y0, x1, y1]
+                outputs: [z0, z1]
+              inputs: [x0, x1]
+              inverse: !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 1, 0, 1]
+                  outputs: [x0, x1, x2, x3]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, -0.8660220003723347]
+                      - [-0.5000058948363508, 0.0]
+                      datatype: float64
+                      shape: [2, 2]
+                    domain:
+                    - &id037 [-1, 1]
+                    - &id038 [-1, 1]
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - &id039 [-1, 1]
+                    - &id040 [-1, 1]
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, 0.5000058948363508]
+                      - [-0.8660220003723347, 0.0]
+                      datatype: float64
+                      shape: [2, 2]
+                    domain:
+                    - &id041 [-1, 1]
+                    - &id042 [-1, 1]
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - &id043 [-1, 1]
+                    - &id044 [-1, 1]
+                  inputs: [x0, y0, x1, y1]
+                  outputs: [z0, z1]
+                inputs: [x0, x1]
+                outputs: [z0, z1]
+              outputs: [z0, z1]
+            inputs: [x0, x1]
+            outputs: [z0, z1]
+          inputs: [x0, x1]
+          outputs: [z0, z1]
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/shift-1.4.0
+            inputs: [x]
+            offset: 1454.084
+            outputs: [y]
+          - !transform/shift-1.4.0
+            inputs: [x]
+            offset: -1163.304
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        inputs: [x, y]
+        outputs: [v2, v3]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/scale-1.4.0
+            factor: 0.9999916412900008
+            inputs: [x]
+            name: dva_scale_v2
+            outputs: [y]
+          - !transform/scale-1.4.0
+            factor: 0.9999916412900008
+            inputs: [x]
+            name: dva_scale_v3
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/shift-1.4.0
+            inputs: [x]
+            name: dva_v2_shift
+            offset: 0.012154266470413722
+            outputs: [y]
+          - !transform/shift-1.4.0
+            inputs: [x]
+            name: dva_v3_shift
+            offset: -0.009723720776858947
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        inputs: [v2, v3]
+        name: DVA_Correction
+        outputs: [v2, v3]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3vacorr
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/compose-1.4.0
+                  forward:
+                  - !transform/compose-1.4.0
+                    forward:
+                    - !transform/compose-1.4.0
+                      forward:
+                      - &id004 !transform/concatenate-1.4.0
+                        forward:
+                        - &id002 !transform/scale-1.4.0
+                          factor: 0.0002777777777777778
+                          inputs: [x]
+                          name: arcsec_to_deg_1D
+                          outputs: [y]
+                        - *id002
+                        inputs: [x0, x1]
+                        name: arcsec_to_deg_2D
+                        outputs: [y0, y1]
+                      - &id005 !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+                        inputs: [lon, lat]
+                        name: s2c
+                        outputs: [x, y, z]
+                        transform_type: spherical_to_cartesian
+                        wrap_lon_at: 180
+                      inputs: [x0, x1]
+                      outputs: [x, y, z]
+                    - &id006 !transform/rotate_sequence_3d-1.2.0
+                      angles: [0.40391222222222223, 0.32314000000000004, 142.11269581064693]
+                      axes_order: zyx
+                      inputs: [x, y, z]
+                      name: det_to_optic_axis
+                      outputs: [x, y, z]
+                      rotation_type: cartesian
+                    inputs: [x0, x1]
+                    outputs: [x, y, z]
+                  - &id007 !transform/compose-1.4.0
+                    forward:
+                    - !transform/divide-1.4.0
+                      forward:
+                      - !transform/remap_axes-1.5.0
+                        inputs: [x0, x1, x2]
+                        mapping: [0, 1, 2]
+                        name: xyz
+                        outputs: [x0, x1, x2]
+                      - !transform/remap_axes-1.5.0
+                        inputs: [x0, x1, x2]
+                        mapping: [0, 0, 0]
+                        n_inputs: 3
+                        name: xxx
+                        outputs: [x0, x1, x2]
+                      inputs: [x0, x1, x2]
+                      outputs: [x0, x1, x2]
+                    - !transform/remap_axes-1.5.0
+                      inputs: [x0, x1, x2]
+                      mapping: [1, 2]
+                      name: xtyt
+                      outputs: [x0, x1]
+                    inputs: [x0, x1, x2]
+                    name: Cartesian 3D to TAN
+                    outputs: [x0, x1]
+                  inputs: [x0, x1]
+                  outputs: [x0, x1]
+                - !transform/affine-1.5.0
+                  inputs: [x, y]
+                  matrix: !core/ndarray-1.1.0
+                    data:
+                    - [0.9999486295503501, 2.0969865657112553e-05]
+                    - [-5.492684211035217e-05, 0.9999596538785366]
+                    datatype: float64
+                    shape: [2, 2]
+                  name: tp_affine
+                  outputs: [x, y]
+                  translation: !core/ndarray-1.1.0
+                    data: [1.4746918147879022e-07, -1.016329491995991e-07]
+                    datatype: float64
+                    shape: [2]
+                inputs: [x0, x1]
+                outputs: [x, y]
+              - &id008 !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 0, 1]
+                  name: xtyt2xyz
+                  outputs: [x0, x1, x2]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/constant-1.6.0
+                    dimensions: 1
+                    inputs: [x]
+                    name: one
+                    outputs: [y]
+                    value: 1.0
+                  - !transform/identity-1.4.0
+                    inputs: [x0, x1]
+                    n_dims: 2
+                    name: I(2D)
+                    outputs: [x0, x1]
+                  inputs: [x, x0, x1]
+                  outputs: [y, x0, x1]
+                inputs: [x0, x1]
+                name: TAN to cartesian 3D
+                outputs: [y, x0, x1]
+              inputs: [x0, x1]
+              outputs: [y, x0, x1]
+            - &id009 !transform/rotate_sequence_3d-1.2.0
+              angles: [-142.11269581064693, -0.32314000000000004, -0.40391222222222223]
+              axes_order: xyz
+              inputs: [x, y, z]
+              name: optic_axis_to_det
+              outputs: [x, y, z]
+              rotation_type: cartesian
+            inputs: [x0, x1]
+            outputs: [x, y, z]
+          - &id010 !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+            inputs: [x, y, z]
+            name: c2s
+            outputs: [lon, lat]
+            transform_type: cartesian_to_spherical
+            wrap_lon_at: 180
+          inputs: [x0, x1]
+          outputs: [lon, lat]
+        - &id011 !transform/concatenate-1.4.0
+          forward:
+          - &id003 !transform/scale-1.4.0
+            factor: 3600.0
+            inputs: [x]
+            name: deg_to_arcsec_1D
+            outputs: [y]
+          - *id003
+          inputs: [x0, x1]
+          name: deg_to_arcsec_2D
+          outputs: [y0, y1]
+        inputs: [x0, x1]
+        inverse: !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/compose-1.4.0
+                  forward:
+                  - !transform/compose-1.4.0
+                    forward:
+                    - !transform/compose-1.4.0
+                      forward:
+                      - !transform/compose-1.4.0
+                        forward:
+                        - *id004
+                        - *id005
+                        inputs: [x0, x1]
+                        outputs: [x, y, z]
+                      - *id006
+                      inputs: [x0, x1]
+                      outputs: [x, y, z]
+                    - *id007
+                    inputs: [x0, x1]
+                    outputs: [x0, x1]
+                  - !transform/affine-1.5.0
+                    inputs: [x, y]
+                    matrix: !core/ndarray-1.1.0
+                      data:
+                      - [1.0000513719367352, -2.0971789050072757e-05]
+                      - [5.493188009691673e-05, 1.000040346597378]
+                      datatype: float64
+                      shape: [2, 2]
+                    name: tp_affine_inv
+                    outputs: [x, y]
+                    translation: !core/ndarray-1.1.0
+                      data: [-1.474788886810227e-07, 1.016289489838858e-07]
+                      datatype: float64
+                      shape: [2]
+                  inputs: [x0, x1]
+                  outputs: [x, y]
+                - *id008
+                inputs: [x0, x1]
+                outputs: [y, x0, x1]
+              - *id009
+              inputs: [x0, x1]
+              outputs: [x, y, z]
+            - *id010
+            inputs: [x0, x1]
+            outputs: [lon, lat]
+          - *id011
+          inputs: [x0, x1]
+          name: Inverse Roman V2-V3 tangent-plane linear correction. v1
+          outputs: [y0, y1]
+        name: Roman V2-V3 tangent-plane linear correction. v1
+        outputs: [y0, y1]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3corr
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/concatenate-1.4.0
+              forward:
+              - !transform/scale-1.4.0
+                factor: 0.0002777777777777778
+                inputs: [x]
+                outputs: [y]
+              - !transform/scale-1.4.0
+                factor: 0.0002777777777777778
+                inputs: [x]
+                outputs: [y]
+              inputs: [x0, x1]
+              outputs: [y0, y1]
+            - !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+              inputs: [lon, lat]
+              outputs: [x, y, z]
+              transform_type: spherical_to_cartesian
+              wrap_lon_at: 180
+            inputs: [x0, x1]
+            outputs: [x, y, z]
+          - !transform/rotate_sequence_3d-1.2.0
+            angles: [0.40391222222222223, 0.32314000000000004, 142.11269581064693,
+              -69.37772015887145, -80.37936325323666]
+            axes_order: zyxyz
+            inputs: [x, y, z]
+            outputs: [x, y, z]
+            rotation_type: cartesian
+          inputs: [x0, x1]
+          outputs: [x, y, z]
+        - !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+          inputs: [x, y, z]
+          outputs: [lon, lat]
+          transform_type: cartesian_to_spherical
+          wrap_lon_at: 360
+        inputs: [v2, v3]
+        name: v23tosky
+        outputs: [ra, dec]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/celestial_frame-1.2.0>
+        axes_names: [lon, lat]
+        axes_order: [0, 1]
+        axis_physical_types: [pos.eq.ra, pos.eq.dec]
+        name: world
+        reference_frame: !<tag:astropy.org:astropy/coordinates/frames/icrs-1.1.0>
+          frame_attributes: {}
+        unit: [!unit/unit-1.0.0 deg, !unit/unit-1.0.0 deg]
+      transform: null
+  wcs_l1: !<tag:stsci.edu:gwcs/wcs-1.4.0>
+    name: FIT-LVL2-GAIADR3_S3
+    pixel_shape: null
+    steps:
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [x, y]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:x', 'custom:y']
+        name: detector
+        unit: [!unit/unit-1.0.0 pixel, !unit/unit-1.0.0 pixel]
+      transform: !transform/compose-1.4.0
+        bounding_box: !transform/property/bounding_box-1.2.0
+          ignore: []
+          intervals:
+            x0: [-0.5, 4095.5]
+            x1: [-0.5, 4095.5]
+          order: F
+        forward:
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/shift-1.4.0
+            inputs: [x]
+            offset: -4.0
+            outputs: [y]
+          - !transform/shift-1.4.0
+            inputs: [x]
+            offset: -4.0
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        - !transform/compose-1.4.0
+          bounding_box: !transform/property/bounding_box-1.2.0
+            ignore: []
+            intervals:
+              x: [-0.5, 4087.5]
+              y: [-0.5, 4087.5]
+            order: F
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/concatenate-1.4.0
+                forward:
+                - &id012 !transform/shift-1.4.0
+                  inputs: [x]
+                  offset: 1.0
+                  outputs: [y]
+                - *id012
+                inputs: [x0, x1]
+                outputs: [y0, y1]
+              - !transform/concatenate-1.4.0
+                forward:
+                - !transform/shift-1.4.0
+                  inputs: [x]
+                  offset: -2044.5
+                  outputs: [y]
+                - !transform/shift-1.4.0
+                  inputs: [x]
+                  offset: -2044.5
+                  outputs: [y]
+                inputs: [x0, x1]
+                outputs: [y0, y1]
+              inputs: [x0, x1]
+              outputs: [y0, y1]
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 1, 0, 1]
+                  outputs: [x0, x1, x2, x3]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, 0.000329679259, -5.88163704e-09, -4.13462138e-12, -3.1193014e-16,
+                        4.99708856e-19]
+                      - [0.110242573, 1.42208487e-07, -3.1498263e-12, 1.82362627e-16,
+                        -1.58793621e-19, 0.0]
+                      - [-3.09458235e-08, -5.08804706e-13, 1.81748047e-16, 1.66276369e-19,
+                        0.0, 0.0]
+                      - [-7.99210271e-12, 1.63488493e-16, -1.08522729e-19, 0.0, 0.0,
+                        0.0]
+                      - [-8.58587501e-17, -4.57945147e-20, 0.0, 0.0, 0.0, 0.0]
+                      - [7.06914739e-19, 0.0, 0.0, 0.0, 0.0, 0.0]
+                      datatype: float64
+                      shape: [6, 6]
+                    domain:
+                    - *id013
+                    - *id014
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - *id015
+                    - *id016
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, 0.108143968, 2.06210608e-07, -7.09441512e-12, 9.24708098e-16,
+                        1.75261041e-19]
+                      - [0.000296848126, -1.7777199e-08, -1.66509343e-12, -2.43315804e-16,
+                        1.49544865e-19, 0.0]
+                      - [7.12658368e-08, -4.94975842e-12, -4.66292813e-16, -1.89606177e-19,
+                        0.0, 0.0]
+                      - [1.68211159e-13, -2.36004516e-16, 4.30834149e-19, 0.0, 0.0,
+                        0.0]
+                      - [3.43354661e-16, -5.89599185e-20, 0.0, 0.0, 0.0, 0.0]
+                      - [-2.59342043e-19, 0.0, 0.0, 0.0, 0.0, 0.0]
+                      datatype: float64
+                      shape: [6, 6]
+                    domain:
+                    - *id017
+                    - *id018
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - *id019
+                    - *id020
+                  inputs: [x0, y0, x1, y1]
+                  outputs: [z0, z1]
+                inputs: [x0, x1]
+                inverse: !transform/compose-1.4.0
+                  forward:
+                  - !transform/remap_axes-1.5.0
+                    inputs: [x0, x1]
+                    mapping: [0, 1, 0, 1]
+                    outputs: [x0, x1, x2, x3]
+                  - !transform/concatenate-1.4.0
+                    forward:
+                    - !transform/polynomial-1.3.0
+                      coefficients: !core/ndarray-1.1.0
+                        data:
+                        - [0.0, -0.0276539941, 5.33068729e-06, 2.92311246e-08, 2.14944166e-11,
+                          -3.09125122e-13]
+                        - [9.07098089, -0.000108412781, 2.50767352e-08, -1.48137756e-11,
+                          1.0381216e-13, 0.0]
+                        - [2.35556103e-05, 1.70573488e-09, -1.08711827e-11, -9.98542558e-14,
+                          0.0, 0.0]
+                        - [5.48937791e-08, -1.23809924e-11, 6.57310878e-14, 0.0, 0.0,
+                          0.0]
+                        - [5.49969289e-12, 3.12027208e-14, 0.0, 0.0, 0.0, 0.0]
+                        - [-3.94614341e-13, 0.0, 0.0, 0.0, 0.0, 0.0]
+                        datatype: float64
+                        shape: [6, 6]
+                      domain:
+                      - *id021
+                      - *id022
+                      inputs: [x, y]
+                      outputs: [z]
+                      window:
+                      - *id023
+                      - *id024
+                    - !transform/polynomial-1.3.0
+                      coefficients: !core/ndarray-1.1.0
+                        data:
+                        - [0.0, 9.24700866, -0.000163103184, 5.75790171e-08, -6.69439926e-11,
+                          -1.02399745e-13]
+                        - [-0.0249014921, 1.52652304e-05, 1.03460443e-08, 1.76298005e-11,
+                          -9.54286108e-14, 0.0]
+                        - [-5.43255226e-05, 3.80212357e-08, 2.51733435e-11, 1.18400426e-13,
+                          0.0, 0.0]
+                        - [-1.71691912e-09, 1.58788399e-11, -2.59124803e-13, 0.0,
+                          0.0, 0.0]
+                        - [-2.21230681e-11, 3.59228053e-14, 0.0, 0.0, 0.0, 0.0]
+                        - [1.47511356e-13, 0.0, 0.0, 0.0, 0.0, 0.0]
+                        datatype: float64
+                        shape: [6, 6]
+                      domain:
+                      - *id025
+                      - *id026
+                      inputs: [x, y]
+                      outputs: [z]
+                      window:
+                      - *id027
+                      - *id028
+                    inputs: [x0, y0, x1, y1]
+                    outputs: [z0, z1]
+                  inputs: [x0, x1]
+                  outputs: [z0, z1]
+                outputs: [z0, z1]
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 1, 0, 1]
+                  outputs: [x0, x1, x2, x3]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, -0.8660220003723347]
+                      - [-0.5000058948363508, 0.0]
+                      datatype: float64
+                      shape: [2, 2]
+                    domain:
+                    - *id029
+                    - *id030
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - *id031
+                    - *id032
+                  - !transform/polynomial-1.3.0
+                    coefficients: !core/ndarray-1.1.0
+                      data:
+                      - [0.0, 0.5000058948363508]
+                      - [-0.8660220003723347, 0.0]
+                      datatype: float64
+                      shape: [2, 2]
+                    domain:
+                    - *id033
+                    - *id034
+                    inputs: [x, y]
+                    outputs: [z]
+                    window:
+                    - *id035
+                    - *id036
+                  inputs: [x0, y0, x1, y1]
+                  outputs: [z0, z1]
+                inputs: [x0, x1]
+                inverse: !transform/compose-1.4.0
+                  forward:
+                  - !transform/remap_axes-1.5.0
+                    inputs: [x0, x1]
+                    mapping: [0, 1, 0, 1]
+                    outputs: [x0, x1, x2, x3]
+                  - !transform/concatenate-1.4.0
+                    forward:
+                    - !transform/polynomial-1.3.0
+                      coefficients: !core/ndarray-1.1.0
+                        data:
+                        - [0.0, -0.8660220003723347]
+                        - [-0.5000058948363508, 0.0]
+                        datatype: float64
+                        shape: [2, 2]
+                      domain:
+                      - *id037
+                      - *id038
+                      inputs: [x, y]
+                      outputs: [z]
+                      window:
+                      - *id039
+                      - *id040
+                    - !transform/polynomial-1.3.0
+                      coefficients: !core/ndarray-1.1.0
+                        data:
+                        - [0.0, 0.5000058948363508]
+                        - [-0.8660220003723347, 0.0]
+                        datatype: float64
+                        shape: [2, 2]
+                      domain:
+                      - *id041
+                      - *id042
+                      inputs: [x, y]
+                      outputs: [z]
+                      window:
+                      - *id043
+                      - *id044
+                    inputs: [x0, y0, x1, y1]
+                    outputs: [z0, z1]
+                  inputs: [x0, x1]
+                  outputs: [z0, z1]
+                outputs: [z0, z1]
+              inputs: [x0, x1]
+              outputs: [z0, z1]
+            inputs: [x0, x1]
+            outputs: [z0, z1]
+          - !transform/concatenate-1.4.0
+            forward:
+            - !transform/shift-1.4.0
+              inputs: [x]
+              offset: 1454.084
+              outputs: [y]
+            - !transform/shift-1.4.0
+              inputs: [x]
+              offset: -1163.304
+              outputs: [y]
+            inputs: [x0, x1]
+            outputs: [y0, y1]
+          inputs: [x, y]
+          outputs: [v2, v3]
+        inputs: [x0, x1]
+        outputs: [v2, v3]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/scale-1.4.0
+            factor: 0.9999916412900008
+            inputs: [x]
+            name: dva_scale_v2
+            outputs: [y]
+          - !transform/scale-1.4.0
+            factor: 0.9999916412900008
+            inputs: [x]
+            name: dva_scale_v3
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        - !transform/concatenate-1.4.0
+          forward:
+          - !transform/shift-1.4.0
+            inputs: [x]
+            name: dva_v2_shift
+            offset: 0.012154266470413722
+            outputs: [y]
+          - !transform/shift-1.4.0
+            inputs: [x]
+            name: dva_v3_shift
+            offset: -0.009723720776858947
+            outputs: [y]
+          inputs: [x0, x1]
+          outputs: [y0, y1]
+        inputs: [v2, v3]
+        name: DVA_Correction
+        outputs: [v2, v3]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3vacorr
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/compose-1.4.0
+                  forward:
+                  - !transform/compose-1.4.0
+                    forward:
+                    - !transform/compose-1.4.0
+                      forward:
+                      - &id047 !transform/concatenate-1.4.0
+                        forward:
+                        - &id045 !transform/scale-1.4.0
+                          factor: 0.0002777777777777778
+                          inputs: [x]
+                          name: arcsec_to_deg_1D
+                          outputs: [y]
+                        - *id045
+                        inputs: [x0, x1]
+                        name: arcsec_to_deg_2D
+                        outputs: [y0, y1]
+                      - &id048 !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+                        inputs: [lon, lat]
+                        name: s2c
+                        outputs: [x, y, z]
+                        transform_type: spherical_to_cartesian
+                        wrap_lon_at: 180
+                      inputs: [x0, x1]
+                      outputs: [x, y, z]
+                    - &id049 !transform/rotate_sequence_3d-1.2.0
+                      angles: [0.40391222222222223, 0.32314000000000004, 142.11269581064693]
+                      axes_order: zyx
+                      inputs: [x, y, z]
+                      name: det_to_optic_axis
+                      outputs: [x, y, z]
+                      rotation_type: cartesian
+                    inputs: [x0, x1]
+                    outputs: [x, y, z]
+                  - &id050 !transform/compose-1.4.0
+                    forward:
+                    - !transform/divide-1.4.0
+                      forward:
+                      - !transform/remap_axes-1.5.0
+                        inputs: [x0, x1, x2]
+                        mapping: [0, 1, 2]
+                        name: xyz
+                        outputs: [x0, x1, x2]
+                      - !transform/remap_axes-1.5.0
+                        inputs: [x0, x1, x2]
+                        mapping: [0, 0, 0]
+                        n_inputs: 3
+                        name: xxx
+                        outputs: [x0, x1, x2]
+                      inputs: [x0, x1, x2]
+                      outputs: [x0, x1, x2]
+                    - !transform/remap_axes-1.5.0
+                      inputs: [x0, x1, x2]
+                      mapping: [1, 2]
+                      name: xtyt
+                      outputs: [x0, x1]
+                    inputs: [x0, x1, x2]
+                    name: Cartesian 3D to TAN
+                    outputs: [x0, x1]
+                  inputs: [x0, x1]
+                  outputs: [x0, x1]
+                - !transform/affine-1.5.0
+                  inputs: [x, y]
+                  matrix: !core/ndarray-1.1.0
+                    data:
+                    - [0.9999486295503501, 2.0969865657112553e-05]
+                    - [-5.492684211035217e-05, 0.9999596538785366]
+                    datatype: float64
+                    shape: [2, 2]
+                  name: tp_affine
+                  outputs: [x, y]
+                  translation: !core/ndarray-1.1.0
+                    data: [1.4746918147879022e-07, -1.016329491995991e-07]
+                    datatype: float64
+                    shape: [2]
+                inputs: [x0, x1]
+                outputs: [x, y]
+              - &id051 !transform/compose-1.4.0
+                forward:
+                - !transform/remap_axes-1.5.0
+                  inputs: [x0, x1]
+                  mapping: [0, 0, 1]
+                  name: xtyt2xyz
+                  outputs: [x0, x1, x2]
+                - !transform/concatenate-1.4.0
+                  forward:
+                  - !transform/constant-1.6.0
+                    dimensions: 1
+                    inputs: [x]
+                    name: one
+                    outputs: [y]
+                    value: 1.0
+                  - !transform/identity-1.4.0
+                    inputs: [x0, x1]
+                    n_dims: 2
+                    name: I(2D)
+                    outputs: [x0, x1]
+                  inputs: [x, x0, x1]
+                  outputs: [y, x0, x1]
+                inputs: [x0, x1]
+                name: TAN to cartesian 3D
+                outputs: [y, x0, x1]
+              inputs: [x0, x1]
+              outputs: [y, x0, x1]
+            - &id052 !transform/rotate_sequence_3d-1.2.0
+              angles: [-142.11269581064693, -0.32314000000000004, -0.40391222222222223]
+              axes_order: xyz
+              inputs: [x, y, z]
+              name: optic_axis_to_det
+              outputs: [x, y, z]
+              rotation_type: cartesian
+            inputs: [x0, x1]
+            outputs: [x, y, z]
+          - &id053 !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+            inputs: [x, y, z]
+            name: c2s
+            outputs: [lon, lat]
+            transform_type: cartesian_to_spherical
+            wrap_lon_at: 180
+          inputs: [x0, x1]
+          outputs: [lon, lat]
+        - &id054 !transform/concatenate-1.4.0
+          forward:
+          - &id046 !transform/scale-1.4.0
+            factor: 3600.0
+            inputs: [x]
+            name: deg_to_arcsec_1D
+            outputs: [y]
+          - *id046
+          inputs: [x0, x1]
+          name: deg_to_arcsec_2D
+          outputs: [y0, y1]
+        inputs: [x0, x1]
+        inverse: !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/compose-1.4.0
+              forward:
+              - !transform/compose-1.4.0
+                forward:
+                - !transform/compose-1.4.0
+                  forward:
+                  - !transform/compose-1.4.0
+                    forward:
+                    - !transform/compose-1.4.0
+                      forward:
+                      - !transform/compose-1.4.0
+                        forward:
+                        - *id047
+                        - *id048
+                        inputs: [x0, x1]
+                        outputs: [x, y, z]
+                      - *id049
+                      inputs: [x0, x1]
+                      outputs: [x, y, z]
+                    - *id050
+                    inputs: [x0, x1]
+                    outputs: [x0, x1]
+                  - !transform/affine-1.5.0
+                    inputs: [x, y]
+                    matrix: !core/ndarray-1.1.0
+                      data:
+                      - [1.0000513719367352, -2.0971789050072757e-05]
+                      - [5.493188009691673e-05, 1.000040346597378]
+                      datatype: float64
+                      shape: [2, 2]
+                    name: tp_affine_inv
+                    outputs: [x, y]
+                    translation: !core/ndarray-1.1.0
+                      data: [-1.474788886810227e-07, 1.016289489838858e-07]
+                      datatype: float64
+                      shape: [2]
+                  inputs: [x0, x1]
+                  outputs: [x, y]
+                - *id051
+                inputs: [x0, x1]
+                outputs: [y, x0, x1]
+              - *id052
+              inputs: [x0, x1]
+              outputs: [x, y, z]
+            - *id053
+            inputs: [x0, x1]
+            outputs: [lon, lat]
+          - *id054
+          inputs: [x0, x1]
+          name: Inverse Roman V2-V3 tangent-plane linear correction. v1
+          outputs: [y0, y1]
+        name: Roman V2-V3 tangent-plane linear correction. v1
+        outputs: [y0, y1]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/frame2d-1.2.0>
+        axes_names: [v2, v3]
+        axes_order: [0, 1]
+        axis_physical_types: ['custom:v2', 'custom:v3']
+        name: v2v3corr
+        unit: [!unit/unit-1.0.0 arcsec, !unit/unit-1.0.0 arcsec]
+      transform: !transform/compose-1.4.0
+        forward:
+        - !transform/compose-1.4.0
+          forward:
+          - !transform/compose-1.4.0
+            forward:
+            - !transform/concatenate-1.4.0
+              forward:
+              - !transform/scale-1.4.0
+                factor: 0.0002777777777777778
+                inputs: [x]
+                outputs: [y]
+              - !transform/scale-1.4.0
+                factor: 0.0002777777777777778
+                inputs: [x]
+                outputs: [y]
+              inputs: [x0, x1]
+              outputs: [y0, y1]
+            - !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+              inputs: [lon, lat]
+              outputs: [x, y, z]
+              transform_type: spherical_to_cartesian
+              wrap_lon_at: 180
+            inputs: [x0, x1]
+            outputs: [x, y, z]
+          - !transform/rotate_sequence_3d-1.2.0
+            angles: [0.40391222222222223, 0.32314000000000004, 142.11269581064693,
+              -69.37772015887145, -80.37936325323666]
+            axes_order: zyxyz
+            inputs: [x, y, z]
+            outputs: [x, y, z]
+            rotation_type: cartesian
+          inputs: [x0, x1]
+          outputs: [x, y, z]
+        - !<tag:stsci.edu:gwcs/spherical_cartesian-1.3.0>
+          inputs: [x, y, z]
+          outputs: [lon, lat]
+          transform_type: cartesian_to_spherical
+          wrap_lon_at: 360
+        inputs: [v2, v3]
+        name: v23tosky
+        outputs: [ra, dec]
+    - !<tag:stsci.edu:gwcs/step-1.3.0>
+      frame: !<tag:stsci.edu:gwcs/celestial_frame-1.2.0>
+        axes_names: [lon, lat]
+        axes_order: [0, 1]
+        axis_physical_types: [pos.eq.ra, pos.eq.dec]
+        name: world
+        reference_frame: !<tag:astropy.org:astropy/coordinates/frames/icrs-1.1.0>
+          frame_attributes: {}
+        unit: [!unit/unit-1.0.0 deg, !unit/unit-1.0.0 deg]
+      transform: null
+...
