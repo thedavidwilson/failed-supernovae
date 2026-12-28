@@ -1,6 +1,6 @@
 {
-  "watermark_mjd": 61395.35922,
-  "southernmost_active_dec_deg": -86.588,
+  "watermark_mjd": 61402.30874,
+  "southernmost_active_dec_deg": -89.48,
   "known_alert_tables": [
     "alerts_v10_0",
     "alerts_v11_0",
@@ -8,6 +8,6 @@
     "alerts_v11_2"
   ],
   "magellanic_templates_active": true,
-  "total_runs": 6,
-  "last_checked_utc": "2026-12-21T16:01:02Z"
+  "total_runs": 7,
+  "last_checked_utc": "2026-12-28T16:00:37Z"
 }
