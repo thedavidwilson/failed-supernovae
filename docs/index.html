@@ -134,8 +134,8 @@
   <div class="container">
     <header class="hero">
       <div class="badge-row">
-        <span class="pill">Release v1.3.0</span>
-        <span class="pill purple">Paper 1: Gaia DR4 × Rubin LSST Year-1</span>
+        <span class="pill">Release v1.4.0 · Live Magellanic Stream Active</span>
+        <span class="pill purple">Paper 1: Gaia DR4 × Rubin LSST (Dec down to &minus;89.48&deg;)</span>
         <span class="pill green">Paper 2: 4-Galaxy 14-Yr unWISE Census (16,356 Stars)</span>
       </div>
       <h1>Hunting Disappearing Massive Stars (Failed Supernovae) Across the Local Group</h1>
@@ -157,10 +157,11 @@
 
     <section class="panel">
       <h2>Interactive Candidate Catalog Explorer</h2>
-      <p class="panel-desc">Switch between the three vetted survey cohorts, filter by disposition or galaxy, search by Gaia DR4 / Rubin ID, and click any column header to sort.</p>
+      <p class="panel-desc">Switch between the four vetted survey cohorts, filter by disposition or galaxy, search by Gaia DR4 / Rubin ID, and click any column header to sort.</p>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="m31_m33">M31 &amp; M33 unWISE (15 Vetted)</button>
-        <button class="tab-btn" data-tab="rubin">Southern Rubin LSST (39 Vetted)</button>
+        <button class="tab-btn active" data-tab="watchlist_delta">Live Magellanic Watchlist Delta (37 Vetted)</button>
+        <button class="tab-btn" data-tab="m31_m33">M31 &amp; M33 unWISE (15 Vetted)</button>
+        <button class="tab-btn" data-tab="rubin">Southern Rubin Year-1 (39 Vetted)</button>
         <button class="tab-btn" data-tab="magellanic">LMC &amp; SMC Be-Disk Faders (16)</button>
       </div>
       <div class="controls">
@@ -212,8 +213,8 @@
       },
       {
         src: "assets/fig1_sky_footprint.png",
-        title: "Paper 1 Fig. 1 — Southern Rubin Year-1 Footprint & Watchlists",
-        cap: "123,158 active Rubin HEALPix-9 pixels (1,615.09 deg^2, dec in [-51.14, +10.17] deg) versus the 6,267-star Magellanic supergiant watchlist."
+        title: "Paper 1 Fig. 1 — Live Southern & Magellanic Rubin Footprint",
+        cap: "Live Rubin LSST negative-flux HEALPix-9 footprint (extended south of Dec = -51.14 deg to -89.48 deg across the LMC & SMC in Dec 2026), 6,267 Magellanic supergiants, 39 Year-1 faders, and 37 newly vetted delta faders."
       },
       {
         src: "assets/fig5_archival_baselines.png",
@@ -233,6 +234,21 @@
     ];
 
     const SCHEMAS = {
+      watchlist_delta: {
+        filterKey: "disposition",
+        cols: [
+          { key: "delta_rank", label: "#", num: true },
+          { key: "diaObjectId", label: "Rubin diaObjectId" },
+          { key: "source_id", label: "Gaia DR4 source_id" },
+          { key: "region", label: "Region" },
+          { key: "g_mag", label: "G [mag]", num: true },
+          { key: "bp_rp", label: "BP-RP", num: true },
+          { key: "f_drop", label: "Frac Drop", num: true },
+          { key: "p_artifact", label: "P(art)", num: true },
+          { key: "disposition", label: "Disposition", tag: true },
+          { key: "vetting_note", label: "Vetting Verdict" }
+        ]
+      },
       m31_m33: {
         filterKey: "verdict",
         cols: [
@@ -278,7 +294,7 @@
     };
 
     let DATA = null;
-    let activeTab = "m31_m33";
+    let activeTab = "watchlist_delta";
     let sortCol = null;
     let sortAsc = true;
 
@@ -286,7 +302,7 @@
       const s = String(val || "");
       if (s.includes("CONFIRMED_FCCSN")) return "confirmed";
       if (s.includes("DUST")) return "dust";
-      if (s.includes("FOLLOWUP")) return "followup";
+      if (s.includes("FOLLOWUP") || s.includes("WATCHLIST")) return "followup";
       if (s.includes("BE_DISK")) return "be";
       return "reject";
     }
@@ -302,6 +318,7 @@
 
     function getRows() {
       if (!DATA) return [];
+      if (activeTab === "watchlist_delta") return DATA.watchlist_delta_candidates || [];
       if (activeTab === "rubin") return DATA.rubin_candidates;
       if (activeTab === "magellanic") return DATA.magellanic_candidates;
       return DATA.m31_m33_candidates;
@@ -370,12 +387,12 @@
       DATA = await resp.json();
       const k = DATA.kpis;
       const cards = [
-        { label: "Rubin Year-1 Alerts", val: k.rubin_alerts_screened, sub: "39 deep faders vetted" },
+        { label: "Live Rubin LSST Alerts", val: k.rubin_alerts_screened, sub: `76 vetted · Dec to ${k.magellanic_min_dec || "-89.48°"}` },
+        { label: "Magellanic Live Watchlist", val: `${k.magellanic_delta_vetted || 37} Vetted`, sub: `${k.tracked_watchlist_stars || 3} LMC stars actively tracked` },
         { label: "Local Group 14-Yr Census", val: k.local_group_supergiants_14yr, sub: "M31 + M33 + LMC + SMC" },
         { label: "Combined 14-Yr Exposure", val: k.local_group_exposure_star_yr, sub: "star-years (27 unWISE tiles)" },
         { label: "Blind FccSN Recoveries", val: "1 (M31-2014-DS1)", sub: "-88.0σ drop · 0 false positives" },
-        { label: "LG Uncataloged Limit (99%)", val: k.lg_r99_missed, sub: "0 missed collapses" },
-        { label: "Southern Rubin Y1 Limit", val: k.rubin_y1_r99_corr, sub: "35,000 injection trials" }
+        { label: "LG Uncataloged Limit (99%)", val: k.lg_r99_missed, sub: "0 missed collapses" }
       ];
       document.getElementById("kpi-grid").innerHTML = cards.map(c =>
         `<div class="kpi"><div class="kpi-label">${c.label}</div><div class="kpi-val">${c.val}</div><div class="kpi-sub">${c.sub}</div></div>`

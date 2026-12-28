@@ -1,0 +1,55 @@
+{
+  "audited_utc": "2026-12-28T17:43:00Z",
+  "query_criteria": {
+    "gaia_g_mag_range": [9.5, 15.6],
+    "dec_max_deg": -5.0,
+    "min_neg_alerts": 3,
+    "min_neg_fraction": 0.70,
+    "max_frac_dipole": 0.35,
+    "max_frac_sat_center": 0.25,
+    "min_est_frac_drop": 0.40,
+    "max_parallax_mas": 0.5,
+    "max_pm_mas_yr": 20.0
+  },
+  "n_bright_unsaturated_faders_total": 3,
+  "n_in_mc_6267_supergiant_watchlist": 0,
+  "n_confirmed_bright_collapses": 0,
+  "candidates": [
+    {
+      "diaObjectId": 170446371628779168,
+      "gaia_source_id": 4101018706232014464,
+      "ra": 284.447356,
+      "dec": -14.869117,
+      "gaia_g_mag": 14.776,
+      "gaia_bp_rp": 5.664,
+      "gaia_var_flag": "VARIABLE",
+      "est_frac_drop": 0.8173,
+      "in_mc_6267": false,
+      "verdict": "REJECT_KNOWN_EXTREME_RED_GALACTIC_LPV_MIRA"
+    },
+    {
+      "diaObjectId": 170437591409099503,
+      "gaia_source_id": 4078984317087132672,
+      "ra": 281.836038,
+      "dec": -21.632667,
+      "gaia_g_mag": 12.994,
+      "gaia_bp_rp": 5.471,
+      "gaia_var_flag": "VARIABLE",
+      "est_frac_drop": 0.7292,
+      "in_mc_6267": false,
+      "verdict": "REJECT_KNOWN_EXTREME_RED_GALACTIC_LPV_MIRA"
+    },
+    {
+      "diaObjectId": 170437591268065614,
+      "gaia_source_id": 4079564313825706496,
+      "ra": 279.857549,
+      "dec": -21.833236,
+      "gaia_g_mag": 15.104,
+      "gaia_bp_rp": 5.156,
+      "gaia_var_flag": "VARIABLE",
+      "est_frac_drop": 0.4089,
+      "in_mc_6267": false,
+      "verdict": "REJECT_KNOWN_GALACTIC_LPV_ALREADY_IN_YEAR1_39_CATALOG"
+    }
+  ]
+}

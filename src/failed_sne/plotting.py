@@ -19,9 +19,10 @@ def plot_sky_footprint_and_progenitors(
     disk_df: pd.DataFrame,
     cand_df: pd.DataFrame,
     out_path: Path,
+    delta_cand_df: pd.DataFrame | None = None,
 ) -> Path:
-    """Plot Rubin Year-1 alert sky coverage, Gaia DR4 supergiant cohorts, and fader candidates."""
-    fig, ax = plt.subplots(figsize=(11.5, 5.6), dpi=300)
+    """Plot Rubin alert sky coverage (through Dec 2026 Magellanic activation), Gaia DR4 supergiants, and faders."""
+    fig, ax = plt.subplots(figsize=(11.5, 5.8), dpi=300)
 
     if not hp_df.empty:
         sc = ax.scatter(
@@ -31,8 +32,8 @@ def plot_sky_footprint_and_progenitors(
             s=5.5,
             cmap="Blues",
             alpha=0.65,
-             edgecolors="none",
-            label="Rubin LSST Active HEALPix-9 (log10 N_neg alerts)",
+            edgecolors="none",
+            label=f"Rubin LSST Active HEALPix-9 (N={len(hp_df):,} px)",
         )
         cbar = plt.colorbar(sc, ax=ax, pad=0.015, fraction=0.035)
         cbar.set_label("log10(Negative-Flux Alerts per HEALPix-9)", fontsize=8.5)
@@ -69,21 +70,40 @@ def plot_sky_footprint_and_progenitors(
             edgecolors="black",
             linewidths=0.6,
             zorder=6,
-            label=f"Shortlisted Negative-Flux Stellar Faders (N={len(cand_df)})",
+            label=f"Year-1 Vetted Stellar Faders (N={len(cand_df)})",
         )
 
-    ax.axhline(-51.16, color="#d62828", ls="--", lw=1.1, alpha=0.8, label="Year-1 Rubin Alert Southern Limit (Dec = -51.2 deg)")
-    ax.annotate("LMC (SIF + lmc_smc_members)", xy=(81.3, -69.8), xytext=(105, -73), fontsize=8.0, fontweight="bold", color="#5a189a", arrowprops={"arrowstyle": "->", "color": "#5a189a", "lw": 0.9})
-    ax.annotate("SMC", xy=(12.8, -73.1), xytext=(28, -78), fontsize=8.0, fontweight="bold", color="#5a189a", arrowprops={"arrowstyle": "->", "color": "#5a189a", "lw": 0.9})
-    ax.annotate("Baade's Window / SGR I (SIF + Rubin Bulge)", xy=(270.3, -30.1), xytext=(190, -58), fontsize=8.0, fontweight="bold", color="#b54500", arrowprops={"arrowstyle": "->", "color": "#b54500", "lw": 0.9})
+    if delta_cand_df is not None and not delta_cand_df.empty:
+        ax.scatter(
+            delta_cand_df["ra"],
+            delta_cand_df["dec"],
+            s=36,
+            marker="D",
+            color="#00bbf9",
+            edgecolors="black",
+            linewidths=0.55,
+            zorder=7,
+            label=f"Dec 2026 Magellanic/Southern Delta Faders (N={len(delta_cand_df)})",
+        )
+
+    min_dec_live = float(hp_df["mean_dec"].min()) if not hp_df.empty else -51.14
+    lim_label = (
+        f"Year-1 Alert Boundary (Dec = -51.14 deg; extended to {min_dec_live:.1f} deg Dec 2026)"
+        if min_dec_live < -55.0
+        else "Year-1 Rubin Alert Southern Limit (Dec = -51.2 deg)"
+    )
+    ax.axhline(-51.14, color="#d62828", ls="--", lw=1.0, alpha=0.75, label=lim_label)
+    ax.annotate("LMC (SIF + lmc_smc_members — Active)", xy=(81.3, -69.8), xytext=(150, -79), fontsize=8.0, fontweight="bold", color="#5a189a", arrowprops={"arrowstyle": "->", "color": "#5a189a", "lw": 0.9})
+    ax.annotate("SMC (Active)", xy=(12.8, -73.1), xytext=(48, -84), fontsize=8.0, fontweight="bold", color="#5a189a", arrowprops={"arrowstyle": "->", "color": "#5a189a", "lw": 0.9})
+    ax.annotate("Baade's Window / SGR I (SIF + Rubin Bulge)", xy=(270.3, -30.1), xytext=(225, -45), fontsize=8.0, fontweight="bold", color="#b54500", arrowprops={"arrowstyle": "->", "color": "#b54500", "lw": 0.9})
 
     ax.set_xlim(360, 0)
-    ax.set_ylim(-85, 18)
+    ax.set_ylim(-90, 18)
     ax.set_xlabel("Right Ascension [deg, ICRS]", fontsize=9.5)
     ax.set_ylabel("Declination [deg, ICRS]", fontsize=9.5)
     ax.set_title("Gaia DR4 Southern Supergiant Progenitors vs. Live Rubin LSST Negative-Flux Alert Footprint", fontsize=11, fontweight="bold")
     ax.grid(alpha=0.25)
-    ax.legend(loc="upper left", fontsize=7.8, framealpha=0.9)
+    ax.legend(loc="upper left", fontsize=7.5, framealpha=0.92)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, bbox_inches="tight")

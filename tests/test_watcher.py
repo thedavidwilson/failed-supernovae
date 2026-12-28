@@ -10,10 +10,13 @@ from failed_sne.watcher import (
     README_DELTA_END,
     README_DELTA_START,
     _alert_table_sort_key,
+    auto_vet_new_delta_candidates,
     build_magellanic_delta_sql,
     discover_rubin_alert_tables,
+    excluded_ids_for_delta,
     git_commit_and_push_delta,
     load_watcher_state,
+    refresh_tracked_watchlist_targets,
     update_readme_delta_status,
 )
 
@@ -73,6 +76,62 @@ def test_watcher_state_and_cluster_pruned_sql(tmp_path: Path) -> None:
     assert "diaSource.midpointMjdTai > 61376.105000" in sql_inc
     assert "COALESCE(diaSource.ssObjectId, 0) = 0" in sql_inc
     assert "LIMIT 100" in sql_inc
+    assert "xm.gaia_g_mag BETWEEN 9.5 AND 15.6 AND a.frac_sat_center < 0.25" in sql_inc
+
+    _, sql_excl = build_magellanic_delta_sql(
+        "pitt-alert-broker.lsst",
+        ["alerts_v10_0", "alerts_v11_2"],
+        [2890123],
+        61376.105,
+        excluded_dia_object_ids=[111, 222],
+    )
+    assert "AND a.diaObjectId NOT IN (111, 222)" in sql_excl
+
+
+def test_dedup_auto_vet_and_tracked_rebound(monkeypatch) -> None:
+    import pandas as pd
+
+    from failed_sne.config import PipelineConfig
+
+    ledger = {
+        "100": {"diaObjectId": 100, "final_disposition": "REJECT_STELLAR_CONTAMINANT"},
+        "200": {"diaObjectId": 200, "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR"},
+        "300": {"diaObjectId": 300, "final_disposition": "WATCHLIST_AMBIGUOUS_FADER"},
+    }
+    tracked = [{"diaObjectId": 300, "ra": 81.5, "dec": -66.7, "healpix9": 2890123, "g_mag": 16.0}]
+    assert excluded_ids_for_delta(ledger, tracked) == [100, 200, 300]
+
+    # Auto-vetting classifies known ECL as REJECT_STELLAR_CONTAMINANT and uncataloged LMC star as WATCHLIST
+    df_new = pd.DataFrame(
+        [
+            {"diaObjectId": 401, "ra": 81.0, "dec": -66.5, "gaia_source_id": 9001, "gaia_g_mag": 16.5, "gaia_parallax": 0.0, "est_frac_drop": 0.4, "n_total_alerts": 3, "max_mjd": 61405.0},
+            {"diaObjectId": 402, "ra": 82.0, "dec": -67.0, "gaia_source_id": 9002, "gaia_g_mag": 15.9, "gaia_parallax": -0.02, "est_frac_drop": 0.35, "n_total_alerts": 3, "max_mjd": 61405.0},
+        ]
+    )
+    fake_enr = pd.DataFrame(
+        [
+            {"source_id": 9001, "phot_g_mean_mag": 16.5, "parallax": 0.0, "classifier_best_class_name": "ECL", "probability_lmc": 0.99},
+            {"source_id": 9002, "phot_g_mean_mag": 15.9, "parallax": -0.02, "classifier_best_class_name": None, "probability_lmc": 0.99, "absmag_g_gspphot": -4.6},
+        ]
+    )
+    monkeypatch.setattr("failed_sne.watcher.enrich_candidates_with_gaia_dr4", lambda sids, cfg: fake_enr)
+    vet_recs, new_ledger, new_tracked = auto_vet_new_delta_candidates(df_new, PipelineConfig(), "2026-12-28T18:00:00Z", {}, [])
+    assert vet_recs[0]["final_disposition"] == "REJECT_STELLAR_CONTAMINANT"
+    assert vet_recs[1]["final_disposition"] == "WATCHLIST_AMBIGUOUS_FADER"
+    assert "401" in new_ledger and "402" in new_ledger
+    assert len(new_tracked) == 1 and new_tracked[0]["diaObjectId"] == 402
+
+    # Tracked target rebounding to F/F0 >= 0.90 transitions to REBOUNDED_VARIABLE_REJECTED
+    fake_lc = pd.DataFrame(
+        [
+            {"diaObjectId": 402, "mjd": 61401.0, "band": "i", "psfFlux": -400000.0, "scienceFlux": 600000.0, "templateFlux": 1000000.0, "phot_origin": "alert"},
+            {"diaObjectId": 402, "mjd": 61408.0, "band": "i", "psfFlux": -30000.0, "scienceFlux": 970000.0, "templateFlux": 1000000.0, "phot_origin": "forced"},
+        ]
+    )
+    monkeypatch.setattr("failed_sne.watcher.run_bq_query_df", lambda sql, max_gb=80.0: (fake_lc, 1234))
+    upd_tr, upd_led, _ = refresh_tracked_watchlist_targets(new_tracked, new_ledger, "pitt-alert-broker.lsst", ["alerts_v11_2"])
+    assert upd_tr[0]["status"] == "REBOUNDED_VARIABLE_REJECTED"
+    assert upd_led["402"]["final_disposition"] == "REJECT_STELLAR_CONTAMINANT"
 
 
 def test_update_readme_delta_status_omits_empty_past_runs(tmp_path: Path) -> None:

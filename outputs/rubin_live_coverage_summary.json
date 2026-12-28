@@ -1,0 +1,17 @@
+{
+  "n_healpix9_pixels": 225711,
+  "active_area_deg2": 2959.97,
+  "total_alerts": 19820471,
+  "total_neg_alerts": 8231077,
+  "mjd_global_min": 60973.13,
+  "mjd_global_max": 61402.309,
+  "min_dec_deg": -89.444,
+  "max_dec_deg": 10.503,
+  "healpix9_unit_check_exact": "50/50",
+  "n_rubin_xmatch_distant_g17": 64966,
+  "n_rubin_xmatch_distant_g155": 2598,
+  "n_rubin_xmatch_red_supergiant_locus": 14876,
+  "bytes_scanned": 1124186649,
+  "n_mc_supergiants_in_active_rubin_hp9": 4359,
+  "n_disk_supergiants_in_active_rubin_hp9": 33
+}

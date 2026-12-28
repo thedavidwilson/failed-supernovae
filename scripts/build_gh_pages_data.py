@@ -77,11 +77,46 @@ def main() -> None:
             "verdict": "CLASSICAL_BE_DISK_DISSIPATION",
         })
 
+    # 4. Live Weekly Magellanic & Southern Watchlist Delta (37 Vetted Dec 2026 Faders + Tracked Targets)
+    delta_rows = []
+    delta_path = REPO / "outputs" / "watchlist_delta_20261228_vetted.json"
+    if delta_path.exists():
+        for r in json.loads(delta_path.read_text(encoding="utf-8")):
+            p_lmc = r.get("probability_lmc")
+            region = "LMC" if (p_lmc is not None and float(p_lmc) >= 0.5) else "Southern Sky"
+            delta_rows.append({
+                "delta_rank": int(r["delta_rank"]),
+                "diaObjectId": str(int(r["diaObjectId"])),
+                "source_id": str(int(r["gaia_source_id"])),
+                "region": region,
+                "ra": _clean(r.get("ra")),
+                "dec": _clean(r.get("dec")),
+                "g_mag": _clean(r.get("phot_g_mean_mag")),
+                "bp_rp": _clean(r.get("bp_rp")),
+                "f_drop": _clean(r.get("est_frac_drop")),
+                "p_artifact": _clean(r.get("p_artifact")),
+                "disposition": _clean(r.get("final_disposition", "")),
+                "vetting_note": _clean(r.get("vetting_note", "")),
+            })
+
+    tracked_rows = []
+    tracked_path = REPO / "outputs" / "watchlist_tracked_targets.json"
+    if tracked_path.exists():
+        tracked_rows = json.loads(tracked_path.read_text(encoding="utf-8"))
+
+    live_cov_path = REPO / "outputs" / "rubin_live_coverage_summary.json"
+    live_cov = json.loads(live_cov_path.read_text(encoding="utf-8")) if live_cov_path.exists() else {}
+    live_alerts_str = f"{int(live_cov['total_alerts']):,}" if live_cov.get("total_alerts") else "17,562,924+"
+    live_min_dec = f"{float(live_cov.get('min_dec_deg', -89.48)):.2f}°"
+
     payload = {
-        "generated_version": "v1.3.0",
+        "generated_version": "v1.4.0",
         "kpis": {
-            "rubin_alerts_screened": "17,562,924",
-            "rubin_vetted_targets": len(rubin_rows),
+            "rubin_alerts_screened": live_alerts_str,
+            "rubin_vetted_targets": len(rubin_rows) + len(delta_rows),
+            "magellanic_delta_vetted": len(delta_rows),
+            "magellanic_min_dec": live_min_dec,
+            "tracked_watchlist_stars": len(tracked_rows),
             "local_group_supergiants_14yr": "16,356",
             "local_group_exposure_star_yr": "217,534.8",
             "confirmed_fccsne": 1,
@@ -92,6 +127,8 @@ def main() -> None:
         "rubin_candidates": rubin_rows,
         "m31_m33_candidates": m31_vetted,
         "magellanic_candidates": mc_rows,
+        "watchlist_delta_candidates": delta_rows,
+        "tracked_watchlist_targets": tracked_rows,
     }
     (DATA_OUT / "explorer_data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
@@ -110,8 +147,8 @@ def main() -> None:
             shutil.copy2(src, ASSETS_OUT / dst)
 
     print(
-        f"Exported explorer_data.json (rubin={len(rubin_rows)}, m31_m33={len(m31_vetted)}, mc={len(mc_rows)}) "
-        f"and {len(fig_map)} figures into docs/."
+        f"Exported explorer_data.json (rubin={len(rubin_rows)}, delta={len(delta_rows)}, "
+        f"m31_m33={len(m31_vetted)}, mc={len(mc_rows)}) and {len(fig_map)} figures into docs/."
     )
 
 

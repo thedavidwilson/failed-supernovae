@@ -1,0 +1,344 @@
+{
+  "170587116616548513": {
+    "diaObjectId": 170587116616548513,
+    "gaia_source_id": 4980819903260825216,
+    "gaia_g_mag": 18.763,
+    "final_disposition": "REJECT_EXTRAGALACTIC_QSO",
+    "vetting_note": "vetted: rejected as Gaia DR4 QSO/AGN",
+    "vetted_utc": "2026-12-09T04:52:10Z",
+    "last_mjd": 61382.10963
+  },
+  "171361103613788543": {
+    "diaObjectId": 171361103613788543,
+    "gaia_source_id": 4629329022525532928,
+    "gaia_g_mag": 17.948,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.08721
+  },
+  "171396302490830384": {
+    "diaObjectId": 171396302490830384,
+    "gaia_source_id": 4659582089278090240,
+    "gaia_g_mag": 17.939,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18366
+  },
+  "171396302693205052": {
+    "diaObjectId": 171396302693205052,
+    "gaia_source_id": 5278425471468369024,
+    "gaia_g_mag": 17.858,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18457
+  },
+  "171374297129943850": {
+    "diaObjectId": 171374297129943850,
+    "gaia_source_id": 5278274842673401344,
+    "gaia_g_mag": 19.098,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18414
+  },
+  "171374297546753088": {
+    "diaObjectId": 171374297546753088,
+    "gaia_source_id": 4660730838395275392,
+    "gaia_g_mag": 17.684,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18233
+  },
+  "171396302340884874": {
+    "diaObjectId": 171396302340884874,
+    "gaia_source_id": 4659273504469649024,
+    "gaia_g_mag": 17.627,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18366
+  },
+  "171374297563006736": {
+    "diaObjectId": 171374297563006736,
+    "gaia_source_id": 4660460491678576896,
+    "gaia_g_mag": 17.092,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171387530401809444": {
+    "diaObjectId": 171387530401809444,
+    "gaia_source_id": 5315920913915758720,
+    "gaia_g_mag": 16.915,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.13206
+  },
+  "171387531357062059": {
+    "diaObjectId": 171387531357062059,
+    "gaia_source_id": 5493708993488803072,
+    "gaia_g_mag": 16.378,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.13669
+  },
+  "171391952542499769": {
+    "diaObjectId": 171391952542499769,
+    "gaia_source_id": 5296690184968925312,
+    "gaia_g_mag": 16.243,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 RR variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.13024
+  },
+  "171387528313569667": {
+    "diaObjectId": 171387528313569667,
+    "gaia_source_id": 5280880032391478912,
+    "gaia_g_mag": 16.99,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.15965
+  },
+  "171387531856708102": {
+    "diaObjectId": 171387531856708102,
+    "gaia_source_id": 5508795972349835136,
+    "gaia_g_mag": 18.367,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.30742
+  },
+  "171361109202699368": {
+    "diaObjectId": 171361109202699368,
+    "gaia_source_id": 4662370656912080128,
+    "gaia_g_mag": 17.93,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.19591
+  },
+  "171369954044019452": {
+    "diaObjectId": 171369954044019452,
+    "gaia_source_id": 5297840132393876736,
+    "gaia_g_mag": 17.606,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.34327
+  },
+  "171374297813091239": {
+    "diaObjectId": 171374297813091239,
+    "gaia_source_id": 4659547828304368512,
+    "gaia_g_mag": 17.808,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18366
+  },
+  "171374297581880217": {
+    "diaObjectId": 171374297581880217,
+    "gaia_source_id": 4660608277238191104,
+    "gaia_g_mag": 17.253,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18233
+  },
+  "171391907353069049": {
+    "diaObjectId": 171391907353069049,
+    "gaia_source_id": 4660621741929138176,
+    "gaia_g_mag": 18.075,
+    "final_disposition": "WATCHLIST_AMBIGUOUS_FADER",
+    "vetting_note": "vetted: watchlist low-luminosity LMC giant (M_G=-0.8, below \u226510 M_sun FccSN threshold)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.15691
+  },
+  "171374297556190930": {
+    "diaObjectId": 171374297556190930,
+    "gaia_source_id": 4660230835532860160,
+    "gaia_g_mag": 15.837,
+    "final_disposition": "WATCHLIST_AMBIGUOUS_FADER",
+    "vetting_note": "vetted: watchlist LMC Be/B-supergiant variable (EW_Ha=-0.31 nm, \u0394G_Gaia=0.49 mag; monitor plateau)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171374297729204963": {
+    "diaObjectId": 171374297729204963,
+    "gaia_source_id": 4660245885089480960,
+    "gaia_g_mag": 15.707,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171361103615361329": {
+    "diaObjectId": 171361103615361329,
+    "gaia_source_id": 4629334313925201024,
+    "gaia_g_mag": 16.97,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 RR variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.08721
+  },
+  "171374297812567131": {
+    "diaObjectId": 171374297812567131,
+    "gaia_source_id": 5283923858548163840,
+    "gaia_g_mag": 16.578,
+    "final_disposition": "REJECT_SUBTRACTION_OR_SATURATION_ARTIFACT",
+    "vetting_note": "vetted: rejected (template/saturation subtraction artifact, p_art=0.26)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18366
+  },
+  "171361109334296004": {
+    "diaObjectId": 171361109334296004,
+    "gaia_source_id": 4656366395712712832,
+    "gaia_g_mag": 16.157,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.19591
+  },
+  "171374297894880497": {
+    "diaObjectId": 171374297894880497,
+    "gaia_source_id": 4659913076656405632,
+    "gaia_g_mag": 18.23,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.15783
+  },
+  "171361157812060971": {
+    "diaObjectId": 171361157812060971,
+    "gaia_source_id": 5273178155302984448,
+    "gaia_g_mag": 18.479,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.1298
+  },
+  "171374297610192230": {
+    "diaObjectId": 171374297610192230,
+    "gaia_source_id": 4663557511028057472,
+    "gaia_g_mag": 17.603,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.19633
+  },
+  "171365493676966562": {
+    "diaObjectId": 171365493676966562,
+    "gaia_source_id": 5315857627578147072,
+    "gaia_g_mag": 17.219,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.13164
+  },
+  "171374297593939037": {
+    "diaObjectId": 171374297593939037,
+    "gaia_source_id": 4661060790664763136,
+    "gaia_g_mag": 17.789,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.19633
+  },
+  "171369954341814582": {
+    "diaObjectId": 171369954341814582,
+    "gaia_source_id": 5506904056436703616,
+    "gaia_g_mag": 17.947,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.30784
+  },
+  "171374297556190840": {
+    "diaObjectId": 171374297556190840,
+    "gaia_source_id": 4660231140439747584,
+    "gaia_g_mag": 18.029,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171374297895404996": {
+    "diaObjectId": 171374297895404996,
+    "gaia_source_id": 4660253203714550272,
+    "gaia_g_mag": 16.125,
+    "final_disposition": "WATCHLIST_AMBIGUOUS_FADER",
+    "vetting_note": "vetted: watchlist LMC Be/B-supergiant variable (EW_Ha=-1.06 nm, \u0394G_Gaia=0.46 mag; monitor plateau)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171396302221346745": {
+    "diaObjectId": 171396302221346745,
+    "gaia_source_id": 4660575876000130560,
+    "gaia_g_mag": 17.485,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18275
+  },
+  "171361156985258420": {
+    "diaObjectId": 171361156985258420,
+    "gaia_source_id": 5266303424489730944,
+    "gaia_g_mag": 17.945,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (C-rich dusty AGB LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18414
+  },
+  "171365492940866707": {
+    "diaObjectId": 171365492940866707,
+    "gaia_source_id": 5517920376975010944,
+    "gaia_g_mag": 17.176,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61402.13479
+  },
+  "171374297608095173": {
+    "diaObjectId": 171374297608095173,
+    "gaia_source_id": 4661989916686722176,
+    "gaia_g_mag": 17.543,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (foreground dwarf/subgiant)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61400.19633
+  },
+  "171361156993122981": {
+    "diaObjectId": 171361156993122981,
+    "gaia_source_id": 5278271750290544000,
+    "gaia_g_mag": 17.97,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18414
+  },
+  "171387528233878033": {
+    "diaObjectId": 171387528233878033,
+    "gaia_source_id": 5280417064979707264,
+    "gaia_g_mag": 18.332,
+    "final_disposition": "REJECT_STELLAR_CONTAMINANT",
+    "vetting_note": "vetted: rejected (known Gaia DR4 ECL variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18505
+  },
+  "171374297687787138": {
+    "diaObjectId": 171374297687787138,
+    "gaia_source_id": 4659286178904852736,
+    "gaia_g_mag": 17.639,
+    "final_disposition": "CLASSIFY_DUST_ENSHROUDED_STAR",
+    "vetting_note": "vetted: rejected (known Gaia DR4 LPV variable)",
+    "vetted_utc": "2026-12-28T16:33:50Z",
+    "last_mjd": 61401.18366
+  }
+}
