@@ -72,6 +72,7 @@ def test_watcher_state_and_cluster_pruned_sql(tmp_path: Path) -> None:
     assert "WHERE healpix9 IN (2890123, 2890124)" in sql_mc
     assert "diaSource.midpointMjdTai > 61376.105000" in sql_inc
     assert "COALESCE(diaSource.ssObjectId, 0) = 0" in sql_inc
+    assert "LIMIT 100" in sql_inc
 
 
 def test_update_readme_delta_status_omits_empty_past_runs(tmp_path: Path) -> None:

@@ -295,6 +295,7 @@ def build_magellanic_delta_sql(
     alert_tables: list[str],
     magellanic_healpix9: list[int],
     watermark_mjd: float,
+    limit: int = 100,
 ) -> tuple[str, str]:
     """Build cluster-pruned SQL queries for (A) Magellanic template activation & (B) new Southern faders."""
     hp_csv = ", ".join(str(int(h)) for h in sorted(set(magellanic_healpix9)))
@@ -414,7 +415,7 @@ def build_magellanic_delta_sql(
       AND COALESCE(xm.prob_qso, 0.0) < 0.15
       AND COALESCE(xm.prob_gal, 0.0) < 0.15
     ORDER BY a.est_frac_drop DESC
-    LIMIT 25
+    LIMIT {int(limit)}
     """
     return sql_mc, sql_inc
 
@@ -470,6 +471,7 @@ def run_watchlist_delta(
             state["known_alert_tables"],
             sorted(mc_hp9),
             float(state["watermark_mjd"]),
+            limit=cfg.rubin_bigquery.watcher_query_limit,
         )
         return {
             "mode": "dry_check_only",
@@ -487,6 +489,7 @@ def run_watchlist_delta(
         active_tables,
         sorted(mc_hp9),
         float(state["watermark_mjd"]),
+        limit=cfg.rubin_bigquery.watcher_query_limit,
     )
     df_mc_stat, bytes_mc = run_bq_query_df(sql_mc, max_gb=2.5)
     df_new_faders, bytes_inc = run_bq_query_df(sql_inc, max_gb=2.5)

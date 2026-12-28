@@ -1064,7 +1064,7 @@ def cmd_show_routes() -> None:
 
 @app.command("check-footprint")
 def cmd_check_footprint() -> None:
-    """Verify total `data/` footprint strictly stays below `< 50 MB`."""
+    """Verify total `data/` footprint strictly stays below `< 200 MB`."""
     cfg = load_config()
     fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
     console.print_json(data=fp)

@@ -41,6 +41,7 @@ class RubinBigQueryConfig(BaseModel):
     min_fractional_drop: float = 0.25
     min_drop_snr: float = 5.0
     saturation_g_mag_warn: float = 16.0
+    watcher_query_limit: int = 100
 
 
 class FinkConfig(BaseModel):
@@ -114,7 +115,7 @@ class GeminiConfig(BaseModel):
 
 class ProjectSettings(BaseModel):
     name: str = "failed-supernovae"
-    max_data_footprint_mb: float = 50.0
+    max_data_footprint_mb: float = 200.0
     random_seed: int = 42
 
 
@@ -185,8 +186,8 @@ def get_gcp_project() -> str:
     return proj
 
 
-def check_footprint_mb(root: Path | None = None, limit_mb: float = 50.0) -> dict[str, Any]:
-    """Compute disk usage of data/ directory and verify strict < 50 MB budget."""
+def check_footprint_mb(root: Path | None = None, limit_mb: float = 200.0) -> dict[str, Any]:
+    """Compute disk usage of data/ directory and verify strict < 200 MB budget."""
     target = root or (PROJECT_ROOT / "data")
     if not target.exists():
         return {"total_mb": 0.0, "limit_mb": limit_mb, "within_budget": True, "files": []}

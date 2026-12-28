@@ -1,6 +1,6 @@
 project:
   name: failed-supernovae
-  max_data_footprint_mb: 50.0
+  max_data_footprint_mb: 200.0
   random_seed: 42
 
 gaia_dr4:
@@ -30,6 +30,7 @@ rubin_bigquery:
   min_fractional_drop: 0.25
   min_drop_snr: 5.0
   saturation_g_mag_warn: 16.0
+  watcher_query_limit: 100
 
 fink_lsst:
   base_url: "https://api.lsst.fink-portal.org"
