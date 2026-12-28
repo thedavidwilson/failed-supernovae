@@ -1,11 +1,13 @@
 {
-  "generated_version": "v1.4.0",
+  "generated_version": "v1.5.0",
   "kpis": {
     "rubin_alerts_screened": "19,820,471",
     "rubin_vetted_targets": 76,
     "magellanic_delta_vetted": 37,
     "magellanic_min_dec": "-89.44\u00b0",
     "tracked_watchlist_stars": 3,
+    "pretemplate_stars_audited": 49337,
+    "roman_lmc_bar_survived": "841/841",
     "local_group_supergiants_14yr": "16,356",
     "local_group_exposure_star_yr": "217,534.8",
     "confirmed_fccsne": 1,

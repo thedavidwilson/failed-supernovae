@@ -59,6 +59,7 @@ from failed_sne.plotting import (
     plot_m31_m33_supergiant_audit,
     plot_magellanic_unwise_coadd_audit,
     plot_pre_template_blindspot_audit,
+    plot_roman_lmc_nir_audit,
     plot_sky_footprint_and_progenitors,
     plot_xp_molecular_diagnostics,
 )
@@ -67,6 +68,7 @@ from failed_sne.pre_template_audit import (
     query_rubin_template_deficits,
     select_bolometric_supergiant_cohort,
 )
+from failed_sne.roman_nir_audit import run_roman_lmc_crowded_bar_audit
 from failed_sne.stamps import (
     compute_stamp_diagnostics,
     load_fits_cutout_bytes,
@@ -811,6 +813,7 @@ def cmd_audit_pretemplate(
     n_mc_top: int = 135,
     n_disk_top: int = 65,
     force_refresh: bool = False,
+    refresh_neowise: bool = False,
 ) -> None:
     """Close the 2017–2025 pre-template blind spot via Rubin `templateFlux` + 10-yr NEOWISE-R survival."""
     import shutil
@@ -830,12 +833,13 @@ def cmd_audit_pretemplate(
         df_def, tmpl_stats = query_rubin_template_deficits(cfg, min_deficit_mag=1.0)
         df_def.to_parquet(p_def, index=False)
 
-    df_hp = pd.read_parquet(cfg.raw_dir / "rubin_healpix9_coverage.parquet")
+    p_hp_live = cfg.processed_dir / "rubin_live_healpix9_coverage.parquet"
+    df_hp = pd.read_parquet(p_hp_live if p_hp_live.exists() else (cfg.raw_dir / "rubin_healpix9_coverage.parquet"))
     df_mc = pd.read_parquet(cfg.raw_dir / "gaia_dr4_magellanic_supergiants.parquet")
     df_disk = pd.read_parquet(cfg.raw_dir / "gaia_dr4_southern_disk_supergiants.parquet")
     active_hp = set(df_hp["healpix9"].astype(int).tolist())
 
-    if p_neo.exists() and not force_refresh and len(pd.read_parquet(p_neo)) > 0:
+    if p_neo.exists() and not refresh_neowise and len(pd.read_parquet(p_neo)) > 0:
         console.print("[green]Loaded cached Channel B 10-yr NEOWISE-R bolometric survival audit.[/]")
         df_neo = pd.read_parquet(p_neo)
     else:
@@ -1052,6 +1056,69 @@ def cmd_audit_magellanic_unwise() -> None:
         json.dumps(out_summary, indent=2), encoding="utf-8"
     )
     console.print_json(data=out_summary)
+
+
+@app.command("audit-roman-nir")
+def cmd_audit_roman_nir(
+    max_exposures_per_program: int = typer.Option(6, help="Number of stepped exposures per Roman LMC program."),
+    force_refresh: bool = typer.Option(False, help="Re-stream Roman S3 catalogs even if cached output exists."),
+) -> None:
+    """Stream-and-discard Roman WFI F213 (2.13 um, 0.11\"/pix) L4 catalogs across the crowded LMC Bar."""
+    import shutil
+
+    cfg = load_config()
+    p_surv = cfg.processed_dir / "roman_lmc_nir_survival.parquet"
+    p_out = cfg.outputs_dir / "roman_lmc_nir_audit.json"
+
+    # Remove legacy 31.4 MB smoke-test raw parquet cache if present
+    roman_test_dir = cfg.data_dir / "roman_test"
+    if roman_test_dir.exists():
+        shutil.rmtree(roman_test_dir, ignore_errors=True)
+
+    df_mc = pd.read_parquet(cfg.raw_dir / "gaia_dr4_magellanic_supergiants.parquet")
+    df_sif = pd.read_parquet(cfg.raw_dir / "gaia_dr4_sif_magellanic_bright.parquet")
+
+    if p_surv.exists() and p_out.exists() and not force_refresh:
+        from failed_sne.roman_nir_audit import classify_roman_crowded_bar_survival
+
+        console.print("[green]Loaded cached Roman WFI LMC crowded-bar NIR survival audit.[/]")
+        df_audit = pd.read_parquet(p_surv)
+        prev = json.loads(p_out.read_text(encoding="utf-8"))
+        footprints = prev.get("detector_footprints", [])
+        df_audit, rescored = classify_roman_crowded_bar_survival(df_audit)
+        df_audit.to_parquet(p_surv, index=False)
+        summary = {**prev, **rescored}
+    else:
+        print(
+            "[roman-nir] Streaming Roman WFI F213 WCS + L4 catalogs across LMC Central Bar (Program 1006)...",
+            flush=True,
+        )
+        df_audit, footprints, summary = run_roman_lmc_crowded_bar_audit(
+            df_mc,
+            df_sif,
+            max_exposures_per_program=max_exposures_per_program,
+        )
+        df_audit.to_parquet(p_surv, index=False)
+
+    fig10 = plot_roman_lmc_nir_audit(
+        df_audit,
+        footprints,
+        summary,
+        cfg.figures_dir / "fig10_roman_wfi_lmc_nir_audit.png",
+    )
+    top_fig_dir = cfg.outputs_dir.parent / "figures"
+    top_fig_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(fig10, top_fig_dir / fig10.name)
+
+    fp = check_footprint_mb(cfg.data_dir, cfg.project.max_data_footprint_mb)
+    out_payload = {
+        **{k: v for k, v in summary.items() if k != "detector_footprints"},
+        "figure": fig10.name,
+        "data_footprint_mb": fp["total_mb"],
+        "detector_footprints": footprints,
+    }
+    p_out.write_text(json.dumps(out_payload, indent=2), encoding="utf-8")
+    console.print_json(data={k: v for k, v in out_payload.items() if k != "detector_footprints"})
 
 
 @app.command("show-routes")

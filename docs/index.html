@@ -134,7 +134,7 @@
   <div class="container">
     <header class="hero">
       <div class="badge-row">
-        <span class="pill">Release v1.4.0 · Live Magellanic Stream Active</span>
+        <span class="pill">Release v1.5.0 · Live Magellanic + Roman WFI F213 Active</span>
         <span class="pill purple">Paper 1: Gaia DR4 × Rubin LSST (Dec down to &minus;89.48&deg;)</span>
         <span class="pill green">Paper 2: 4-Galaxy 14-Yr unWISE Census (16,356 Stars)</span>
       </div>
@@ -228,8 +228,13 @@
       },
       {
         src: "assets/fig7_pretemplate.png",
-        title: "Paper 1 Fig. 7 — 2017–2025 Pre-Template Blind-Spot Closure",
-        cap: "47,355 Rubin reference templates vs. Gaia DR4 AB predictions plus 200 massive supergiants in NEOWISE-R (0 pre-template vanishings)."
+        title: "Paper 1 Fig. 7 — 2017–2026 Pre-Template Blind-Spot Closure",
+        cap: "49,337 Rubin reference templates (including 1,255 newly active Magellanic templates) vs. Gaia DR4 AB predictions (r_99 < 1.20e-5 /star/yr) plus 200 massive supergiants in NEOWISE-R."
+      },
+      {
+        src: "assets/fig10_roman_lmc_nir.png",
+        title: "Roman WFI F213 (0.11\"/pix) — LMC Central Bar Crowded-Field Audit",
+        cap: "3.63M Roman Program 1006 F213 sources streamed across 96 WFI detectors vs. 841 Gaia DR4 SIF crowded-bar stars (48 mas median astrometric offset, 841/841 survived, 0 NIR dropouts)."
       }
     ];
 
@@ -388,7 +393,7 @@
       const k = DATA.kpis;
       const cards = [
         { label: "Live Rubin LSST Alerts", val: k.rubin_alerts_screened, sub: `76 vetted · Dec to ${k.magellanic_min_dec || "-89.48°"}` },
-        { label: "Magellanic Live Watchlist", val: `${k.magellanic_delta_vetted || 37} Vetted`, sub: `${k.tracked_watchlist_stars || 3} LMC stars actively tracked` },
+        { label: "Magellanic Live Watchlist", val: `${k.magellanic_delta_vetted || 37} Vetted`, sub: `${k.tracked_watchlist_stars || 3} LMC tracked · Roman ${k.roman_lmc_bar_survived || "841/841"}` },
         { label: "Local Group 14-Yr Census", val: k.local_group_supergiants_14yr, sub: "M31 + M33 + LMC + SMC" },
         { label: "Combined 14-Yr Exposure", val: k.local_group_exposure_star_yr, sub: "star-years (27 unWISE tiles)" },
         { label: "Blind FccSN Recoveries", val: "1 (M31-2014-DS1)", sub: "-88.0σ drop · 0 false positives" },

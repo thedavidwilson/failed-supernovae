@@ -856,3 +856,125 @@ def plot_magellanic_unwise_coadd_audit(
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
     return out_path
+
+
+def plot_roman_lmc_nir_audit(
+    df_audit: pd.DataFrame,
+    detector_footprints: list[dict[str, Any]],
+    summary: dict[str, Any],
+    out_path: Path,
+) -> Path:
+    """Plot 3-panel Roman WFI F213 (0.11\"/pix) LMC crowded-bar supergiant & SIF survival audit."""
+    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.3), dpi=300)
+
+    ax0 = axes[0]
+    for k, fp in enumerate(detector_footprints):
+        lbl = "Roman WFI F213 Detectors (0.11\"/pix)" if k == 0 else None
+        ax0.plot(fp["corners_ra"], fp["corners_dec"], color="#2563eb", lw=0.75, alpha=0.45, label=lbl)
+    if not df_audit.empty:
+        sg = df_audit[df_audit["cohort"] == "LMC_SUPERGIANT"]
+        sif = df_audit[df_audit["cohort"] == "SIF_CROWDED_BAR"]
+        if not sif.empty:
+            ax0.scatter(
+                sif["ra"],
+                sif["dec"],
+                s=18,
+                color="#059669",
+                alpha=0.75,
+                label=f"Gaia DR4 SIF Bar Stars (N={len(sif)})",
+            )
+        if not sg.empty:
+            ax0.scatter(
+                sg["ra"],
+                sg["dec"],
+                s=34,
+                marker="*",
+                color="#9333ea",
+                edgecolors="black",
+                lw=0.4,
+                zorder=5,
+                label=f"LMC Supergiants (N={len(sg)})",
+            )
+    ax0.invert_xaxis()
+    ax0.set_xlabel("Right Ascension [deg, ICRS]", fontsize=8.5)
+    ax0.set_ylabel("Declination [deg, ICRS]", fontsize=8.5)
+    ax0.set_title("A. Roman WFI F213 LMC Central Bar Mosaic", fontsize=9.3, fontweight="bold")
+    ax0.grid(alpha=0.25)
+    ax0.legend(fontsize=6.8, loc="best")
+
+    ax1 = axes[1]
+    if not df_audit.empty:
+        valid = df_audit[df_audit["arch_nir_mag"].notna() & df_audit["roman_nir_mag"].notna()]
+        for coh, col, mk, lbl in [
+            ("SIF_CROWDED_BAR", "#059669", "o", "SIF Crowded-Bar"),
+            ("LMC_SUPERGIANT", "#9333ea", "s", "LMC Supergiant"),
+        ]:
+            sub = valid[valid["cohort"] == coh]
+            if not sub.empty:
+                ax1.scatter(
+                    sub["arch_nir_mag"],
+                    sub["roman_nir_mag"],
+                    s=20,
+                    marker=mk,
+                    color=col,
+                    alpha=0.72,
+                    label=f"{lbl} (N={len(sub)})",
+                )
+        ax1.plot([10.5, 21.0], [10.5, 21.0], color="black", lw=1.1, ls="-", label="1:1 Bolometric Survival")
+        ax1.plot([10.5, 21.0], [12.0, 22.5], color="#dc2626", lw=1.0, ls="--", label="Fade Trigger (+1.5 mag)")
+    ax1.set_xlim(19.5, 11.0)
+    ax1.set_ylim(20.5, 11.0)
+    ax1.set_xlabel(r"Archival Calibrated $F213_{\mathrm{AB}}$ (2MASS $K_s$ / Gaia DR4) [mag]", fontsize=8.5)
+    ax1.set_ylabel(r"Roman WFI $F213_{\mathrm{AB}}$ ($2.13\,\mu\mathrm{m}$, $0.11''/\mathrm{pix}$) [mag]", fontsize=8.5)
+    ax1.set_title("B. 0.11\"/pix Crowded-Bar NIR Survival", fontsize=9.3, fontweight="bold")
+    ax1.grid(alpha=0.25)
+    ax1.legend(fontsize=6.8, loc="upper left")
+
+    ax2 = axes[2]
+    if not df_audit.empty:
+        unsat = df_audit[
+            (df_audit["nir_status"] == "SURVIVED_NIR")
+            & df_audit["delta_nir_mag"].notna()
+            & (df_audit["arch_nir_mag"] > 14.5)
+        ]["delta_nir_mag"].clip(-1.5, 1.8)
+        if not unsat.empty:
+            ax2.hist(
+                unsat,
+                bins=24,
+                range=(-1.5, 1.8),
+                color="#2563eb",
+                alpha=0.62,
+                edgecolor="black",
+                lw=0.45,
+                label=f"Unsaturated Survivors (N={len(unsat)})",
+            )
+            med_dm = float(unsat.median())
+            ax2.axvline(med_dm, color="black", lw=1.2, label=rf"Median $\Delta m_{{F213}} = {med_dm:+.3f}$ mag")
+        ax2.axvline(1.5, color="#dc2626", ls="--", lw=1.2, label="Fader Trigger (+1.5 mag)")
+    med_sep = summary.get("median_sep_arcsec")
+    sep_txt = (
+        f"Median astrometric offset: {float(med_sep)*1000:.0f} mas\n"
+        f"{summary.get('n_survived_nir', 0)}/{summary.get('n_audited', 0)} survived"
+        if med_sep
+        else ""
+    )
+    if sep_txt:
+        ax2.text(
+            0.04,
+            0.82,
+            sep_txt,
+            transform=ax2.transAxes,
+            fontsize=7.4,
+            bbox={"boxstyle": "round,pad=0.3", "fc": "#f8fafc", "ec": "#cbd5e1"},
+        )
+    ax2.set_xlabel(r"$\Delta m_{F213} = m_{\mathrm{Roman}} - m_{\mathrm{archival}}$ [mag]", fontsize=8.5)
+    ax2.set_ylabel("Audited LMC Bar Progenitors", fontsize=8.8)
+    ax2.set_title("C. Roman F213 Residual & Zero-Dropout Bound", fontsize=9.3, fontweight="bold")
+    ax2.grid(alpha=0.25)
+    ax2.legend(fontsize=6.8, loc="upper right")
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path

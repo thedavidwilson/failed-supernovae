@@ -8,6 +8,7 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 
 | Acronym | Spelled Out | Brief Description |
 | :--- | :--- | :--- |
+| **2MASS** | Two Micron All Sky Survey | All-sky $J, H, K_s$ ($1.25, 1.65, 2.16\,\mu\mathrm{m}$) near-infrared baseline survey (1997–2001) used alongside Gaia DR4 to test 25-year progenitor survival in Roman WFI `F213` imaging. |
 | **AAS** | American Astronomical Society | Professional astronomy organization that publishes *ApJ*, *AJ*, and *RNAAS* and maintains the AASTeX manuscript format. |
 | **AASTeX** | American Astronomical Society TeX | LaTeX document class (`aastex631`) used to typeset Papers 1 and 2 for journal and arXiv submission. |
 | **AB** | Absolute Bolometric (Oke & Gunn AB Magnitude System) | Standardized photometric magnitude system tied to physical spectral flux density ($3,631\,\mathrm{Jy}$ at $m_{\mathrm{AB}} = 0$), used for Rubin, ZTF, and Gaia synthetic photometry. |
@@ -16,6 +17,7 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 | **AGN** | Active Galactic Nucleus | Luminous accreting supermassive black hole at a galaxy center, screened out as an impostor. |
 | **AllWISE** | All-Sky WISE Data Release | Combined 2010 cryogenic and post-cryogenic WISE full-sky imaging and catalog used as the 2010 baseline for our 14-year `unWISE` difference sweep. |
 | **ARI** | Astronomisches Rechen-Institut (Heidelberg) | German astronomical institute hosting a live `gaiadr4` TAP mirror used as automatic failover when ESA's synchronous queue saturates. |
+| **AWS** | Amazon Web Services | Cloud infrastructure hosting the public Open Data bucket (`s3://stpubdata`) serving Roman Space Telescope WCS and Level-4 catalog products with zero egress cost. |
 | **BIC** | Bayesian Information Criterion | Statistical model-selection score that balances fit quality against parameter count; used to compare achromatic collapse, dust extinction, eclipse, and pulsation models. |
 | **BP / RP** | Blue Photometer / Red Photometer | Gaia's low-resolution blue ($330$--$680\,\mathrm{nm}$) and red ($640$--$1050\,\mathrm{nm}$) prism photometers providing $G_{\mathrm{BP}} - G_{\mathrm{RP}}$ colors and XP spectra. |
 | **CCM89** | Cardelli, Clayton, & Mathis (1989) | Empirical interstellar dust extinction law (updated in the optical by O'Donnell 1994, `O94`) used via `dust-extinction` to test selective optical reddening. |
@@ -40,6 +42,7 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 | **FITS** | Flexible Image Transport System | Standard astronomical file format used for Fink Rubin cutouts and NERSC `unWISE` co-add images. |
 | **FLAME** | Final Luminosity Age Mass Estimator | Gaia Apsis astrophysical module that infers stellar luminosity, radius, and mass from Gaia photometry and parallax. |
 | **FoV** | Field of View | Angular sky area imaged in a single telescope exposure or spacecraft transit. |
+| **FWHM** | Full Width at Half Maximum | Angular diameter of a telescope point-spread function at half its peak intensity (e.g., $\sim 6''$ for WISE vs. $\sim 0.11''/\mathrm{pix}$ sampling for Roman WFI). |
 | **GSP** | Gaia Stellar Parameters (`gspphot`) | Gaia DR3/DR4 astrophysical parameter pipeline estimating effective temperature and extinction. |
 | **GSP-Phot** | General Stellar Parametrizer from Photometry | Gaia Apsis pipeline that estimates effective temperature, surface gravity, extinction, and absolute magnitude from BP/RP spectra and parallax. |
 | **GSPC** | Gaia Synthetic Photometry Catalogue | Gaia catalog (`synthetic_photometry_gspc`) of synthetic `ugriz` AB magnitudes derived from XP spectra, used to calibrate pre-template Rubin comparisons. |
@@ -57,6 +60,7 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 | **LPV** | Long-Period Variable | Evolved giant or supergiant (such as a Mira or semi-regular star) pulsating over tens to hundreds of days. |
 | **LSST** | Legacy Survey of Space and Time | Ten-year wide-field Southern-sky time-domain survey conducted by the Vera C. Rubin Observatory. |
 | **MAD** | Median Absolute Deviation | Robust scatter statistic resistant to extreme outliers, used to measure light-curve and difference-image stability. |
+| **MAST** | Barbara A. Mikulski Archive for Space Telescopes | STScI public archive serving Nancy Grace Roman Space Telescope products over cloud-native `s3://stpubdata`. |
 | **MEP** | Multiepoch Photometry | AllWISE single-exposure photometry table (`allwise_p3as_mep`) providing 2010–2011 `W1` and `W2` measurements. |
 | **MJD** | Modified Julian Date | Continuous astronomical day count ($\mathrm{JD} - 2400000.5$) used to timestamp Rubin, ZTF, and WISE observations. |
 | **MRT** | Machine-Readable Table | Standardized fixed-width ASCII table format required by AAS journals and CDS VizieR (`paper/tab3_vetted_fader_candidates.mrt`). |
@@ -66,6 +70,7 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 | **NEOWISE** | Near-Earth Object Wide-field Infrared Survey Explorer | NASA all-sky mid-infrared time-domain survey (3.4 and 4.6 micron) used to detect dust-enshrouded faders. |
 | **NEOWISE-R** | Near-Earth Object WISE Reactivation | Ten-year (2014–2024) all-sky $3.4\,\mu\mathrm{m}$ (`W1`) and $4.6\,\mu\mathrm{m}$ (`W2`) space survey providing bolometric survival baselines. |
 | **NERSC** | National Energy Research Scientific Computing Center | U.S. Department of Energy supercomputing center hosting the public `unWISE` cumulative co-add FITS archive. |
+| **NIR** | Near-Infrared | Wavelength regime ($0.8$--$2.5\,\mu\mathrm{m}$) where Roman WFI `F184`/`F213` resolves ultra-crowded Magellanic bars at $0.11''/\mathrm{pix}$. |
 | **NOIRLab** | NSF National Optical-Infrared Astronomy Research Laboratory | U.S. ground-based optical-infrared astronomy center operating Astro Data Lab and the NOIRLab Source Catalog (NSC). |
 | **NSC** | NOIRLab Source Catalog | Multi-epoch optical photometry catalog built from archival DECam and Mosaic exposures (`nsc_dr2.meas`). |
 | **O94** | O'Donnell (1994) Extinction Law | Optical refinement of the CCM89 dust extinction curve implemented via `dust_extinction.parameter_averages.O94`. |
@@ -94,9 +99,12 @@ This page lists the astronomy, survey, instrumentation, statistical, and softwar
 | **UCA** | Unsupervised Classification of Apsis | Gaia DR4 87-channel standardized BP/RP spectrum table (`uca_neuron_xp_spectra`) used for molecular band vetting. |
 | **unWISE** | Unblurred Coadds of WISE Imaging | Full-resolution stacked WISE and NEOWISE co-add image series (Lang 2014; Meisner et al. 2017, 2023) used for our 14-year Local Group difference-photometry census. |
 | **UV** | Ultraviolet | Short-wavelength electromagnetic band (<400 nm) sensitive to hot progenitors and shock breakout. |
+| **VISTA** | Visible and Infrared Survey Telescope for Astronomy | ESO 4.1\,m wide-field near-infrared survey telescope at Paranal Observatory. |
+| **VMC** | VISTA Survey of the Magellanic Clouds | Deep multi-epoch $Y, J, K_s$ survey of the LMC and SMC providing archival near-infrared baselines. |
 | **VV** | Vandenberg / Variability Value | Catalog variability or cross-match identifier. |
 | **W1 / W2** | WISE Bands 1 and 2 | Mid-infrared filters centered at $3.4\,\mu\mathrm{m}$ (`W1`) and $4.6\,\mu\mathrm{m}$ (`W2`), sensitive to both stellar photospheres and warm circumstellar dust shells. |
 | **WCS** | World Coordinate System | FITS header mapping between image pixel coordinates and celestial sky coordinates (`astropy.wcs.WCS`). |
+| **WFI** | Wide Field Instrument | Primary 18-detector ($0.28\,\mathrm{deg}^2$, $0.11''/\mathrm{pix}$) optical/near-infrared camera on the Nancy Grace Roman Space Telescope. |
 | **WISE** | Wide-field Infrared Survey Explorer | NASA mid-infrared space telescope that mapped the entire sky in 2010 before its 2014–2024 NEOWISE-R reactivation. |
 | **XP** | BP/RP Low-Resolution Spectra | Continuously sampled Gaia Blue and Red Photometer spectrophotometry ($330$--$1050\,\mathrm{nm}$) used for molecular-band and synthetic-photometry checks. |
 | **ZAMS** | Zero-Age Main Sequence | Initial hydrogen-burning stellar mass ($M_{\mathrm{ZAMS}}$) at birth, used to define the Red Supergiant Problem mass cutoff ($\sim 17\,M_\odot$). |

@@ -58,27 +58,36 @@ def list_s3_objects(
     suffix: str | None = None,
     timeout: float = 15.0,
 ) -> list[RomanS3Product]:
-    """List objects under ``s3://stpubdata/<prefix>`` without downloading payloads."""
-    resp = httpx.get(
-        S3_HTTP_BASE,
-        params={"list-type": "2", "prefix": prefix, "max-keys": str(max_keys)},
-        timeout=timeout,
-    )
-    resp.raise_for_status()
-    root = ET.fromstring(resp.text)
+    """List objects under ``s3://stpubdata/<prefix>`` with S3 continuation pagination."""
     items: list[RomanS3Product] = []
-    for node in root.findall(".//s3:Contents", S3_NS):
-        key_el = node.find("s3:Key", S3_NS)
-        size_el = node.find("s3:Size", S3_NS)
-        if key_el is None or key_el.text is None or size_el is None or size_el.text is None:
-            continue
-        key = key_el.text
-        size_bytes = int(size_el.text)
-        if size_bytes == 0:
-            continue
-        if suffix and not key.endswith(suffix):
-            continue
-        items.append(RomanS3Product(key=key, size_bytes=size_bytes))
+    token: str | None = None
+    while len(items) < max_keys:
+        page_size = min(1000, max(max_keys * 4, 200) if suffix else max_keys)
+        params: dict[str, str] = {"list-type": "2", "prefix": prefix, "max-keys": str(page_size)}
+        if token:
+            params["continuation-token"] = token
+        resp = httpx.get(S3_HTTP_BASE, params=params, timeout=timeout)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+        for node in root.findall(".//s3:Contents", S3_NS):
+            key_el = node.find("s3:Key", S3_NS)
+            size_el = node.find("s3:Size", S3_NS)
+            if key_el is None or key_el.text is None or size_el is None or size_el.text is None:
+                continue
+            key = key_el.text
+            size_bytes = int(size_el.text)
+            if size_bytes == 0:
+                continue
+            if suffix and not key.endswith(suffix):
+                continue
+            items.append(RomanS3Product(key=key, size_bytes=size_bytes))
+            if len(items) >= max_keys:
+                break
+        is_trunc = root.findtext(".//s3:IsTruncated", default="false", namespaces=S3_NS)
+        next_tok = root.findtext(".//s3:NextContinuationToken", default="", namespaces=S3_NS)
+        if is_trunc.lower() != "true" or not next_tok:
+            break
+        token = next_tok
     return items
 
 

@@ -8,6 +8,7 @@
 
 # Raw archive cache (reproducible via `failed-sne extract-gaia` & `crossmatch-rubin`)
 data/raw/
+data/roman_test/
 
 # Python / uv
 .venv/

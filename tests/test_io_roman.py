@@ -11,7 +11,47 @@ from failed_sne.io_roman import (
     RomanS3Product,
     cone_search_l4_parquet,
     download_product,
+    list_s3_objects,
 )
+
+
+def test_list_s3_objects_paginates_continuation_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    pages = [
+        """<?xml version="1.0" encoding="UTF-8"?>
+        <ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+          <IsTruncated>true</IsTruncated>
+          <NextContinuationToken>tok-2</NextContinuationToken>
+          <Contents><Key>roman/public/1006/L4/a_f184_cat.parquet</Key><Size>1200</Size></Contents>
+          <Contents><Key>roman/public/1006/L4/a_f213_cat.parquet</Key><Size>2400</Size></Contents>
+        </ListBucketResult>""",
+        """<?xml version="1.0" encoding="UTF-8"?>
+        <ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
+          <IsTruncated>false</IsTruncated>
+          <Contents><Key>roman/public/1006/L4/b_f213_cat.parquet</Key><Size>3600</Size></Contents>
+        </ListBucketResult>""",
+    ]
+    calls: list[dict[str, str]] = []
+
+    class _FakeResp:
+        def __init__(self, text: str) -> None:
+            self.text = text
+
+        def raise_for_status(self) -> None:
+            return None
+
+    def _fake_get(url: str, params: dict[str, str], timeout: float) -> _FakeResp:
+        calls.append(dict(params))
+        idx = 1 if params.get("continuation-token") == "tok-2" else 0
+        return _FakeResp(pages[idx])
+
+    monkeypatch.setattr("failed_sne.io_roman.httpx.get", _fake_get)
+    objs = list_s3_objects("roman/public/1006/L4/", max_keys=5, suffix="_f213_cat.parquet")
+    assert len(calls) == 2
+    assert [o.key for o in objs] == [
+        "roman/public/1006/L4/a_f213_cat.parquet",
+        "roman/public/1006/L4/b_f213_cat.parquet",
+    ]
+    assert [o.size_bytes for o in objs] == [2400, 3600]
 
 
 def test_cone_search_l4_parquet(tmp_path: Path) -> None:

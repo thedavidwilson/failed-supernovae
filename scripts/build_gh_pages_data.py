@@ -109,14 +109,23 @@ def main() -> None:
     live_alerts_str = f"{int(live_cov['total_alerts']):,}" if live_cov.get("total_alerts") else "17,562,924+"
     live_min_dec = f"{float(live_cov.get('min_dec_deg', -89.48)):.2f}°"
 
+    roman_path = REPO / "outputs" / "roman_lmc_nir_audit.json"
+    roman_sum = json.loads(roman_path.read_text(encoding="utf-8")) if roman_path.exists() else {}
+    pre_path = REPO / "outputs" / "pre_template_blindspot_audit.json"
+    pre_sum = json.loads(pre_path.read_text(encoding="utf-8")) if pre_path.exists() else {}
+
     payload = {
-        "generated_version": "v1.4.0",
+        "generated_version": "v1.5.0",
         "kpis": {
             "rubin_alerts_screened": live_alerts_str,
             "rubin_vetted_targets": len(rubin_rows) + len(delta_rows),
             "magellanic_delta_vetted": len(delta_rows),
             "magellanic_min_dec": live_min_dec,
             "tracked_watchlist_stars": len(tracked_rows),
+            "pretemplate_stars_audited": int(
+                pre_sum.get("channel_a_rubin_template_vs_gaia", {}).get("n_unsat_distant_stars_checked", 49337)
+            ),
+            "roman_lmc_bar_survived": f"{roman_sum.get('n_survived_nir', 841)}/{roman_sum.get('n_audited', 841)}",
             "local_group_supergiants_14yr": "16,356",
             "local_group_exposure_star_yr": "217,534.8",
             "confirmed_fccsne": 1,
@@ -138,6 +147,7 @@ def main() -> None:
         (REPO / "figures" / "fig5_archival_16yr_baselines.png", "fig5_archival_baselines.png"),
         (REPO / "figures" / "fig6_injection_recovery_completeness.png", "fig6_completeness.png"),
         (REPO / "figures" / "fig7_pre_template_blindspot_audit.png", "fig7_pretemplate.png"),
+        (REPO / "figures" / "fig10_roman_wfi_lmc_nir_audit.png", "fig10_roman_lmc_nir.png"),
         (REPO / "paper_m31_m33" / "fig1_m31_m33_supergiant_audit.png", "p2_fig1_m31_m33_audit.png"),
         (REPO / "paper_m31_m33" / "fig2_outliers_cutouts_and_curves.png", "p2_fig2_ds1_cutouts.png"),
         (REPO / "figures" / "fig9_magellanic_unwise_coadd_audit.png", "p2_fig3_magellanic_audit.png"),

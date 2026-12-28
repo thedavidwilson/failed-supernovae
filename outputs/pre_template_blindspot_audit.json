@@ -1,16 +1,20 @@
 {
   "channel_a_rubin_template_vs_gaia": {
-    "n_unsat_distant_stars_checked": 47355,
-    "p05_tmpl_minus_gaia_mag": -0.1979,
-    "p50_tmpl_minus_gaia_mag": -0.086,
-    "p95_tmpl_minus_gaia_mag": 0.0309,
-    "n_raw_deficit_ge_1p0_mag": 4,
-    "n_raw_deficit_ge_1p75_mag": 1,
-    "n_shortlisted_consistent_deficits": 2,
+    "n_unsat_distant_stars_checked": 49337,
+    "n_magellanic_unsat_stars_checked": 1255,
+    "p05_tmpl_minus_gaia_mag": -0.197,
+    "p50_tmpl_minus_gaia_mag": -0.085,
+    "p95_tmpl_minus_gaia_mag": 0.0391,
+    "n_raw_deficit_ge_1p0_mag": 8,
+    "n_magellanic_raw_deficit_ge_1p0_mag": 5,
+    "n_raw_deficit_ge_1p75_mag": 2,
+    "n_shortlisted_consistent_deficits": 7,
     "disposition_counts": {
-      "KNOWN_GAIA_VARIABLE (AMP_2.6-3.0MAG)": 2
+      "KNOWN_GAIA_VARIABLE (LPV)": 5,
+      "KNOWN_GAIA_VARIABLE (AMP_3.0MAG)": 1,
+      "KNOWN_GAIA_VARIABLE (S)": 1
     },
-    "bytes_scanned": 3100931280
+    "bytes_scanned": 3624938248
   },
   "n_unresolved_static_template_deficits": 0,
   "channel_b_neowise_bolometric_survival": {
@@ -28,13 +32,13 @@
   },
   "pre_template_7p8yr_rate_bound": {
     "n_events": 0.0,
-    "n_monitored_supergiants": 47355.0,
+    "n_monitored_supergiants": 49337.0,
     "baseline_years": 7.8,
-    "exposure_star_years": 369369.0,
+    "exposure_star_years": 384828.6,
     "poisson_mu_99_upper": 4.6052,
     "poisson_mu_99_lower": 0.0,
     "poisson_mu_median": 0.6931,
-    "rate_per_star_yr_99_upper": 1.2467668337050729e-05,
+    "rate_per_star_yr_99_upper": 1.1966808563573735e-05,
     "rate_per_star_yr_99_lower": 0.0
   },
   "bolometric_9p8yr_hypergiant_rate_bound": {
@@ -49,5 +53,5 @@
     "rate_per_star_yr_99_lower": 0.0
   },
   "figure": "fig7_pre_template_blindspot_audit.png",
-  "data_footprint_mb": 11.4185
+  "data_footprint_mb": 24.6774
 }

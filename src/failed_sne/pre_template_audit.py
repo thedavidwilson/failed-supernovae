@@ -175,10 +175,12 @@ def query_rubin_template_deficits(cfg: PipelineConfig, min_deficit_mag: float = 
     {cte}
     SELECT
       COUNT(*) AS n_checked,
+      COUNTIF(dec <= -51.14) AS n_mc_checked,
       APPROX_QUANTILES(median_tmpl_minus_gaia_mag, 100)[OFFSET(5)] AS p05_dmag,
       APPROX_QUANTILES(median_tmpl_minus_gaia_mag, 100)[OFFSET(50)] AS p50_dmag,
       APPROX_QUANTILES(median_tmpl_minus_gaia_mag, 100)[OFFSET(95)] AS p95_dmag,
       COUNTIF(median_tmpl_minus_gaia_mag >= 1.0) AS n_ge_1p0_mag,
+      COUNTIF(dec <= -51.14 AND median_tmpl_minus_gaia_mag >= 1.0) AS n_mc_ge_1p0_mag,
       COUNTIF(median_tmpl_minus_gaia_mag >= 1.75) AS n_ge_1p75_mag
     FROM per_obj
     """
@@ -249,10 +251,12 @@ def query_rubin_template_deficits(cfg: PipelineConfig, min_deficit_mag: float = 
 
     stats = {
         "n_unsat_distant_stars_checked": int(dist_row.get("n_checked") or 0),
+        "n_magellanic_unsat_stars_checked": int(dist_row.get("n_mc_checked") or 0),
         "p05_tmpl_minus_gaia_mag": round(float(dist_row.get("p05_dmag") or 0.0), 4),
         "p50_tmpl_minus_gaia_mag": round(float(dist_row.get("p50_dmag") or 0.0), 4),
         "p95_tmpl_minus_gaia_mag": round(float(dist_row.get("p95_dmag") or 0.0), 4),
         "n_raw_deficit_ge_1p0_mag": int(dist_row.get("n_ge_1p0_mag") or 0),
+        "n_magellanic_raw_deficit_ge_1p0_mag": int(dist_row.get("n_mc_ge_1p0_mag") or 0),
         "n_raw_deficit_ge_1p75_mag": int(dist_row.get("n_ge_1p75_mag") or 0),
         "n_shortlisted_consistent_deficits": int(len(df_def)),
         "disposition_counts": df_def["deficit_disposition"].value_counts().to_dict() if not df_def.empty else {},
